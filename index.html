@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品手记 · PM 生存实验</title>
+<style>
+  :root{
+    --paper:#F3F0EA;
+    --paper-2:#EAE5DC;
+    --ink:#1A1714;
+    --ink-2:#4A443C;
+    --muted:#857C70;
+    --line:rgba(26,23,20,.14);
+    --accent:#C4442A;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font:400 15px/1.6 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 24px 72px}
+
+  /* masthead */
+  .masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+  .brand{font-size:17px;font-weight:600;letter-spacing:.01em}
+  .brand em{font:500 10px/1 var(--mono);font-style:normal;letter-spacing:.16em;color:var(--muted);margin-left:10px;vertical-align:2px}
+  .checkin{
+    font:500 12px/1 var(--mono);letter-spacing:.04em;
+    border:1px solid var(--ink);border-radius:999px;padding:9px 14px;
+    transition:background .18s,color .18s;
+  }
+  .checkin:hover{background:var(--ink);color:var(--paper)}
+  .checkin[disabled]{border-color:var(--line);color:var(--muted);cursor:default;background:none}
+
+  .lede{margin:18px 0 0;font-size:13.5px;color:var(--ink-2);max-width:56ch}
+
+  /* hud */
+  .hud{padding:26px 0 20px;border-bottom:1px solid var(--line)}
+  .hud-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:6px}
+  .rank-name{font-size:22px;font-weight:600;letter-spacing:.01em}
+  .rank-meta{font:500 11.5px/1 var(--mono);letter-spacing:.06em;color:var(--muted);margin-top:8px}
+  .rank-meta b{color:var(--ink);font-weight:500}
+  .expbar{height:3px;background:var(--line);margin-top:10px;overflow:hidden}
+  .expbar i{display:block;height:100%;background:var(--accent);transition:width .55s cubic-bezier(.2,.8,.2,1)}
+  .ach{margin-top:14px;font:400 11.5px/1.9 var(--sans);color:var(--muted)}
+  .ach span{white-space:nowrap}
+  .ach span+span::before{content:"·";margin:0 6px;color:var(--line)}
+  .ach span.on{color:var(--ink)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 24px;margin-top:22px}
+  .stat-k{font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--muted)}
+  .stat-v{font:500 19px/1.2 var(--mono);margin-top:7px;font-variant-numeric:tabular-nums}
+  .stat-v.bump{animation:bump .42s ease}
+  @keyframes bump{0%{transform:translateY(0)}30%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+  .stat-bar{height:2px;background:var(--line);margin-top:9px;overflow:hidden}
+  .stat-bar i{display:block;height:100%;background:var(--ink);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+  /* chapters */
+  .ch{padding-top:30px;margin-top:6px}
+  .ch+.ch{border-top:1px solid var(--line)}
+  .ch-head{display:grid;grid-template-columns:38px 1fr;column-gap:10px;align-items:baseline}
+  .ch-num{font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted);padding-top:6px}
+  .ch-title{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+  .ch-note{grid-column:2;margin:3px 0 14px;font-size:13px;color:var(--muted)}
+
+  .level{
+    display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;
+    width:100%;text-align:left;padding:15px 0;
+    border-bottom:1px solid var(--line);
+    transition:opacity .2s;
+    animation:rise .45s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .level .li{font:500 11.5px/1 var(--mono);color:var(--muted);letter-spacing:.06em}
+  .level .lt{display:block;font-weight:500;font-size:14.5px;transition:color .16s}
+  .level .ls{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+  .level .lstate{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+  .level:hover .lt{color:var(--accent)}
+  .level.active .lstate{color:var(--accent)}
+  .level.done{cursor:default}
+  .level.done .li,.level.done .lstate{color:var(--ink)}
+  .level.done .lt{color:var(--ink-2)}
+  .level.done:hover .lt{color:var(--ink-2)}
+  .level.locked{opacity:.36;cursor:not-allowed}
+  .level.locked:hover .lt{color:inherit}
+
+  /* ending */
+  .ending{margin-top:34px;padding-top:22px;border-top:1px solid var(--ink)}
+  .ending .grade{font:500 46px/1 var(--mono);letter-spacing:-.02em}
+  .ending h3{margin:10px 0 6px;font-size:17px}
+  .ending p{margin:0;font-size:13.5px;color:var(--ink-2);max-width:52ch}
+
+  /* footer */
+  .foot{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:20px;flex-wrap:wrap}
+  .foot button{font:500 12px/1 var(--mono);letter-spacing:.05em;color:var(--ink-2);border-bottom:1px solid transparent;padding-bottom:2px}
+  .foot button:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .foot button[disabled]{color:var(--muted);cursor:default}
+  .foot button[disabled]:hover{border-bottom-color:transparent;color:var(--muted)}
+
+  /* overlay */
+  .ov{position:fixed;inset:0;z-index:50;background:rgba(20,17,15,.42);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      opacity:0;pointer-events:none;transition:opacity .24s ease}
+  .ov.on{opacity:1;pointer-events:auto}
+  .sheet{
+    background:var(--paper);width:min(620px,100%);max-height:88vh;overflow-y:auto;
+    padding:26px 26px 22px;border-top:2px solid var(--ink);
+    transform:translateY(10px);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .ov.on .sheet{transform:none}
+  .eyebrow{font:500 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+  .sheet h2{margin:12px 0 10px;font-size:20px;line-height:1.4;letter-spacing:.01em}
+  .scene{margin:0 0 18px;font-size:14.5px;color:var(--ink-2)}
+  .ask{margin:0 0 4px;font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
+
+  .opt{display:grid;grid-template-columns:22px 1fr;gap:12px;width:100%;text-align:left;
+       padding:14px 0;border-top:1px solid var(--line);transition:opacity .2s,color .16s}
+  .opt:last-of-type{border-bottom:1px solid var(--line)}
+  .opt .k{font:500 11.5px/1.7 var(--mono);color:var(--muted);transition:color .16s}
+  .opt .ol{font-size:14px;line-height:1.55}
+  .opt:hover .k{color:var(--accent)}
+  .opt.sel .k,.opt.sel .ol{color:var(--accent)}
+  .opt.ok .k{color:var(--ink)}
+  .opt.ok .k::after{content:" ✓";font-size:10px}
+  .opt.bad .k::after{content:" ✕";font-size:10px}
+  .opt.dim{opacity:.42}
+  .opt.lock{pointer-events:none}
+
+  .res{margin-top:18px;padding-top:16px;border-top:1px solid var(--ink);animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+  .verdict{font-size:14px;font-weight:600;margin-bottom:10px}
+  .deltas{display:flex;gap:14px;flex-wrap:wrap;font:500 12px/1 var(--mono);letter-spacing:.02em}
+  .deltas .up{color:var(--ink)}
+  .deltas .down{color:var(--accent)}
+  .res p{margin:12px 0 0;font-size:13.5px;line-height:1.62;color:var(--ink-2)}
+  .btn{margin-top:20px;padding:11px 22px;background:var(--ink);color:var(--paper);
+       font-weight:500;font-size:13px;letter-spacing:.02em;border-radius:2px;
+       transition:background .18s,transform .18s}
+  .btn:hover{background:var(--accent)}
+  .btn:active{transform:translateY(1px)}
+
+  .qprog{font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted);margin-bottom:14px}
+  .qtext{font-size:16.5px;line-height:1.5;margin:0 0 16px;font-weight:500}
+
+  @media (max-width:640px){
+    .wrap{padding:22px 18px 56px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:16px}
+    .brand{font-size:15px}
+    .brand em{display:none}
+    .hud-top{display:block}
+    .rank-name{font-size:20px}
+    .sheet{padding:22px 18px 18px}
+    .sheet h2{font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);
+    background:var(--ink);color:var(--paper);padding:11px 18px;
+    font:500 12.5px/1 var(--sans);letter-spacing:.02em;border-radius:2px;
+    opacity:0;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1);
+    z-index:80;pointer-events:none;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* HUD 右侧：通关进度 */
+  .hud-side{text-align:right;min-width:118px}
+  .prog-num{font:500 19px/1.2 var(--mono);margin-top:7px;font-variant-numeric:tabular-nums}
+  .prog-num span{font-size:11.5px;color:var(--muted);margin-left:2px}
+  .progbar{height:2px;width:118px;margin:9px 0 0 auto;background:var(--line);overflow:hidden}
+  .progbar i{display:block;height:100%;background:var(--accent);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+  /* 章节标题右侧完成数 */
+  .ch-head{grid-template-columns:38px 1fr auto}
+  .ch-count{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);padding-top:6px}
+
+  /* 已通关关卡可点击复盘 */
+  .level.done:hover .lt{color:var(--accent)}
+
+  /* 复盘 / 知识卡 */
+  .opt .tag{
+    display:inline-block;margin-left:8px;padding:2px 5px;vertical-align:1px;
+    font:500 9.5px/1.2 var(--mono);letter-spacing:.06em;
+    border:1px solid currentColor;border-radius:2px;color:var(--muted);
+  }
+  .opt.sel .tag,.opt.ok .tag{color:var(--accent)}
+  .opt-end{border-bottom:1px solid var(--line)}
+  .qline{margin:18px 0 2px;font-size:14px;font-weight:600;line-height:1.55}
+  .note{margin:14px 0 0;padding:12px 14px;background:var(--paper-2);font-size:13px;line-height:1.66;color:var(--ink-2)}
+  .note b{color:var(--ink);font-weight:600}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  .card{border:1px solid var(--line);padding:13px 14px 14px}
+  .card-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}
+  .card-t i{font:500 9.5px/1 var(--mono);font-style:normal;letter-spacing:.1em;color:var(--muted)}
+  .card p{margin:6px 0 0;font-size:12px;line-height:1.58;color:var(--ink-2)}
+  .card.locked{opacity:.42}
+  .card.locked .card-t,.card.locked p{color:var(--muted)}
+  .ending .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+
+  /* 云端同步状态 */
+  .mast-actions{display:flex;align-items:center;gap:10px}
+  .sync-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    font:500 11px/1 var(--mono);letter-spacing:.05em;
+    color:var(--muted);white-space:nowrap;
+  }
+  .sync-pill .dot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex:none;transition:background .2s}
+  .sync-pill.busy .dot{background:var(--ink);animation:pulse 1.1s ease-in-out infinite}
+  .sync-pill.ok{color:var(--ink-2)}
+  .sync-pill.ok .dot{background:var(--accent)}
+  .sync-pill.err{color:var(--accent)}
+  .sync-pill.err .dot{background:var(--accent)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  @media (max-width:640px){
+    .hud-side{text-align:left;margin-top:16px;min-width:0}
+    .progbar{width:100%;max-width:220px;margin-left:0}
+    .cards{grid-template-columns:1fr}
+    .mast-actions{gap:7px}
+    .sync-pill{font-size:10.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand">产品手记<em>PM SURVIVAL</em></div>
+    <div class="mast-actions">
+      <span class="sync-pill" id="syncPill" title="云端存档状态"><i class="dot"></i><span id="syncLabel">云端</span></span>
+      <button class="checkin" id="checkin">签到 +20</button>
+    </div>
+  </header>
+
+  <p class="lede">五章十五关，每关一个真实情境，你只做一次选择，然后看到它对增长、留存、口碑、团队的影响。四项数值决定结业评级，通关后可以随时复盘。</p>
+
+  <section class="hud">
+    <div class="hud-top">
+      <div>
+        <div class="rank-name" id="rankName">产品实习生</div>
+        <div class="rank-meta" id="rankMeta">EXP 0 · 距下一级 120</div>
+      </div>
+      <div class="hud-side">
+        <div class="stat-k">通关进度</div>
+        <div class="prog-num"><b id="progNum">0</b><span id="progAll">/15</span></div>
+        <div class="progbar"><i id="progFill" style="width:0%"></i></div>
+      </div>
+    </div>
+    <div class="expbar"><i id="expFill" style="width:0%"></i></div>
+    <div class="ach" id="ach"></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <main id="board"></main>
+
+  <footer class="foot">
+    <button id="dailyBtn">今日一题</button>
+    <button id="cardsBtn">知识卡 0/15</button>
+    <button id="resetBtn">重置存档</button>
+  </footer>
+</div>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  "use strict";
+
+  var SAVE_KEY = "pm_survival_v1";
+  var SUPABASE_URL = "https://xrorjmfsvkfcjixxvzrv.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhyb3JqbWZzdmtmY2ppeHh2enJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDgxMTAsImV4cCI6MjExMzA4NDExMH0.nSEIfMT96p7EJlDfrLv3HJ41v6mO_d0iYqLOA00s_fU";
+  var OWNER_EMAIL = "owner@pm-game.app";
+  var OWNER_PASSWORD = "937c65560f310076e6b6f640f940dceefcf031e7f69656b4";
+
+  var RANKS = [
+    {e:0,   n:"产品实习生"},
+    {e:120, n:"产品助理"},
+    {e:300, n:"产品专员"},
+    {e:560, n:"产品经理"},
+    {e:900, n:"高级产品经理"},
+    {e:1300,n:"产品负责人"}
+  ];
+
+  var STAT_META = [
+    ["growth","增长"],
+    ["retention","留存"],
+    ["reputation","口碑"],
+    ["team","团队"]
+  ];
+
+  var CHAPTERS = [
+    {id:1, num:"01", title:"看懂需求", note:"先把「要什么」和「怎么做」分开"},
+    {id:2, num:"02", title:"写出方案", note:"能落地、有边界、可验收"},
+    {id:3, num:"03", title:"推动落地", note:"排期、风险、灰度里的判断"},
+    {id:4, num:"04", title:"选对战场", note:"商业化与指标口径"},
+    {id:5, num:"05", title:"做一版游戏", note:"把作品集做成能玩的东西：循环、难度与付费点"}
+  ];
+
+  var LEVELS = [
+    {
+      id:"c1l1", ch:1, type:"scene", tag:"需求还原",
+      title:"刷不到想看的内容",
+      scene:"客服日报里「刷不到想看的内容」的投诉涨了 3 倍。老板在群里说：竞品上了个新频道，我们也加一个。",
+      options:[
+        {t:"按老板说的，立刻立项做新频道", fx:{growth:-3,retention:-4,reputation:2,team:-6},
+         r:"你交付的是方案，不是需求。频道是老板的解法，用户的原始问题是「内容匹配不准」。先加频道会把推荐问题盖住，团队还要背一次无效迭代。"},
+        {t:"先拆投诉数据：哪类人群、什么时段、看什么内容时触发", fx:{growth:0,retention:8,reputation:4,team:4}, best:true,
+         r:"对。先把「投诉」还原成可定位的场景，再判断是推荐质量、内容供给还是入口设计的问题。这一步叫需求还原，也是面试第一问。"},
+        {t:"直接约 5 个用户访谈，问他们想要什么功能", fx:{growth:0,retention:3,reputation:2,team:-3},
+         r:"方向对，顺序偏了。用户会告诉你他想要的解法，而不是问题本身。先看数据分层定位，再用访谈补「为什么」。"},
+        {t:"让运营先安抚用户，产品这边排到下季度", fx:{growth:0,retention:-5,reputation:-8,team:2},
+         r:"延迟不等于解决。投诉是免费的用户调研，放三个月会从体验问题长成口碑问题。"}
+      ]
+    },
+    {
+      id:"c1l2", ch:1, type:"scene", tag:"优先级",
+      title:"两个需求抢一份资源",
+      scene:"创作者要「数据看板」，头部 2000 位创作者提了 4 次；用户要「评论加载优化」，近 30 天评论区跳出率 41%。研发排期只够一个。",
+      options:[
+        {t:"做数据看板：头部创作者声音大、诉求明确", fx:{growth:2,retention:1,reputation:3,team:-2},
+         r:"先算覆盖率。2000 位创作者影响的是供给侧的一小段，而 41% 的评论区跳出影响全部内容消费。用「影响用户数 × 问题严重度」排序，不用「谁喊得响」。"},
+        {t:"做评论优化：41% 跳出是硬伤，先守大盘", fx:{growth:1,retention:9,team:2}, best:true,
+         r:"对。评论是内容消费的第二现场，41% 跳出意味着每 5 个进评论区的人有 2 个直接走掉。先看分母，再谈体验细节。"},
+        {t:"两个都做，各砍一半先上线", fx:{growth:0,retention:1,team:-8},
+         r:"两个都做一半，等于两个都没做完。缩水交付会让团队形成「做完也没效果」的挫败感，对士气的伤害最难修复。"},
+        {t:"拉运营投票，少数服从多数", fx:{growth:-2,retention:0,reputation:-2,team:-4},
+         r:"投票是把判断责任转移出去。运营不掌握全局数据，结果通常是嗓门最大的那个赢。"}
+      ]
+    },
+    {
+      id:"c1l3", ch:1, type:"quiz", tag:"真伪需求",
+      title:"真伪需求判断",
+      questions:[
+        {q:"用户明确说「希望有夜间模式」，哪种判断方式最可靠？",
+         options:["直接排期做一套深色皮肤","先看夜间时段的使用占比与停留时长","看竞品有没有，有就跟着做","让设计师出两版视觉稿给用户投票"],
+         ok:1,
+         explain:"用户给的是解法，不是问题。夜间使用的真实痛点可能是亮度、蓝光或场景干扰，方案可能是深色模式、亮度自适应或降低视觉刺激。先定位问题，再选方案。"},
+        {q:"功能数据在涨，但应用商店评分持续下滑，最先该确认什么？",
+         options:["先发个安抚活动把评分拉回来","先对齐两组数据的时间范围与统计口径","提高评分引导弹窗的频率","认定是竞品在刷差评"],
+         ok:1,
+         explain:"先对齐口径再看结论。DAU 上涨可能来自新渠道的结构变化，评分下跌可能只来自某一次版本事故。两个为真的数字互相矛盾时，先怀疑分母和样本。"}
+      ]
+    },
+    {
+      id:"c2l1", ch:2, type:"scene", tag:"MVP 范围",
+      title:"一键生成文案的 AI 功能",
+      scene:"老板要一个「一键生成笔记文案」的 AI 功能，希望下个版本全量上线，用来打创作者活跃。你怎么拆第一版？",
+      options:[
+        {t:"一次做全：选品类、选风格、多轮改写、配图建议", fx:{growth:4,retention:2,reputation:-3,team:-6},
+         r:"范围越大，结论越模糊。四个能力一起上，你无法区分是哪个环节让创作者留下或离开，等于花一个版本的钱买一个说不清的答案。"},
+        {t:"只做「给一个标题，生成 3 条不同风格的正文开头」，只放在创作者发布页", fx:{growth:6,retention:5,reputation:3,team:2}, best:true,
+         r:"对。MVP 的判据是「能不能验证核心假设」，这里的假设是「AI 生成的文案创作者会不会用」。把变量收敛到一个入口、一个输入、一个输出，才拿得到干净的结论。"},
+        {t:"先做内部工具给运营用，效果好再对外", fx:{growth:1,retention:2,reputation:1,team:4},
+         r:"内部先行能降风险，但它验证不了「真实用户愿不愿意用」。运营的使用动机和创作者完全不同，容易得出乐观结论。"},
+        {t:"先上「AI 灵感」入口，结果质量先不管，先把入口做大", fx:{growth:3,retention:-4,reputation:-4},
+         r:"结果不可用就放量，会让用户对 AI 能力形成一次负面预期。入口带来的量会变成流失，后续修复成本更高。"}
+      ]
+    },
+    {
+      id:"c2l2", ch:2, type:"scene", tag:"边界与异常",
+      title:"「折叠不当言论」怎么写",
+      scene:"评论区要加「折叠不当言论」。评审会上研发问你：误判了怎么办？你必须把哪些写进 PRD。",
+      options:[
+        {t:"折叠规则由运营每天人工配置", fx:{growth:0,retention:-1,reputation:-2,team:-5},
+         r:"人工配置意味着规则不可规模化，一线运营要为产品判断买单，且策略无法沉淀。"},
+        {t:"折叠后仍可展开查看，不通知被折叠用户，同时给创作者申诉入口", fx:{growth:0,retention:5,reputation:4,team:1}, best:true,
+         r:"对。边界与异常是 PRD 最见功力的部分：误判如何挽回（可展开）、被处理方的感受与救济（申诉）、创作者的控制感（可配置）。面试官通常追着这一块问。"},
+        {t:"折叠直接等于删除，最干净", fx:{growth:0,retention:-3,reputation:-6},
+         r:"删除和折叠是两种不同的权力。删除制造的是对抗与投诉，折叠保留的是可逆性。"},
+        {t:"模型自动判断，产品不定义具体规则", fx:{growth:0,retention:-2,reputation:-5,team:-3},
+         r:"把规则完全交给算法等于放弃产品定义权。误判发生时你既无法解释，也无法兜底。"}
+      ]
+    },
+    {
+      id:"c2l3", ch:2, type:"quiz", tag:"验收标准",
+      title:"哪条验收标准能过",
+      question:null,
+      questions:[
+        {q:"下面哪条验收标准最可执行？",
+         options:["评论区加载要足够快，体验流畅","4G 网络、中端安卓机型下，评论区首屏渲染 P90 ≤ 800ms，失败率 < 0.5%","显著提升评论区体验，用户满意","和竞品的体验保持一致"],
+         ok:1,
+         explain:"可执行的验收标准三要素：明确的前置场景 + 可测指标 + 明确阈值。「足够」「满意」「一致」这类词，测试无法判定通过与否，最后都会变成扯皮。"}
+      ]
+    },
+    {
+      id:"c3l1", ch:3, type:"scene", tag:"协作判断",
+      title:"开发说这个做不了",
+      scene:"评审时开发看了一眼说：「这个动效做不了。」你手上还有两周上线。",
+      options:[
+        {t:"接受结论，改成静态样式", fx:{growth:-2,retention:-3,team:-2},
+         r:"直接接受会把技术判断变成产品让步。你也就失去了弄清楚「到底卡在哪」的机会。"},
+        {t:"先问清是技术不可行、成本过高，还是工期排不进", fx:{growth:2,retention:3,team:8}, best:true,
+         r:"对。「做不了」有三种完全不同的含义：物理上不可行、成本大于收益、没排期。前两种要改方案，第三种是资源问题，处理方式完全不同。"},
+        {t:"找开发 leader 施压，要求排进来", fx:{growth:1,retention:0,reputation:0,team:-9},
+         r:"越级施压能拿到这一次的排期，但会让之后每次评估都变成博弈。团队信任是复利资产，透支一次要用十次来还。"},
+        {t:"自己写个 demo 证明能做", fx:{growth:1,retention:0,reputation:1,team:-5},
+         r:"验证可行性有价值，但绕过开发自己实现会损害协作关系，也容易产出无法维护的东西。可以做 demo，但要先对齐，而不是先证明。"}
+      ]
+    },
+    {
+      id:"c3l2", ch:3, type:"scene", tag:"风险取舍",
+      title:"上线前发现埋点少了一半",
+      scene:"上线前 3 天，你发现关键流程只埋了一半事件。老板说先上线，数据下个版本补。",
+      options:[
+        {t:"按期上线，下版本补埋点", fx:{growth:2,retention:1,reputation:2,team:0},
+         r:"上线了，但拿不到结论。这次迭代只交付了功能，没有交付认知——而认知才是产品迭代的复利。"},
+        {t:"延期 2 天，只补「没有它就无法判断成败」的核心事件", fx:{growth:1,retention:4,team:5}, best:true,
+         r:"对。不是所有埋点都重要。砍到决定成败的核心事件，两天能补完。用最小成本保住验证能力，这叫有取舍的正确。"},
+        {t:"全量延期一周，把埋点体系一次做全", fx:{growth:-4,retention:2,team:-5},
+         r:"过度正确也是成本。为次要埋点延期一周，是用团队信任换一份没人会看的报表。"},
+        {t:"先上线，让运营手动统计关键数据", fx:{growth:0,retention:0,reputation:-2,team:-3},
+         r:"手动统计的口径和样本都不稳，两周后就没人维护了，最后你会得到一个不敢用的数字。"}
+      ]
+    },
+    {
+      id:"c3l3", ch:3, type:"scene", tag:"灰度判断",
+      title:"灰度后留存掉了 2 个点",
+      scene:"新版本灰度 5%，次日留存比对照组低 2 个点，但人均使用时长涨了 8%。老板问你今晚要不要全量。",
+      options:[
+        {t:"立刻回滚，风险优先", fx:{growth:-3,retention:2,reputation:0,team:-4},
+         r:"回滚是安全的，但你会失去一次理解用户的机会，也无法回答「到底哪类用户不满意」。下次还会遇到同样的问题。"},
+        {t:"继续观察 3 天，同时拆人群看是哪类用户掉留存", fx:{growth:2,retention:5,team:4}, best:true,
+         r:"对。留存跌、时长涨是典型的结构性信号：可能少数高频用户更沉浸，而大量新用户被劝退。先分人群，再下结论。"},
+        {t:"直接扩到 50%，用更大样本看趋势", fx:{growth:3,retention:-5,reputation:-3},
+         r:"方向不明时扩大样本，是在拿真实用户做实验。数据会更清楚，但代价是口碑。"},
+        {t:"2 个点在误差范围内，今晚全量", fx:{growth:4,retention:-4,team:-2},
+         r:"5% 的灰度样本量下，2 个点确实可能包含波动。但「可能」不是「确认」，赌一把的成本由用户承担。"}
+      ]
+    },
+    {
+      id:"c4l1", ch:4, type:"scene", tag:"商业化",
+      title:"本季度要收入",
+      scene:"公司要求本季度见到收入。你现在口碑 60、留存中等、内容生态健康。三个提案摆在桌上，你选哪个先上？",
+      options:[
+        {t:"提高信息流广告加载率，最快见钱", fx:{growth:2,retention:-7,reputation:-6},
+         r:"最快也最贵。广告加载率是消耗型指标，有天花板，涨收入的同时在提前透支留存和口碑。"},
+        {t:"上线会员（去广告 + 高清 + 专属标识），先小范围测付费意愿", fx:{growth:3,retention:4,reputation:5}, best:true,
+         r:"对。会员是把「体验」变成可售卖资产，和口碑同向。先测付费意愿再看规模，是可持续的商业化路径。"},
+        {t:"接电商带货，链路最短、变现最直接", fx:{growth:5,retention:-4,reputation:-2},
+         r:"电商效率高，但需要供应链和选品能力，也容易让内容生态变味。不是不能做，是要看团队有没有这个能力。"},
+        {t:"都不做，先守住体验和口碑", fx:{growth:-4,retention:2,reputation:2},
+         r:"体验优先没错，但公司有收入压力时长期拒绝商业化，会让你在产品决策上失去话语权。"}
+      ]
+    },
+    {
+      id:"c4l2", ch:4, type:"scene", tag:"指标口径",
+      title:"DAU 涨了 12%",
+      scene:"数据会上有人说：「DAU 涨了 12%，说明这次改版成功。」但人均使用时长跌了 9%。轮到你发言。",
+      options:[
+        {t:"认同结论，DAU 是核心指标", fx:{growth:1,retention:0,reputation:0,team:-4},
+         r:"单一指标不能证明成功。两个方向相反的数字同时出现，通常意味着结构变了，而不是整体变好了。"},
+        {t:"先拆新增结构：渠道是否变化、新用户时长是不是拉低了均值，同时看老用户时长", fx:{growth:2,retention:4,reputation:1,team:7}, best:true,
+         r:"对。指标互相矛盾时先怀疑分母。DAU 涨可能来自渠道结构变化，时长跌可能是新用户拉低均值——两者可以同时为真，拆人群才有结论。"},
+        {t:"反驳：时长才反映真实价值，DAU 虚高", fx:{growth:0,retention:2,reputation:0,team:-2},
+         r:"换一个指标不等于解释清楚。你只是换了一边站，没有回答「为什么两个数字相悖」。"},
+        {t:"两个都不看，直接看 7 日留存", fx:{growth:0,retention:1,reputation:0,team:-3},
+         r:"留存确实是终局指标，但它的滞后性太强。当场提出无法验证的指标，会让讨论停止而不是推进。"}
+      ]
+    },
+    {
+      id:"c4l3", ch:4, type:"scene", tag:"转行决策",
+      title:"你的下一步",
+      scene:"前四章走完，你有了判断框架和术语肌肉。现在要为自己的转行做一次真正的取舍：接下来最该投入的是哪件事？",
+      options:[
+        {t:"继续刷课、看书，把知识补全再动", fx:{growth:-1,retention:0,reputation:0,team:0},
+         r:"知识不是瓶颈，可验证的产出才是。学得越多，越容易用「还没准备好」推迟真正的检验。"},
+        {t:"用两周做一份完整作品集，找 3 个业内人点评", fx:{growth:6,retention:5,reputation:6,team:3}, best:true,
+         r:"对。转行的瓶颈从来不是知识量，而是「可被验证的产出」。一份完整作品集加上 3 次真实反馈，能同时解决简历关和面试追问。下一章，我们就从作品集里最小的可玩版本开始。"},
+        {t:"直接海投产品岗，广撒网", fx:{growth:-3,retention:0,reputation:-2},
+         r:"没有作品的项目，只能靠话术。零基础海投的转化率极低，还会消耗你的信心。"},
+        {t:"先找运营岗进公司，等内部转岗机会", fx:{growth:2,retention:2,reputation:0,team:2},
+         r:"内部转岗是很现实的路径，但它依赖公司有没有产品岗位、以及你在运营岗上能不能拿到产品相关项目。可以作为并行方案，不宜作为唯一路径。"}
+      ]
+    },
+    {
+      id:"c5l1", ch:5, type:"scene", tag:"核心循环",
+      title:"两周做出第一个可玩版本",
+      scene:"你决定用作品集证明自己。与其做一份 PDF，不如做一个「产品经理模拟器」小游戏，用两周上线测试。时间只够先做一块，你选哪块？",
+      options:[
+        {t:"先做美术：10 张场景插画、角色立绘和转场动效", fx:{growth:-2,retention:1,reputation:3,team:-4},
+         r:"美术决定第一眼，但决定不了玩不玩得下去。没有循环的漂亮界面，玩家点两下就走，你还验证不了任何假设。"},
+        {t:"只做一条最小循环：选情境 → 看结果 → 涨经验 → 解锁下一关，先挂 5 关", fx:{growth:5,retention:6,reputation:3,team:4}, best:true,
+         r:"对。游戏的核心循环是「动作 → 反馈 → 成长 → 再动作」。先把这条链跑通，5 关也能验证「玩家愿不愿意再来一次」。"},
+        {t:"一次做满 30 关内容，用内容量把玩家留住", fx:{growth:2,retention:-3,reputation:1,team:-6},
+         r:"内容量是循环成立之后的放大器。循环不成立时，30 关只是 30 次相同的流失机会，还占掉了调优的时间。"},
+        {t:"先做签到、排行榜和分享裂变，把量做起来", fx:{growth:4,retention:-5,reputation:-3,team:-2},
+         r:"留存工具是给「已经有人愿意玩」的产品用的。核心循环还没验证就上裂变，拉来的人只会更快走。"}
+      ]
+    },
+    {
+      id:"c5l2", ch:5, type:"scene", tag:"难度曲线",
+      title:"第 3 关劝退了 72% 的人",
+      scene:"内测数据：第 1 关通过率 92%，第 2 关 61%，第 3 关只剩 28%，之后几乎没人到达。你打算怎么改？",
+      options:[
+        {t:"把所有关卡的难度整体下调，通过率优先", fx:{growth:1,retention:2,reputation:0,team:-3},
+         r:"整体降难度会把挑战一起降掉。玩家愿意留下是因为「刚好有点难但能过」，全都轻松就没有成就感。"},
+        {t:"拆第 3 关：把一次大跨越拆成两小步，每步给即时反馈，并埋点看每一步的流失", fx:{growth:4,retention:8,reputation:2,team:4}, best:true,
+         r:"对。难度曲线的目标是让玩家停在心流区：挑战略高于当前能力。先定位卡点，再用拆分和即时反馈把坡度削平。"},
+        {t:"给第 3 关加 5 步强制引导弹窗，一步步教", fx:{growth:0,retention:1,reputation:-2,team:-1},
+         r:"提示不等于教学。强制弹窗打断了操作节奏，玩家学会了点「下一步」，但没有学会玩。"},
+        {t:"判断是测试玩家水平不够，换一批更核心的玩家再测", fx:{growth:-2,retention:-4,reputation:-3,team:-2},
+         r:"换样本可以让数字变好看，但真实用户不会因为你不喜欢他们而改变。卡点是产品问题，不是用户问题。"}
+      ]
+    },
+    {
+      id:"c5l3", ch:5, type:"scene", tag:"游戏变现",
+      title:"有留存，但收入是零",
+      scene:"游戏上线两周，次日留存 38%，付费率 0。团队需要在本月见到第一笔收入，你提哪个方案？",
+      options:[
+        {t:"每关结算插一次全屏广告，把曝光做到最大", fx:{growth:4,retention:-7,reputation:-5,team:1},
+         r:"插屏的收入和打断次数成正比，也和流失成正比。它能短期做出收入，但会把留存曲线直接压低。"},
+        {t:"做「去广告通行证」加 6 元皮肤，先卖给最活跃的一小群玩家", fx:{growth:3,retention:5,reputation:4,team:3}, best:true,
+         r:"对。先找愿意付费的人，验证付费点和价格，再考虑规模化。让付费和体验同向（去广告、身份感），收入才可持续。"},
+        {t:"照搬头部游戏的十档充值礼包和首充双倍", fx:{growth:2,retention:-3,reputation:-3,team:-2},
+         r:"付费设计依赖用户规模和内容深度。用户还没建立情感时上重度礼包，只会让人觉得你在收割。"},
+        {t:"这个月先不谈钱，继续埋头做内容", fx:{growth:-3,retention:3,reputation:2,team:-4},
+         r:"内容优先没有错，但团队有现金流压力时回避商业化，会让项目先失去继续做内容的机会。"}
+      ]
+    }
+  ];
+
+  var DAILY = [
+    {q:"MVP 的核心目的是？", options:["用最小成本验证最关键的假设","先上线一个简陋版本再补功能","节省研发人力成本","抢先占领市场"], ok:0,
+     explain:"MVP 是验证假设的工具，不是便宜版本。判据只有一个：能不能拿到干净的结论。"},
+    {q:"北极星指标最应该反映什么？", options:["注册用户数","用户获得的核心价值","收入规模","功能点击次数"], ok:1,
+     explain:"北极星指标要能代表用户从产品里获得的价值，并与长期留存同向。注册数、点击数是过程指标。"},
+    {q:"RICE 模型里的 I 指的是？", options:["触达人数","影响力","置信度","投入成本"], ok:1,
+     explain:"RICE = Reach 触达 × Impact 影响 × Confidence 置信度 ÷ Effort 投入。"},
+    {q:"灰度发布的直接目的是？", options:["降低版本风险并小范围验证","节省服务器成本","让部分用户先体验新功能","满足合规要求"], ok:0,
+     explain:"灰度让你在可控影响面里观察真实数据，出问题能止损，同时保留放量的判断依据。"},
+    {q:"留存曲线后期趋于平缓，通常说明？", options:["产品已经过时","存在稳定的核心用户群","数据统计出错","拉新力度不足"], ok:1,
+     explain:"曲线走平意味着达到产品的自然留存水位，留下来的用户有真实且稳定的需求。"},
+    {q:"PRD 里「异常与边界」最该写清什么？", options:["开发排期","极端输入、失败兜底与误操作的挽回路径","竞品功能对比","市场推广计划"], ok:1,
+     explain:"正常流程谁都会写，边界、兜底和可逆性才是产品判断的体现，也是研发最容易追问的部分。"},
+    {q:"漏斗分析主要解决什么问题？", options:["定位转化流失发生在哪一步","预测未来收入","评估团队绩效","判断竞品强弱"], ok:0,
+     explain:"漏斗的价值是定位断点，而不是给出一个总数。看断点前后的人群差异才有用。"},
+    {q:"A/B 实验结论可信的前提不包括？", options:["样本量足够","只改一个变量","周期覆盖完整行为周期","两组用户由运营主观分配"], ok:3,
+     explain:"主观分组会引入选择偏差，A/B 必须随机分流，否则结论无法归因。"},
+    {q:"「需求」和「方案」的区别是？", options:["需求是用户问题，方案是解决方式","需求来自用户，方案来自老板","需求更紧急，方案更重要","两者是一回事"], ok:0,
+     explain:"分不清这两者，就会把老板或用户提的解法当成需求本身，最后做出没人用的功能。"},
+    {q:"优先级排序时，「谁提的需求」应该占多大权重？", options:["越高层越优先","基本不占权重，只看影响面与成本","按提出次数排序","按部门平均分配"], ok:1,
+     explain:"需求的价值来自影响面和严重度，不来自提出者的职级。职级只影响沟通成本，不影响收益。"},
+    {q:"游戏设计里的「核心循环」通常指？", options:["玩家重复进行的动作 → 反馈 → 成长链路","游戏的主线剧情结构","一局游戏的平均时长","游戏的加载流程"], ok:0,
+     explain:"核心循环是玩家愿意反复做的那件事。循环不成立时，堆内容、加系统都无法解决留存。"},
+    {q:"难度曲线过陡，最直接的后果是？", options:["服务器成本上升","玩家在卡点集中流失","美术资源浪费","剧情衔接不上"], ok:1,
+     explain:"难度陡增会让玩家掉出心流区。先定位卡点、拆解坡度，比整体降难度更有效。"},
+    {q:"免费游戏里插屏广告最大的隐性成本是？", options:["广告素材的制作费","广告平台抽成","打断心流带来的留存损失","服务器带宽"], ok:2,
+     explain:"插屏按曝光赚钱，也按打断次数伤害体验。短期收入曲线好看，长期留存曲线会替你付账。"},
+    {q:"新手引导最该优先看哪组指标？", options:["引导页面的字数与动画时长","引导完成率，以及引导后的首关通过率","引导音乐的数量","引导界面的配色数量"], ok:1,
+     explain:"引导的目标不是「看完」，而是「学会并愿意继续玩」。完成率加首关通过率，才能判断引导是否有效。"}
+  ];
+
+  var CARDS = [
+    {from:"c1l1", t:"需求还原", d:"把用户说的「解法」还原成「问题场景」：谁、在什么时机、做什么时受挫。"},
+    {from:"c1l2", t:"优先级公式", d:"影响用户数 × 问题严重度 ÷ 实现成本。声音大小不是权重。"},
+    {from:"c1l3", t:"真伪需求", d:"用户给的是解法。先确认问题真实存在，再讨论要不要做这个方案。"},
+    {from:"c2l1", t:"MVP", d:"最小可验证版本：一次只改一个变量，换取一个干净的结论。"},
+    {from:"c2l2", t:"异常与边界", d:"误判怎么挽回、失败怎么兜底、被处理方怎么申诉，才是 PRD 的功力。"},
+    {from:"c2l3", t:"验收标准", d:"前置场景 + 可测指标 + 明确阈值，三者缺一，测试就无法判定通过。"},
+    {from:"c3l1", t:"技术可行性三问", d:"「做不了」是物理不可行、成本过高，还是没排期？三者处理方式完全不同。"},
+    {from:"c3l2", t:"验证能力", d:"没有核心埋点就没有结论。砍到「决定成败的事件」是取舍，不是妥协。"},
+    {from:"c3l3", t:"灰度分层", d:"留存跌、时长涨，先拆人群。结构性变化不能用一个总数解释。"},
+    {from:"c4l1", t:"商业化同向", d:"让付费和体验同向（去广告、身份感），比单纯提高广告加载率更可持续。"},
+    {from:"c4l2", t:"指标口径", d:"两个方向相反的数字同时为真，先查分母、样本与统计口径。"},
+    {from:"c4l3", t:"可验证产出", d:"转行的瓶颈不是知识量，是能被别人验证的作品与反馈。"},
+    {from:"c5l1", t:"核心循环", d:"动作 → 反馈 → 成长 → 再动作。循环不成立，内容量只是放大器。"},
+    {from:"c5l2", t:"难度曲线", d:"让挑战略高于当前能力，玩家才会留在心流区；卡点要拆，不要整体降。"},
+    {from:"c5l3", t:"付费点设计", d:"先验证谁愿意付、为什么付，再谈规模。重度礼包需要情感基础。"}
+  ];
+
+  var ACHS = [
+    {id:"first", n:"开张", test:function(S){ return S.cleared.length >= 1; }},
+    {id:"ch1",   n:"需求眼睛", test:function(S){ return LEVELS.filter(function(l){return l.ch===1;}).every(function(l){return S.cleared.indexOf(l.id)>-1;}); }},
+    {id:"ch2",   n:"方案手", test:function(S){ return LEVELS.filter(function(l){return l.ch===2;}).every(function(l){return S.cleared.indexOf(l.id)>-1;}); }},
+    {id:"ch5",   n:"制作人", test:function(S){ return LEVELS.filter(function(l){return l.ch===5;}).every(function(l){return S.cleared.indexOf(l.id)>-1;}); }},
+    {id:"streak",n:"习惯成型", test:function(S){ return S.streak >= 3; }},
+    {id:"rep",   n:"口碑资产", test:function(S){ return S.stats.reputation >= 70; }},
+    {id:"team",  n:"团队信任", test:function(S){ return S.stats.team >= 75; }},
+    {id:"best",  n:"全最优", test:function(S){ return LEVELS.every(function(l){ var p = S.picks && S.picks[l.id]; return p && p.q === 3; }); }},
+    {id:"cards", n:"知识库", test:function(S){ return CARDS.every(function(c){ return S.cleared.indexOf(c.from) > -1; }); }},
+    {id:"all",   n:"转行候选", test:function(S){ return S.cleared.length >= LEVELS.length; }}
+  ];
+
+  var el = {
+    rankName: document.getElementById("rankName"),
+    rankMeta: document.getElementById("rankMeta"),
+    expFill: document.getElementById("expFill"),
+    progNum: document.getElementById("progNum"),
+    progAll: document.getElementById("progAll"),
+    progFill: document.getElementById("progFill"),
+    ach: document.getElementById("ach"),
+    stats: document.getElementById("stats"),
+    board: document.getElementById("board"),
+    checkin: document.getElementById("checkin"),
+    dailyBtn: document.getElementById("dailyBtn"),
+    cardsBtn: document.getElementById("cardsBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    syncPill: document.getElementById("syncPill"),
+    syncLabel: document.getElementById("syncLabel"),
+    ov: document.getElementById("ov"),
+    sheet: document.getElementById("sheet")
+  };
+
+  var S = load();
+  var cloud = { client:null, user:null, ready:false, loading:false, authing:false, syncing:false, lastError:"", timer:null };
+
+  function fresh(){
+    return {
+      exp:0,
+      stats:{growth:42, retention:42, reputation:48, team:52},
+      cleared:[],
+      streak:0,
+      last:"",
+      daily:"",
+      ach:[],
+      picks:{}
+    };
+  }
+  function normalizeSave(o){
+    var base = fresh();
+    if(!o || typeof o !== "object") return base;
+    if(typeof o.exp === "number" && isFinite(o.exp)) base.exp = Math.max(0, Math.min(9999999, Math.round(o.exp)));
+    if(o.stats) for(var k in base.stats){
+      if(typeof o.stats[k] === "number" && isFinite(o.stats[k])) base.stats[k] = clamp(o.stats[k]);
+    }
+    if(Array.isArray(o.cleared)){
+      o.cleared.forEach(function(id){
+        if(typeof id !== "string") return;
+        var ok = LEVELS.some(function(l){ return l.id === id; });
+        if(ok && base.cleared.indexOf(id) === -1) base.cleared.push(id);
+      });
+    }
+    if(typeof o.streak === "number" && isFinite(o.streak)) base.streak = Math.max(0, Math.round(o.streak));
+    if(typeof o.last === "string") base.last = o.last;
+    if(typeof o.daily === "string") base.daily = o.daily;
+    if(Array.isArray(o.ach)){
+      base.ach = o.ach.filter(function(id){
+        return typeof id === "string" && ACHS.some(function(a){ return a.id === id; });
+      });
+    }
+    if(o.picks && typeof o.picks === "object" && !Array.isArray(o.picks)){
+      for(var pid in o.picks){
+        var p = o.picks[pid];
+        var lv = LEVELS.filter(function(l){ return l.id === pid; })[0];
+        if(!p || typeof p !== "object" || !lv) continue;
+        if(lv.type === "quiz" && Array.isArray(p.answers)){
+          base.picks[pid] = {
+            answers: p.answers.map(function(v){ return typeof v === "number" ? v : -1; }),
+            correct: typeof p.correct === "number" ? p.correct : 0,
+            exp: typeof p.exp === "number" ? p.exp : 0,
+            q: typeof p.q === "number" ? p.q : 1
+          };
+        } else if(lv.type !== "quiz" && typeof p.i === "number" && p.i >= 0 && p.i < lv.options.length){
+          base.picks[pid] = {
+            i: p.i,
+            q: typeof p.q === "number" ? p.q : 1,
+            exp: typeof p.exp === "number" ? p.exp : 0
+          };
+        }
+      }
+    }
+    return base;
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return fresh();
+      return normalizeSave(JSON.parse(raw));
+    }catch(e){ return fresh(); }
+  }
+  function saveLocal(){
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+  }
+  function save(){
+    saveLocal();
+    scheduleCloudSave();
+  }
+
+  function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+  function rankInfo(){
+    var cur = RANKS[0], idx = 0;
+    for(var i=0;i<RANKS.length;i++){ if(S.exp >= RANKS[i].e){ cur = RANKS[i]; idx = i; } }
+    var next = RANKS[idx+1] || null;
+    var pct = next ? Math.round((S.exp - cur.e) / (next.e - cur.e) * 100) : 100;
+    return {cur:cur, next:next, pct:pct};
+  }
+
+  function dateKey(d){
+    var m = d.getMonth()+1, day = d.getDate();
+    return d.getFullYear() + "-" + (m<10?"0"+m:m) + "-" + (day<10?"0"+day:day);
+  }
+  function today(){ return dateKey(new Date()); }
+  function yesterday(){ return dateKey(new Date(Date.now() - 86400000)); }
+
+  function isDone(id){ return S.cleared.indexOf(id) > -1; }
+
+  function nextLevel(){
+    for(var i=0;i<LEVELS.length;i++){ if(!isDone(LEVELS[i].id)) return LEVELS[i]; }
+    return null;
+  }
+
+  /* ---------- render ---------- */
+  function renderHUD(bump){
+    var r = rankInfo();
+    el.rankName.textContent = r.cur.n;
+    el.rankMeta.innerHTML = "EXP <b>" + S.exp + "</b>" + (r.next ? " · 距「" + r.next.n + "」还需 " + (r.next.e - S.exp) : " · 已是最高职级");
+    el.expFill.style.width = r.pct + "%";
+
+    el.progNum.textContent = S.cleared.length;
+    el.progAll.textContent = "/" + LEVELS.length;
+    el.progFill.style.width = Math.round(S.cleared.length / LEVELS.length * 100) + "%";
+
+    var unlockedCards = CARDS.filter(function(c){ return S.cleared.indexOf(c.from) > -1; }).length;
+    el.cardsBtn.textContent = "知识卡 " + unlockedCards + "/" + CARDS.length;
+
+    var html = "";
+    for(var i=0;i<ACHS.length;i++){
+      var a = ACHS[i];
+      var on = S.ach.indexOf(a.id) > -1;
+      html += '<span class="' + (on ? "on" : "") + '">' + (on ? "✓ " : "") + a.n + "</span>";
+    }
+    el.ach.innerHTML = html;
+
+    var sh = "";
+    for(var j=0;j<STAT_META.length;j++){
+      var key = STAT_META[j][0], name = STAT_META[j][1];
+      var v = S.stats[key];
+      sh += '<div class="stat">' +
+              '<div class="stat-k">' + name + "</div>" +
+              '<div class="stat-v' + (bump && bump.indexOf(key) > -1 ? " bump" : "") + '">' + v + "</div>" +
+              '<div class="stat-bar"><i style="width:' + v + '%"></i></div>' +
+            "</div>";
+    }
+    el.stats.innerHTML = sh;
+
+    var canCheck = S.last !== today();
+    el.checkin.disabled = !canCheck;
+    el.checkin.textContent = canCheck ? (S.streak > 0 ? "签到 · 连续 " + S.streak + " 天" : "签到 +20") : "今日已签到";
+    el.dailyBtn.disabled = S.daily === today();
+    el.dailyBtn.textContent = S.daily === today() ? "今日一题已完成" : "今日一题";
+  }
+
+  function renderBoard(){
+    var act = nextLevel();
+    var html = "";
+    var num = 0;
+
+    for(var c=0;c<CHAPTERS.length;c++){
+      var ch = CHAPTERS[c];
+      var chLevels = LEVELS.filter(function(l){ return l.ch === ch.id; });
+      var chDone = chLevels.filter(function(l){ return isDone(l.id); }).length;
+      html += '<section class="ch">';
+      html += '<div class="ch-head"><div class="ch-num">' + ch.num + '</div>' +
+              '<h2 class="ch-title">' + ch.title + '</h2>' +
+              '<span class="ch-count">' + chDone + "/" + chLevels.length + '</span>' +
+              '<p class="ch-note">' + ch.note + '</p></div>';
+
+      for(var i=0;i<chLevels.length;i++){
+        var lv = chLevels[i];
+        var pick = S.picks[lv.id] || null;
+        num++;
+        var cls = "level", stateTxt = "开始", sub = "";
+        if(isDone(lv.id)){
+          cls += " done";
+          stateTxt = "复盘 →";
+        } else if(act && act.id === lv.id){
+          cls += " active";
+          stateTxt = "进行中 →";
+        } else {
+          cls += " locked";
+          stateTxt = "未解锁";
+        }
+
+        if(lv.type === "quiz"){
+          sub = "知识关 · " + lv.questions.length + " 题";
+          if(pick && typeof pick.correct === "number") sub += " · 答对 " + pick.correct + "/" + lv.questions.length;
+        } else {
+          sub = "情境决策 · " + lv.tag;
+          if(pick && typeof pick.exp === "number"){
+            sub = (pick.q === 3 ? "最优判断" : pick.q === 2 ? "判断可用" : "有代价的判断") + " · +" + pick.exp + " EXP";
+          }
+        }
+
+        html += '<button class="' + cls + '" data-id="' + lv.id + '" style="animation-delay:' + (i*40) + 'ms">' +
+                  '<span class="li">' + (num<10 ? "0"+num : num) + '</span>' +
+                  '<span><span class="lt">' + lv.title + '</span><span class="ls">' + sub + '</span></span>' +
+                  '<span class="lstate">' + stateTxt + '</span>' +
+                "</button>";
+      }
+      html += "</section>";
+    }
+
+    if(S.cleared.length >= LEVELS.length){
+      var avg = Math.round((S.stats.growth + S.stats.retention + S.stats.reputation + S.stats.team) / 4);
+      var grade = avg >= 80 ? "S" : avg >= 68 ? "A" : avg >= 55 ? "B" : "C";
+      var bestCount = LEVELS.filter(function(l){ return S.picks[l.id] && S.picks[l.id].q === 3; }).length;
+      var cardCount = CARDS.filter(function(x){ return S.cleared.indexOf(x.from) > -1; }).length;
+      var say = {
+        S:"判断稳、取舍清，从需求到游戏都形成了自己的框架。把丢分点写成复盘，就是面试里最硬的素材。",
+        A:"框架已经成型，个别关卡还有冒进的地方。把做出代价的选择写成复盘，它会变成你的加分项。",
+        B:"能做出基本正确的判断，但在指标、边界和游戏循环上还偏直觉。回去把丢分的解析重读一遍。",
+        C:"数值偏低说明多次把「方案」当成了「需求」。这不是知识问题，是判断顺序的问题，建议重玩一遍。"
+      }[grade];
+      html += '<div class="ending"><div class="grade">' + grade + "</div>" +
+              "<h3>综合评级 · 平均 " + avg + " 分</h3><p>" + say + "</p>" +
+              '<p style="margin-top:12px;font:500 12px/1.7 var(--mono);color:var(--muted)">最优判断 ' + bestCount + " / " + LEVELS.length +
+              " · 知识卡 " + cardCount + " / " + CARDS.length + "</p>" +
+              '<div class="acts"><button class="btn ghost" id="replayBtn">重开一局</button></div></div>';
+    }
+
+    el.board.innerHTML = html;
+    var replay = document.getElementById("replayBtn");
+    if(replay) replay.addEventListener("click", resetGame);
+  }
+
+  function renderAll(bump){ renderHUD(bump); renderBoard(); }
+
+  /* ---------- achievements ---------- */
+  function checkAch(){
+    var gained = [];
+    for(var i=0;i<ACHS.length;i++){
+      var a = ACHS[i];
+      if(S.ach.indexOf(a.id) === -1 && a.test(S)){
+        S.ach.push(a.id);
+        gained.push(a.n);
+      }
+    }
+    return gained;
+  }
+
+  /* ---------- apply effects ---------- */
+  function applyFx(fx){
+    var parts = [], keys = [];
+    for(var i=0;i<STAT_META.length;i++){
+      var key = STAT_META[i][0], name = STAT_META[i][1];
+      var d = fx && typeof fx[key] === "number" ? fx[key] : 0;
+      if(!d) continue;
+      S.stats[key] = clamp(S.stats[key] + d);
+      keys.push(key);
+      parts.push('<span class="' + (d > 0 ? "up" : "down") + '">' + (d > 0 ? "+" : "") + d + " " + name + "</span>");
+    }
+    if(!parts.length) parts.push('<span class="up">数值无变化</span>');
+    return {html:parts.join(""), keys:keys};
+  }
+
+  /* ---------- overlay ---------- */
+  function openOv(){ el.ov.classList.add("on"); el.sheet.scrollTop = 0; }
+  function closeOv(){ el.ov.classList.remove("on"); }
+
+  el.ov.addEventListener("click", function(e){
+    if(e.target === el.ov && !el.sheet.querySelector(".res")) closeOv();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !el.sheet.querySelector(".res")) closeOv();
+  });
+
+  /* ---------- level flow ---------- */
+  var quizState = null;
+  var currentLevel = null;
+
+  el.board.addEventListener("click", function(e){
+    var btn = e.target.closest(".level");
+    if(!btn) return;
+    if(btn.classList.contains("locked")) return;
+    var id = btn.getAttribute("data-id");
+    var lv = LEVELS.filter(function(x){ return x.id === id; })[0];
+    if(!lv) return;
+    if(btn.classList.contains("done")){
+      openReview(lv);
+      openOv();
+      return;
+    }
+    currentLevel = lv;
+    if(lv.type === "quiz"){
+      quizState = {i:0, correct:0, answers:[]};
+      renderQuiz();
+    } else {
+      renderScene(lv);
+    }
+    openOv();
+  });
+
+  function renderScene(lv){
+    var ch = CHAPTERS.filter(function(c){ return c.id === lv.ch; })[0];
+    var h = '<div class="eyebrow">第 ' + ch.num + ' 章 · ' + ch.title + ' / ' + lv.tag + "</div>" +
+            "<h2>" + lv.title + "</h2>" +
+            '<p class="scene">' + lv.scene + "</p>" +
+            '<div class="ask">你会怎么做</div>' +
+            '<div id="opts">';
+    for(var i=0;i<lv.options.length;i++){
+      h += '<button class="opt" data-i="' + i + '">' +
+             '<span class="k">' + "ABCD"[i] + "</span>" +
+             '<span class="ol">' + lv.options[i].t + "</span>" +
+           "</button>";
+    }
+    h += "</div>";
+    el.sheet.innerHTML = h;
+
+    var opts = el.sheet.querySelectorAll(".opt");
+    for(var j=0;j<opts.length;j++){
+      opts[j].addEventListener("click", function(){
+        chooseScene(lv, parseInt(this.getAttribute("data-i"), 10), opts);
+      });
+    }
+  }
+
+  function qualityOf(opt){
+    if(opt.best) return 3;
+    var sum = 0;
+    if(opt.fx) for(var k in opt.fx) sum += opt.fx[k];
+    return sum > 0 ? 2 : 1;
+  }
+  var EXP_BY_Q = {3:45, 2:28, 1:12};
+
+  function chooseScene(lv, idx, opts){
+    var pick = lv.options[idx];
+    var bestIdx = 0;
+    for(var b=0;b<lv.options.length;b++){ if(lv.options[b].best) bestIdx = b; }
+
+    var res = applyFx(pick.fx);
+    var q = qualityOf(pick);
+    var expGain = EXP_BY_Q[q];
+
+    for(var i=0;i<opts.length;i++){
+      opts[i].classList.add("lock");
+      if(i === idx) opts[i].classList.add("sel");
+      if(i === bestIdx) opts[i].classList.add("ok");
+      if(i === idx && !lv.options[i].best) opts[i].classList.add("bad");
+      if(i !== idx && i !== bestIdx) opts[i].classList.add("dim");
+    }
+
+    var verdict;
+    if(q === 3) verdict = "最优判断 · +" + expGain + " EXP";
+    else if(q === 2) verdict = "判断可用，但不是最优解（" + "ABCD"[bestIdx] + "）· +" + expGain + " EXP";
+    else verdict = "这一步的代价很明显，最优解是 " + "ABCD"[bestIdx] + " · +" + expGain + " EXP";
+
+    var box = document.createElement("div");
+    box.className = "res";
+    box.innerHTML = '<div class="verdict">' + verdict + "</div>" +
+                    '<div class="deltas">' + res.html + "</div>" +
+                    "<p>" + pick.r + "</p>" +
+                    '<button class="btn" id="goOn">继续</button>';
+    el.sheet.appendChild(box);
+
+    document.getElementById("goOn").addEventListener("click", function(){
+      finishLevel(lv, expGain, {i:idx, q:q, exp:expGain});
+    });
+    renderHUD(res.keys);
+  }
+
+  function openReview(lv){
+    var ch = CHAPTERS.filter(function(c){ return c.id === lv.ch; })[0];
+    var pick = S.picks[lv.id] || null;
+    var h = '<div class="eyebrow">第 ' + ch.num + ' 章 · ' + ch.title + ' / 复盘</div>' +
+            "<h2>" + lv.title + "</h2>";
+
+    if(lv.type === "quiz"){
+      h += '<p class="scene">知识关 · 共 ' + lv.questions.length + " 题。标出的是正确答案"
+         + (pick ? "，以及你当时的选择。" : "。") + "</p>";
+      for(var qi=0; qi<lv.questions.length; qi++){
+        var q = lv.questions[qi];
+        var ans = pick && pick.answers ? pick.answers[qi] : -1;
+        h += '<p class="qline">第 ' + (qi+1) + " 题 · " + q.q + "</p>";
+        for(var oi=0; oi<q.options.length; oi++){
+          var cls = "opt lock";
+          if(oi === q.ok) cls += " ok";
+          if(oi === ans) cls += " sel" + (ans === q.ok ? "" : " bad");
+          if(oi === q.options.length - 1) cls += " opt-end";
+          h += '<div class="' + cls + '"><span class="k">' + "ABCD"[oi] + "</span>" +
+               '<span class="ol">' + q.options[oi] +
+               (oi === ans ? '<span class="tag">你的选择</span>' : "") +
+               (oi === q.ok && oi !== ans ? '<span class="tag">正确答案</span>' : "") +
+               "</span></div>";
+        }
+        h += '<div class="note"><b>解析 · </b>' + q.explain + "</div>";
+      }
+    } else {
+      h += '<p class="scene">' + lv.scene + "</p>" +
+           '<div class="ask">四个选项与判断依据</div>';
+      var bestIdx = 0;
+      for(var b=0;b<lv.options.length;b++){ if(lv.options[b].best) bestIdx = b; }
+      for(var i=0;i<lv.options.length;i++){
+        var cls2 = "opt lock";
+        if(i === bestIdx) cls2 += " ok";
+        if(pick && pick.i === i) cls2 += " sel" + (i === bestIdx ? "" : " bad");
+        if(i === lv.options.length - 1) cls2 += " opt-end";
+        h += '<div class="' + cls2 + '"><span class="k">' + "ABCD"[i] + "</span>" +
+             '<span class="ol">' + lv.options[i].t +
+             (pick && pick.i === i ? '<span class="tag">你的选择</span>' : "") +
+             (i === bestIdx && !(pick && pick.i === i) ? '<span class="tag">最优解</span>' : "") +
+             "</span></div>";
+      }
+      if(!pick){
+        h += '<div class="note"><b>本轮没有记录选择。</b>下次通关时会保存你的判断，这里会标出你当时选了什么。</div>';
+      } else {
+        h += '<div class="note"><b>你的选择 · </b>' + lv.options[pick.i].r + "</div>";
+        if(pick.i !== bestIdx){
+          h += '<div class="note"><b>最优解 · </b>' + lv.options[bestIdx].r + "</div>";
+        }
+      }
+    }
+
+    h += '<button class="btn" id="closeRev">收起</button>';
+    el.sheet.innerHTML = h;
+    document.getElementById("closeRev").addEventListener("click", closeOv);
+  }
+
+  function renderQuiz(){
+    var lv = currentLevel;
+    var q = lv.questions[quizState.i];
+    var ch = CHAPTERS.filter(function(c){ return c.id === lv.ch; })[0];
+    var h = '<div class="eyebrow">第 ' + ch.num + ' 章 · 知识关 / ' + lv.title + "</div>" +
+            '<div class="qprog">第 ' + (quizState.i + 1) + " / " + lv.questions.length + " 题</div>" +
+            '<p class="qtext">' + q.q + "</p>" +
+            '<div id="opts">';
+    for(var i=0;i<q.options.length;i++){
+      h += '<button class="opt" data-i="' + i + '">' +
+             '<span class="k">' + "ABCD"[i] + "</span>" +
+             '<span class="ol">' + q.options[i] + "</span>" +
+           "</button>";
+    }
+    h += "</div>";
+    el.sheet.innerHTML = h;
+
+    var opts = el.sheet.querySelectorAll(".opt");
+    for(var j=0;j<opts.length;j++){
+      opts[j].addEventListener("click", function(){
+        answerQuiz(lv, q, parseInt(this.getAttribute("data-i"), 10), opts);
+      });
+    }
+  }
+
+  function answerQuiz(lv, q, idx, opts){
+    var right = idx === q.ok;
+    if(right) quizState.correct++;
+    quizState.answers.push(idx);
+
+    for(var i=0;i<opts.length;i++){
+      opts[i].classList.add("lock");
+      if(i === idx) opts[i].classList.add("sel");
+      if(i === q.ok) opts[i].classList.add("ok");
+      if(i === idx && !right) opts[i].classList.add("bad");
+      if(i !== idx && i !== q.ok) opts[i].classList.add("dim");
+    }
+
+    S.exp += right ? 20 : 8;
+
+    var last = quizState.i === lv.questions.length - 1;
+    var box = document.createElement("div");
+    box.className = "res";
+    box.innerHTML = '<div class="verdict">' + (right ? "答对了 · +20 EXP" : "答错了 · +8 EXP") + (last ? " · 通关 +10 EXP" : "") + "</div>" +
+                    "<p>" + q.explain + "</p>" +
+                    '<button class="btn" id="goOn">' + (last ? "完成本关" : "下一题") + "</button>";
+    el.sheet.appendChild(box);
+
+    document.getElementById("goOn").addEventListener("click", function(){
+      if(last){
+        var total = 20 * quizState.correct + 8 * (quizState.answers.length - quizState.correct) + 10;
+        var qq = quizState.correct === quizState.answers.length ? 3 : (quizState.correct * 2 >= quizState.answers.length ? 2 : 1);
+        finishLevel(lv, 10, {answers:quizState.answers.slice(), correct:quizState.correct, exp:total, q:qq});
+      } else {
+        quizState.i++;
+        renderQuiz();
+        el.sheet.scrollTop = 0;
+      }
+      renderHUD();
+    });
+    renderHUD();
+  }
+
+  function finishLevel(lv, exp, pick){
+    if(isDone(lv.id)){ closeOv(); renderAll(); return; }
+    S.cleared.push(lv.id);
+    S.exp += exp;
+    if(pick) S.picks[lv.id] = pick;
+    var gained = checkAch();
+    save();
+    closeOv();
+    renderAll();
+    if(gained.length) toast("新成就 · " + gained.join(" / "));
+  }
+
+  var toastTimer = null;
+  function toast(text){
+    var old = document.querySelector(".toast");
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = text;
+    document.body.appendChild(t);
+    requestAnimationFrame(function(){ t.classList.add("on"); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){
+      t.classList.remove("on");
+      setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 400);
+    }, 2600);
+  }
+
+  /* ---------- 云端存档（静默登录） ---------- */
+  function makeClient(){
+    try{
+      if(window.supabase && typeof window.supabase.createClient === "function"){
+        return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+        });
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function updateCloudUI(){
+    var pill = el.syncPill, label = el.syncLabel;
+    pill.classList.remove("ok","busy","err");
+    if(!cloud.client){
+      label.textContent = "离线";
+      pill.title = "云端组件未加载，本地存档仍可用";
+      return;
+    }
+    if(cloud.authing && !cloud.user){
+      label.textContent = "连接中";
+      pill.classList.add("busy");
+      pill.title = "正在连接云端存档";
+      return;
+    }
+    if(!cloud.user){
+      label.textContent = "未连接";
+      pill.title = "云端存档未连接，本地存档仍可用";
+      return;
+    }
+    if(cloud.syncing){
+      label.textContent = "同步中";
+      pill.classList.add("busy");
+      pill.title = "正在同步到云端";
+    } else if(cloud.lastError){
+      label.textContent = "同步失败";
+      pill.classList.add("err");
+      pill.title = cloud.lastError;
+    } else {
+      label.textContent = "已同步";
+      pill.classList.add("ok");
+      pill.title = "云端存档已同步";
+    }
+  }
+
+  function progressScore(save){
+    if(!save) return -1;
+    return save.cleared.length * 10000 + save.exp;
+  }
+
+  function handleSession(session){
+    if(!session || !session.user) return Promise.resolve();
+    if(cloud.user && cloud.user.id === session.user.id && cloud.ready) return Promise.resolve();
+    if(cloud.loading) return Promise.resolve();
+    cloud.loading = true;
+    cloud.user = session.user;
+    cloud.ready = false;
+    cloud.lastError = "";
+    updateCloudUI();
+    return loadCloudSave().then(function(ok){
+      cloud.ready = ok !== false;
+    }).catch(function(err){
+      cloud.lastError = err && err.message ? err.message : "读取失败";
+    }).then(function(){
+      cloud.loading = false;
+      updateCloudUI();
+    });
+  }
+
+  function loadCloudSave(){
+    if(!cloud.client || !cloud.user) return Promise.resolve();
+    var uid = cloud.user.id;
+    return cloud.client.from("game_saves").select("data, updated_at").eq("user_id", uid).maybeSingle().then(function(res){
+      if(res.error){
+        cloud.lastError = res.error.message || "读取失败";
+        toast("云端存档读取失败，已使用本地存档");
+        return false;
+      }
+      if(!res.data){
+        return pushCloudSave();
+      }
+      var remote = normalizeSave(res.data.data);
+      var useLocal = progressScore(S) > progressScore(remote) && S.cleared.length > 0;
+      if(useLocal){
+        useLocal = window.confirm("本地存档的进度比云端更多。\n\n确定：用本地存档覆盖云端\n取消：使用云端存档");
+      }
+      if(useLocal){
+        return pushCloudSave();
+      }
+      S = remote;
+      saveLocal();
+      renderAll();
+      toast("已从云端加载存档");
+      return true;
+    });
+  }
+
+  function scheduleCloudSave(){
+    if(!cloud.client || !cloud.user || !cloud.ready) return;
+    cloud.syncing = true;
+    updateCloudUI();
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(function(){ pushCloudSave(); }, 700);
+  }
+
+  function pushCloudSave(){
+    if(!cloud.client || !cloud.user) return Promise.resolve(false);
+    cloud.syncing = true;
+    cloud.lastError = "";
+    updateCloudUI();
+    var payload;
+    try{ payload = JSON.parse(JSON.stringify(S)); }catch(e){ payload = S; }
+    return cloud.client.from("game_saves").upsert({
+      user_id: cloud.user.id,
+      data: payload,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" }).then(function(res){
+      cloud.syncing = false;
+      if(res.error){
+        cloud.lastError = res.error.message || "同步失败";
+        toast("云端同步失败，本地存档已保留");
+      }
+      updateCloudUI();
+      return !res.error;
+    }, function(err){
+      cloud.syncing = false;
+      cloud.lastError = err && err.message ? err.message : "同步失败";
+      updateCloudUI();
+      toast("云端同步失败，本地存档已保留");
+      return false;
+    });
+  }
+
+  function tryOwnerPassword(){
+    return cloud.client.auth.signInWithPassword({
+      email:OWNER_EMAIL,
+      password:OWNER_PASSWORD
+    }).then(function(res){
+      if(res.error || !res.data || !res.data.session) return false;
+      return handleSession(res.data.session).then(function(){ return true; });
+    }, function(){ return false; });
+  }
+
+  function recreateOwnerAccount(){
+    return cloud.client.auth.signUp({
+      email:OWNER_EMAIL,
+      password:OWNER_PASSWORD
+    }).then(function(res){
+      if(res.error) return false;
+      if(res.data && res.data.session){
+        return handleSession(res.data.session).then(function(){ return true; });
+      }
+      return true;
+    }, function(){ return false; });
+  }
+
+  function ownerLogin(){
+    if(!cloud.client) return Promise.resolve(false);
+    if(cloud.authing) return Promise.resolve(false);
+    cloud.authing = true;
+    updateCloudUI();
+    var finish = function(ok){
+      cloud.authing = false;
+      updateCloudUI();
+      return ok;
+    };
+    return cloud.client.auth.getSession().then(function(res){
+      var session = res.data && res.data.session;
+      if(session && session.user && session.user.email === OWNER_EMAIL){
+        return handleSession(session).then(function(){
+          if(cloud.ready) return true;
+          return cloud.client.auth.signOut().then(tryOwnerPassword);
+        });
+      }
+      if(session){
+        return cloud.client.auth.signOut().then(tryOwnerPassword);
+      }
+      return tryOwnerPassword();
+    }).catch(function(){
+      return tryOwnerPassword();
+    }).then(function(ok){
+      if(ok) return finish(true);
+      return recreateOwnerAccount().then(function(){
+        return tryOwnerPassword();
+      }).then(function(ok2){ return finish(ok2); }, function(){ return finish(false); });
+    });
+  }
+
+  function initCloud(){
+    cloud.client = makeClient();
+    updateCloudUI();
+    if(!cloud.client) return;
+    ownerLogin().then(function(ok){
+      if(!ok && !cloud.lastError){
+        cloud.lastError = "云端登录失败，已使用本地存档";
+      }
+      updateCloudUI();
+      if(!ok) toast("云端同步不可用，已使用本地存档");
+    });
+    cloud.client.auth.onAuthStateChange(function(event, session){
+      if(event === "TOKEN_REFRESHED" && session && cloud.user) cloud.user = session.user;
+    });
+    window.addEventListener("online", function(){
+      if(!cloud.ready) ownerLogin();
+    });
+  }
+
+  /* ---------- checkin ---------- */
+  el.checkin.addEventListener("click", function(){
+    if(S.last === today()) return;
+    if(S.last === yesterday()) S.streak = S.streak + 1;
+    else S.streak = 1;
+    S.last = today();
+    S.exp += 20;
+    var gained = checkAch();
+    save();
+    renderAll();
+    toast("签到成功 · 连续 " + S.streak + " 天 · +20 EXP" + (gained.length ? " · 新成就 " + gained.join(" / ") : ""));
+  });
+
+  /* ---------- daily quiz ---------- */
+  el.dailyBtn.addEventListener("click", function(){
+    if(S.daily === today()) return;
+    var seed = 0, key = today();
+    for(var i=0;i<key.length;i++) seed = (seed * 31 + key.charCodeAt(i)) % 9973;
+    var q = DAILY[seed % DAILY.length];
+
+    currentLevel = {id:"daily", ch:2, title:"今日一题", type:"daily"};
+    quizState = {i:0, correct:0, answers:[]};
+
+    var h = '<div class="eyebrow">每日一题 / ' + key + "</div>" +
+            '<p class="qtext">' + q.q + "</p>" +
+            '<div id="opts">';
+    for(var j=0;j<q.options.length;j++){
+      h += '<button class="opt" data-i="' + j + '">' +
+             '<span class="k">' + "ABCD"[j] + "</span>" +
+             '<span class="ol">' + q.options[j] + "</span>" +
+           "</button>";
+    }
+    h += "</div>";
+    el.sheet.innerHTML = h;
+
+    var opts = el.sheet.querySelectorAll(".opt");
+    for(var k=0;k<opts.length;k++){
+      opts[k].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-i"), 10);
+        var right = idx === q.ok;
+        for(var m=0;m<opts.length;m++){
+          opts[m].classList.add("lock");
+          if(m === idx) opts[m].classList.add("sel");
+          if(m === q.ok) opts[m].classList.add("ok");
+          if(m === idx && !right) opts[m].classList.add("bad");
+          if(m !== idx && m !== q.ok) opts[m].classList.add("dim");
+        }
+        S.daily = today();
+        S.exp += right ? 25 : 10;
+        var gained = checkAch();
+        save();
+        renderAll();
+        if(gained.length) toast("新成就 · " + gained.join(" / "));
+
+        var box = document.createElement("div");
+        box.className = "res";
+        box.innerHTML = '<div class="verdict">' + (right ? "答对了 · +25 EXP" : "答错了 · +10 EXP") + "</div>" +
+                        "<p>" + q.explain + "</p>" +
+                        '<button class="btn" id="closeDaily">收下</button>';
+        el.sheet.appendChild(box);
+        document.getElementById("closeDaily").addEventListener("click", closeOv);
+      });
+    }
+    openOv();
+  });
+
+  /* ---------- knowledge cards ---------- */
+  el.cardsBtn.addEventListener("click", function(){
+    var got = CARDS.filter(function(c){ return S.cleared.indexOf(c.from) > -1; }).length;
+    var h = '<div class="eyebrow">知识卡 / ' + got + " of " + CARDS.length + "</div>" +
+            "<h2>把判断沉淀成卡</h2>" +
+            '<p class="scene">每通关一关，解锁一张对应的判断卡。复盘时可以把它当作检查清单。</p>' +
+            '<div class="cards">';
+    for(var i=0;i<CARDS.length;i++){
+      var c = CARDS[i];
+      var src = LEVELS.filter(function(l){ return l.id === c.from; })[0];
+      var on = S.cleared.indexOf(c.from) > -1;
+      if(on){
+        h += '<div class="card"><div class="card-t">' + c.t + "<i>CH" + src.ch + "</i></div><p>" + c.d + "</p></div>";
+      } else {
+        h += '<div class="card locked"><div class="card-t">未解锁<i>?</i></div><p>通关「' + src.title + "」后解锁</p></div>";
+      }
+    }
+    h += '</div><button class="btn" id="closeCards">收起</button>';
+    el.sheet.innerHTML = h;
+    document.getElementById("closeCards").addEventListener("click", closeOv);
+    openOv();
+  });
+
+  /* ---------- reset ---------- */
+  function resetGame(){
+    var msg = cloud.user ? "清空本地与云端的进度、等级与数值，重新开始？" : "清空所有进度、等级与数值，重新开始？";
+    if(!window.confirm(msg)) return;
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    S = fresh();
+    save();
+    if(cloud.user && cloud.ready){ clearTimeout(cloud.timer); pushCloudSave(); }
+    closeOv();
+    renderAll();
+  }
+  el.resetBtn.addEventListener("click", resetGame);
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", function(e){
+    if(!el.ov.classList.contains("on")) return;
+    var key = e.key, idx = -1;
+    if(key >= "1" && key <= "4") idx = key.charCodeAt(0) - 49;
+    else if(/^[a-dA-D]$/.test(key)) idx = key.toLowerCase().charCodeAt(0) - 97;
+    if(idx < 0) return;
+    var opts = el.sheet.querySelectorAll(".opt");
+    if(opts[idx] && !opts[idx].classList.contains("lock")){
+      e.preventDefault();
+      opts[idx].click();
+    }
+  });
+
+  /* ---------- init ---------- */
+  renderAll();
+  saveLocal();
+  initCloud();
+})();
+</script>
+</body>
+</html>
