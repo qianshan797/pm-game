@@ -1133,6 +1133,9 @@
                     "<p>" + linkTerms(pick.r) + "</p>" +
                     '<button class="btn" id="goOn">继续</button>';
     el.sheet.appendChild(box);
+    setTimeout(function(){
+      box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
+    }, 40);
 
     document.getElementById("goOn").addEventListener("click", function(){
       finishLevel(lv, expGain, {i:idx, tier:tier, q:tier, exp:expGain}, res.keys);
@@ -1317,6 +1320,9 @@
                     "<p>" + linkTerms(q.explain) + "</p>" +
                     '<button class="btn" id="goOn">' + (last ? "完成本关" : "下一题") + "</button>";
     el.sheet.appendChild(box);
+    setTimeout(function(){
+      box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
+    }, 40);
 
     document.getElementById("goOn").addEventListener("click", function(){
       if(last){
