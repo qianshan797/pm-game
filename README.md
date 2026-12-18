@@ -1,6 +1,6 @@
 # 产品手记 · PM 生存实验
 
-> 用 9 章 38 个真实决策场景，把产品经理的判断力练成肌肉记忆。
+> 用 9 章 38 关真实决策场景，把产品经理的判断力练成肌肉记忆。
 
 [![在线试玩](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-qianshan797.github.io%2Fpm--game-C4442A?style=for-the-badge)](https://qianshan797.github.io/pm-game/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-built-1A1714?style=flat-square)](https://qianshan797.github.io/pm-game/)
