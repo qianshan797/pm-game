@@ -1255,7 +1255,7 @@
               '<div class="understand growth">' +
                 '<div><span>当前职级</span><b>Lv' + info.lv + " " + info.rank.title + "</b></div>" +
                 '<div><span>项目通过</span><b>' + info.passed + " / 9</b></div>" +
-                '<div><span>项目均分</span><b>' + pAvg + " 分</b></div>" +
+                '<div><span>项目均分</span><b>' + (pAvg ? pAvg + " 分" : "待评") + "</b></div>" +
               "</div>" +
               '<div class="bias-box"><div class="bb-t">最常犯的判断偏差</div>' + biasHtml + "</div>" +
               '<p class="dual-axis">' + dual + "</p>" +
@@ -2534,7 +2534,7 @@
         (st.state === "passed" ? "重刷" : st.ready ? "查看挑战" : "暂不可挑战") + '</button></div>';
     });
     el.panelProjects.innerHTML = panelShell("项目档案", "9 个项目，9 次升级", "当前 Lv" + info.lv + " " + info.rank.title +
-      " · 已通过 " + info.passed + "/9 · 均分 " + projectAvg(S), rows);
+      " · 已通过 " + info.passed + "/9 · 均分 " + (projectAvg(S) || "—"), rows);
     openPanelNode(el.panelProjects);
     el.panelProjects.querySelectorAll("[data-open-proj]").forEach(function(btn){
       btn.addEventListener("click", function(){ openProjectBrief(btn.getAttribute("data-open-proj")); });
