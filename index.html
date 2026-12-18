@@ -352,6 +352,7 @@
 
   @media (prefers-reduced-motion:reduce){
     .chapter-curtain,.level-fx{display:none!important}
+    .dlg-caret{display:none!important}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -407,6 +408,30 @@
   .badges{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
   .mode-badge,.diff-badge{font:500 10px/1 var(--mono);letter-spacing:.08em;padding:5px 7px;border:1px solid var(--line);color:var(--muted)}
   .mode-badge.calc,.mode-badge.variant,.mode-badge.audit{color:var(--ink);border-color:var(--ink)}
+  /* 人物与对话 */
+  .dlg{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start;margin:14px 0 18px}
+  .dlg-avatar{width:76px;height:92px;border:1px solid var(--line);background:var(--paper-2);overflow:hidden;border-radius:2px;flex:none}
+  .dlg-avatar svg{display:block;width:100%;height:100%}
+  .dlg-main{min-width:0}
+  .dlg-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .dlg-name b{font-size:13.5px;font-weight:600;line-height:1.4}
+  .dlg-name span{font:500 9.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--muted)}
+  .dlg-persona{font-size:11px;line-height:1.5;color:var(--muted);margin-top:3px}
+  .dlg-bubble{position:relative;margin-top:8px;padding:12px 14px;background:var(--paper-2);border:1px solid var(--line);cursor:pointer;min-height:48px}
+  .dlg-bubble::before{content:"";position:absolute;left:-7px;top:16px;width:12px;height:12px;background:var(--paper-2);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+  .dlg-text{margin:0;font-size:14px;line-height:1.68;color:var(--ink-2);white-space:pre-wrap}
+  .dlg-caret{display:none;width:7px;height:14px;margin-left:2px;background:var(--accent);vertical-align:-2px;animation:caretBlink .8s steps(2,start) infinite}
+  .dlg-text.typing + .dlg-caret{display:inline-block}
+  .dlg-bubble .term-link{border-bottom-color:var(--muted)}
+  @keyframes caretBlink{0%,45%{opacity:1}46%,100%{opacity:0}}
+  @media (max-width:640px){
+    .dlg{grid-template-columns:62px minmax(0,1fr);gap:10px;margin:12px 0 15px}
+    .dlg-avatar{width:62px;height:78px}
+    .dlg-text{font-size:13.5px;line-height:1.65}
+    .dlg-bubble{padding:11px 12px;min-height:44px}
+    .dlg-bubble::before{top:14px}
+    .dlg-persona{font-size:10.5px}
+  }
   .level-hint{margin:0 0 14px;padding:10px 12px;border-left:2px solid var(--accent);background:var(--paper-2);font-size:12.5px;line-height:1.6;color:var(--ink-2)}
   .teach-note{margin:-6px 0 14px;font-size:12px;color:var(--muted)}
   .term-link{border-bottom:1px dashed var(--muted);cursor:help;color:inherit}
@@ -1302,7 +1327,7 @@
 
   /* ---------- overlay ---------- */
   function openOv(){ el.ov.classList.add("on"); el.sheet.scrollTop = 0; restartSheetAnim(); }
-  function closeOv(){ el.ov.classList.remove("on"); }
+  function closeOv(){ el.ov.classList.remove("on"); if(dlgTimer){ clearInterval(dlgTimer); dlgTimer = null; } }
 
   el.ov.addEventListener("click", function(e){
     if(e.target === el.ov && !el.sheet.querySelector(".res")) closeOv();
@@ -1429,6 +1454,189 @@
     return text ? '<div class="level-hint">' + linkTerms(text) + "</div>" : "";
   }
 
+  /* ---------- 人物与对话 ---------- */
+  var CHARS = {
+    lin:{name:"林姐", role:"导师", persona:"温和但直接，先问目标再给建议", skin:"#e8c6aa", hair:"#2d2724", coat:"#9c4a3c", accent:"#d9b46a", hairStyle:"bob", accessory:"scarf"},
+    zhou:{name:"周总", role:"业务老板", persona:"结果导向，最烦没有判断的汇报", skin:"#e4c1a3", hair:"#262a2f", coat:"#344455", accent:"#8fa3b8", hairStyle:"short", accessory:"glasses"},
+    wu:{name:"小吴", role:"一线用户", persona:"说话急，常常把方案当成需求", skin:"#e9c9ae", hair:"#3b2d26", coat:"#7b8a6c", accent:"#d9a35f", hairStyle:"messy", accessory:"hood"},
+    kai:{name:"阿凯", role:"后端工程师", persona:"谨慎，先问改动面和回滚", skin:"#e0b795", hair:"#2b2f33", coat:"#4c6674", accent:"#8aa6b4", hairStyle:"cap", accessory:"glasses"},
+    chen:{name:"老陈", role:"技术负责人", persona:"事故里先止血，再复盘", skin:"#d9b08f", hair:"#5d544a", coat:"#5d5c55", accent:"#b9a47d", hairStyle:"bald", accessory:"beard"},
+    man:{name:"小满", role:"数据同学", persona:"先问口径，再问显著性", skin:"#e6c4a8", hair:"#2f2622", coat:"#3e706a", accent:"#d7b46a", hairStyle:"pony", accessory:"earring"},
+    qin:{name:"秦总", role:"商业负责人", persona:"盯收入和成本，不听空话", skin:"#e3bfa2", hair:"#2b2328", coat:"#684b58", accent:"#c9a46b", hairStyle:"slick", accessory:"earring"},
+    zhe:{name:"阿哲", role:"增长同学", persona:"满口漏斗，但会算账", skin:"#e5c2a4", hair:"#3a2e25", coat:"#6b7a3f", accent:"#d6a85f", hairStyle:"curly", accessory:"headphones"},
+    bai:{name:"老白", role:"游戏制作人", persona:"懂体验，也懂上线节奏", skin:"#dfb797", hair:"#4a3a2f", coat:"#7a5a42", accent:"#c9a46b", hairStyle:"beard", accessory:"beard"},
+    shen:{name:"沈老师", role:"面试官", persona:"追问条件，不吃套话", skin:"#e3c0a3", hair:"#2a2a30", coat:"#3d4a5c", accent:"#9aa8b8", hairStyle:"bun", accessory:"glasses"}
+  };
+  var CHAPTER_SPEAKERS = {0:"lin",1:"zhou",2:"kai",3:"chen",4:"man",5:"qin",6:"zhe",7:"bai",8:"shen"};
+  var LEVEL_SPEAKERS = {"c0l1":"wu","c1l1":"wu"};
+  var PROJECT_SPEAKERS = {p1:"lin",p2:"zhou",p3:"zhou",p4:"chen",p5:"man",p6:"qin",p7:"zhe",p8:"bai",p9:"shen"};
+  var PROJECT_STEP_SPEAKERS = {p3:{1:"kai"},p4:{1:"kai"},p9:{3:"zhou"}};
+  var AVATAR_CACHE = {};
+
+  function avatarSVG(id, expr){
+    var c = CHARS[id] || CHARS.lin;
+    expr = expr === "smile" || expr === "stern" ? expr : "calm";
+    var key = id + ":" + expr;
+    if(AVATAR_CACHE[key]) return AVATAR_CACHE[key];
+    var hairBack = "", fringe = "", extra = "";
+    var style = c.hairStyle;
+    if(style === "bob"){
+      hairBack = '<path d="M23 48 C22 22 33 14 48 14 C63 14 74 22 73 48 L73 62 L67 62 L67 42 C67 28 59 24 48 24 C37 24 29 28 29 42 L29 62 L23 62Z" fill="' + c.hair + '"/>';
+      fringe = '<path d="M28 40 C31 24 39 19 48 19 C58 19 66 25 68 40 C61 31 55 28 48 28 C40 28 34 31 28 40Z" fill="' + c.hair + '"/>';
+    }else if(style === "short"){
+      hairBack = '<path d="M25 42 C25 22 35 15 48 15 C61 15 71 22 71 42 L71 50 L65 50 C65 32 58 27 48 27 C38 27 31 32 31 50 L25 50Z" fill="' + c.hair + '"/>';
+      fringe = '<path d="M28 38 C32 23 40 19 48 19 C58 19 65 25 68 38 C61 30 55 28 48 28 C41 28 34 31 28 38Z" fill="' + c.hair + '"/>';
+    }else if(style === "messy"){
+      hairBack = '<path d="M24 42 L27 25 L34 31 L39 17 L46 27 L51 16 L57 27 L64 20 L67 33 L72 29 L70 47 L64 47 C64 31 57 27 48 27 C39 27 32 32 31 47 L25 47Z" fill="' + c.hair + '"/>';
+    }else if(style === "cap"){
+      hairBack = '<path d="M27 38 C27 23 35 17 48 17 C61 17 69 23 69 38 L69 46 L63 46 C63 31 57 27 48 27 C39 27 33 31 33 46 L27 46Z" fill="' + c.hair + '"/>';
+      extra += '<path d="M27 34 C30 20 40 15 48 15 C58 15 67 21 69 34Z" fill="' + c.coat + '"/>' +
+               '<path d="M24 34 L72 34 L72 38 L24 38Z" fill="' + c.accent + '"/>';
+    }else if(style === "bald"){
+      hairBack = '<path d="M26 48 C26 42 28 38 31 36 L33 48Z" fill="' + c.hair + '"/>' +
+                 '<path d="M70 48 C70 42 68 38 65 36 L63 48Z" fill="' + c.hair + '"/>';
+    }else if(style === "pony"){
+      hairBack = '<path d="M25 43 C25 22 35 15 48 15 C61 15 71 22 71 43 L71 50 L65 50 C65 32 58 27 48 27 C38 27 31 32 31 50 L25 50Z" fill="' + c.hair + '"/>' +
+                 '<circle cx="73" cy="40" r="9" fill="' + c.hair + '"/><path d="M70 48 C78 50 80 60 76 68" stroke="' + c.hair + '" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    }else if(style === "slick"){
+      hairBack = '<path d="M26 40 C28 21 39 14 48 15 C60 16 70 24 70 40 L70 48 L65 48 C64 30 57 26 47 26 C38 26 32 31 31 48 L26 48Z" fill="' + c.hair + '"/>';
+      fringe = '<path d="M35 24 C45 17 58 21 63 31 C56 26 48 25 41 29Z" fill="' + c.hair + '"/>';
+    }else if(style === "curly"){
+      hairBack = '<circle cx="31" cy="31" r="9" fill="' + c.hair + '"/><circle cx="44" cy="22" r="10" fill="' + c.hair + '"/>' +
+                 '<circle cx="58" cy="22" r="10" fill="' + c.hair + '"/><circle cx="69" cy="32" r="9" fill="' + c.hair + '"/>' +
+                 '<path d="M27 43 C27 25 37 17 48 17 C59 17 69 25 69 43 L65 43 C65 31 58 27 48 27 C38 27 31 31 31 43Z" fill="' + c.hair + '"/>';
+    }else if(style === "beard"){
+      hairBack = '<path d="M26 41 C26 22 36 15 48 15 C60 15 70 22 70 41 L70 48 L65 48 C64 31 58 27 48 27 C38 27 32 31 31 48 L26 48Z" fill="' + c.hair + '"/>';
+      extra += '<path d="M31 54 Q32 74 48 78 Q64 74 65 54 Q60 68 48 69 Q36 68 31 54Z" fill="' + c.hair + '" opacity=".92"/>';
+    }else if(style === "bun"){
+      hairBack = '<path d="M25 43 C25 22 35 15 48 15 C61 15 71 22 71 43 L71 50 L65 50 C65 32 58 27 48 27 C38 27 31 32 31 50 L25 50Z" fill="' + c.hair + '"/>' +
+                 '<circle cx="48" cy="15" r="8" fill="' + c.hair + '"/>';
+    }
+    var eyes, brows, mouth;
+    if(expr === "smile"){
+      brows = '<path d="M35 38 L44 38" stroke="' + c.hair + '" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>' +
+              '<path d="M52 38 L61 38" stroke="' + c.hair + '" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>';
+      eyes = '<path d="M35 46 Q40 41 45 46" stroke="#2b2522" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+             '<path d="M51 46 Q56 41 61 46" stroke="#2b2522" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      mouth = '<path d="M43 55 Q48 61 53 55" stroke="#2b2522" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+    }else if(expr === "stern"){
+      brows = '<path d="M35 39 L44 42" stroke="' + c.hair + '" stroke-width="2" stroke-linecap="round"/>' +
+              '<path d="M52 42 L61 39" stroke="' + c.hair + '" stroke-width="2" stroke-linecap="round"/>';
+      eyes = '<circle cx="40" cy="46" r="1.9" fill="#2b2522"/><circle cx="56" cy="46" r="1.9" fill="#2b2522"/>';
+      mouth = '<path d="M44 58 Q48 54 52 58" stroke="#2b2522" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+    }else{
+      brows = '<path d="M35 39 L44 39" stroke="' + c.hair + '" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>' +
+              '<path d="M52 39 L61 39" stroke="' + c.hair + '" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>';
+      eyes = '<circle cx="40" cy="45" r="1.9" fill="#2b2522"/><circle cx="56" cy="45" r="1.9" fill="#2b2522"/>';
+      mouth = '<path d="M44 56 L52 56" stroke="#2b2522" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    var accessory = "";
+    if(c.accessory === "glasses"){
+      accessory += '<g fill="none" stroke="#2b2522" stroke-width="1.3"><rect x="33" y="41" width="13" height="9" rx="2"/>' +
+                   '<rect x="50" y="41" width="13" height="9" rx="2"/><path d="M46 45 L50 45"/></g>';
+    }
+    if(c.accessory === "scarf"){
+      accessory += '<path d="M29 80 Q48 90 67 80 L64 89 Q48 96 32 89Z" fill="' + c.accent + '"/>' +
+                   '<path d="M58 86 L62 98 L56 98Z" fill="' + c.accent + '"/>';
+    }
+    if(c.accessory === "hood"){
+      accessory += '<path d="M20 82 C24 69 34 64 48 64 C62 64 72 69 76 82 L68 87 C64 77 58 73 48 73 C38 73 32 77 28 87Z" fill="' + c.accent + '" opacity=".55"/>';
+    }
+    if(c.accessory === "earring"){
+      accessory += '<circle cx="71" cy="55" r="2.2" fill="' + c.accent + '"/>';
+    }
+    if(c.accessory === "headphones"){
+      accessory += '<path d="M22 44 C22 20 74 20 74 44" stroke="' + c.accent + '" stroke-width="4" fill="none"/>' +
+                   '<rect x="18" y="42" width="8" height="17" rx="3" fill="' + c.accent + '"/>' +
+                   '<rect x="70" y="42" width="8" height="17" rx="3" fill="' + c.accent + '"/>';
+    }
+    if(c.accessory === "beard" && style !== "beard"){
+      accessory += '<path d="M32 54 Q33 70 48 74 Q63 70 64 54 Q59 65 48 66 Q37 65 32 54Z" fill="' + c.hair + '"/>';
+    }
+    var svg = '<svg viewBox="0 0 96 112" role="img" aria-label="' + esc(c.name) + '" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="96" height="112" fill="#efe9df"/>' +
+      '<circle cx="48" cy="54" r="36" fill="' + c.coat + '" opacity=".08"/>' +
+      '<path d="M12 112 C14 86 30 76 48 76 C66 76 82 86 84 112Z" fill="' + c.coat + '"/>' +
+      '<rect x="42" y="65" width="12" height="15" rx="4" fill="' + c.skin + '"/>' +
+      hairBack +
+      '<ellipse cx="48" cy="45" rx="22" ry="25" fill="' + c.skin + '"/>' +
+      fringe + extra + brows + eyes + mouth + accessory +
+      '</svg>';
+    AVATAR_CACHE[key] = svg;
+    return svg;
+  }
+  function characterForLevel(lv){
+    return LEVEL_SPEAKERS[lv.id] || CHAPTER_SPEAKERS[lv.ch] || "lin";
+  }
+  function expressionForLevel(lv){
+    if(lv.mode === "audit") return "stern";
+    if(lv.ch === 0 || lv.mode === "variant") return "smile";
+    return "calm";
+  }
+  function speakerForProject(p, idx){
+    var map = PROJECT_STEP_SPEAKERS[p.id];
+    if(map && map[idx]) return map[idx];
+    return PROJECT_SPEAKERS[p.id] || "lin";
+  }
+  function expressionForProjectStep(p, idx, step){
+    if(p.id === "p9" || step.dim === "constraint") return "stern";
+    if(p.id === "p8") return "smile";
+    return "calm";
+  }
+  function dialogueHTML(charId, expr, text, fullHtml, opts){
+    var c = CHARS[charId] || CHARS.lin;
+    opts = opts || {};
+    return '<div class="dlg" data-char="' + charId + '">' +
+      '<div class="dlg-avatar">' + avatarSVG(charId, expr) + '</div>' +
+      '<div class="dlg-main"><div class="dlg-name"><b>' + esc(c.name) + '</b><span>' + esc(c.role) + '</span></div>' +
+      (opts.hidePersona ? "" : '<div class="dlg-persona">' + esc(c.persona) + '</div>') +
+      '<div class="dlg-bubble" role="button" tabindex="0" aria-label="对话，点击跳过打字">' +
+      '<p class="dlg-text"></p><span class="dlg-caret"></span></div></div></div>';
+  }
+  var dlgTimer = null;
+  function finishDialogue(){
+    var node = el.sheet.querySelector(".dlg-text.typing");
+    if(!node) return;
+    clearInterval(dlgTimer);
+    dlgTimer = null;
+    node.innerHTML = node._full || "";
+    node.classList.remove("typing");
+    var bubble = node.closest(".dlg-bubble");
+    if(bubble) bubble.classList.remove("typing");
+  }
+  function startDialogueText(text, fullHtml){
+    var node = el.sheet.querySelector(".dlg-text");
+    if(!node) return;
+    clearInterval(dlgTimer);
+    dlgTimer = null;
+    node._full = fullHtml || esc(text);
+    var bubble = node.closest(".dlg-bubble");
+    if(bubble){
+      bubble.onclick = function(e){ if(node.classList.contains("typing")){ e.stopPropagation(); finishDialogue(); } };
+      bubble.onkeydown = function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); finishDialogue(); }
+      };
+    }
+    if(reducedMotion() || !text){ node.innerHTML = node._full; return; }
+    node.textContent = "";
+    node.classList.add("typing");
+    if(bubble) bubble.classList.add("typing");
+    var i = 0;
+    dlgTimer = setInterval(function(){
+      i += 2;
+      if(i >= text.length){ finishDialogue(); return; }
+      node.textContent = text.slice(0, i);
+    }, 18);
+  }
+  function levelDialogue(lv){
+    return dialogueHTML(characterForLevel(lv), expressionForLevel(lv), lv.scene, linkTerms(lv.scene));
+  }
+  function projectStepDialogue(run, step){
+    var spk = speakerForProject(run.p, run.i);
+    var expr = expressionForProjectStep(run.p, run.i, step);
+    return dialogueHTML(spk, expr, step.q, linkTerms(step.q), {hidePersona: run.i > 0});
+  }
+
   function renderScene(lv){
     var ch = CHAPTERS.filter(function(c){ return c.id === lv.ch; })[0];
     markLevelTerms(lv);
@@ -1436,7 +1644,7 @@
             "<h2>" + esc(lv.title) + "</h2>" +
             modeBadgeHTML(lv) +
             modeHintHTML(lv) +
-            '<p class="scene">' + linkTerms(lv.scene) + "</p>" +
+            levelDialogue(lv) +
             '<p class="teach-note">本关考点 · ' + esc(lv.teach) + "</p>" +
             termIntroHTML(lv) +
             '<div class="ask">你会怎么做</div>' +
@@ -1449,6 +1657,7 @@
     }
     h += "</div>";
     el.sheet.innerHTML = h;
+    startDialogueText(lv.scene, linkTerms(lv.scene));
     saveLocal();
 
     var opts = el.sheet.querySelectorAll(".opt");
@@ -1462,6 +1671,7 @@
   var EXP_BY_TIER = {3:45, 2:28, 1:12};
 
   function chooseScene(lv, idx, opts){
+    finishDialogue();
     var pick = lv.options[idx];
     var tier = pick.tier || 1;
     var bestIdx = 0;
@@ -1647,7 +1857,7 @@
             '<div class="badges"><span class="diff-badge">难度 ' + (lv.diff || 1) + '</span><span class="diff-badge">' +
             (quizState.i + 1) + " / " + lv.questions.length + " 题</span></div>" +
             (quizState.i === 0 ? '<p class="teach-note">本关考点 · ' + esc(lv.teach) + "</p>" + termIntroHTML(lv) : "") +
-            '<p class="qtext">' + linkTerms(q.q) + "</p>" +
+            dialogueHTML(characterForLevel(lv), expressionForLevel(lv), q.q, linkTerms(q.q), {hidePersona: quizState.i > 0}) +
             '<div id="opts">';
     for(var i=0;i<q.options.length;i++){
       h += '<button class="opt" data-i="' + i + '">' +
@@ -1657,6 +1867,7 @@
     }
     h += "</div>";
     el.sheet.innerHTML = h;
+    startDialogueText(q.q, linkTerms(q.q));
 
     var opts = el.sheet.querySelectorAll(".opt");
     for(var j=0;j<opts.length;j++){
@@ -1668,6 +1879,7 @@
   }
 
   function answerQuiz(lv, q, idx, opts){
+    finishDialogue();
     var right = idx === q.ok;
     if(right) quizState.correct++;
     quizState.answers.push(idx);
@@ -2187,16 +2399,18 @@
     }
     currentLevel = {id:"daily", ch:2, title:"今日一题", type:"daily", dailyTerm:q.term};
     var h = '<div class="eyebrow">每日一题 / ' + key + '</div>' +
-            '<p class="qtext">' + linkTerms(q.q) + "</p>" +
+            dialogueHTML("lin", review ? "calm" : "smile", q.q, linkTerms(q.q)) +
             '<div id="opts">';
     for(var j=0;j<q.options.length;j++){
       h += '<button class="opt" data-i="' + j + '"><span class="k">' + "ABCD"[j] + '</span><span class="ol">' + linkTerms(q.options[j]) + "</span></button>";
     }
     h += "</div>";
     el.sheet.innerHTML = h;
+    startDialogueText(q.q, linkTerms(q.q));
     var opts = el.sheet.querySelectorAll(".opt");
     for(var k=0;k<opts.length;k++){
       opts[k].addEventListener("click", function(){
+        finishDialogue();
         var idx = parseInt(this.getAttribute("data-i"), 10);
         var right = idx === q.ok;
         for(var m=0;m<opts.length;m++){
@@ -2555,9 +2769,11 @@
     var dims = ['judge','evidence','constraint'].map(function(k){
       return '<div><b>' + PROG.projects.dimensions[k] + '</b>' + (p.rubric.maxByDim[k] || 0) + ' 分</div>';
     }).join("");
+    var briefChar = PROJECT_SPEAKERS[pid] || "lin";
+    var briefExpr = pid === "p9" || pid === "p4" ? "stern" : "calm";
     var h = '<div class="project-brief"><div class="eyebrow">' + p.id.toUpperCase() + ' · ' + esc(p.title) + ' / ' + esc(p.subtitle) + '</div>' +
       '<h2>' + esc(p.title) + '</h2>' +
-      '<p>' + esc(p.brief) + '</p>' +
+      dialogueHTML(briefChar, briefExpr, p.brief, linkTerms(p.brief)) +
       '<div class="proj-constraints"><b>约束</b><br>' + p.constraints.map(esc).join("<br>") + '</div>' +
       '<div class="proj-dims">' + dims + '</div>' +
       '<p class="panel-sum">及格线 ' + p.rubric.pass + ' 分 · 首次通过 +' + p.reward.exp + ' 经验 · 今日还剩 ' + left + ' 次' +
@@ -2569,6 +2785,7 @@
     if(left > 0) document.getElementById("startProj").addEventListener("click", function(){ startProjectRun(pid); });
     document.getElementById("closeBrief").addEventListener("click", closeOv);
     openOv();
+    startDialogueText(p.brief, linkTerms(p.brief));
   }
   function startProjectRun(pid){
     var p = projectById(pid);
@@ -2601,18 +2818,20 @@
     var h = '<div class="eyebrow">' + run.p.id.toUpperCase() + ' · ' + esc(run.p.title) + ' / 第 ' + (run.i+1) + " 步，共 " + run.steps.length + ' 步</div>' +
       '<div class="proj-progress">';
     for(var i=0;i<run.steps.length;i++) h += '<i class="' + (i < run.i ? "on" : "") + '"></i>';
-    h += '</div><div class="badges"><span class="diff-badge">' + (PROG.projects.dimensions[step.dim] || step.dim) + '</span></div>' +
-      '<p class="qtext">' + esc(step.q) + '</p>';
+    h += '</div><div class="badges"><span class="diff-badge">' + (PROG.projects.dimensions[step.dim] || step.dim) + '</span></div>';
     if(run.hint && run.i === 0) h += '<div class="level-hint">这是第 3 次尝试：已为你排除一个明显错项。先看条件和代价。</div>';
+    h += projectStepDialogue(run, step);
     h += '<div id="opts">';
     for(var j=0;j<step.options.length;j++){
       h += '<button class="opt" data-i="' + j + '"><span class="k">' + "ABCD"[j] + '</span><span class="ol">' + esc(step.options[j].t) + "</span></button>";
     }
     h += '</div>';
     el.sheet.innerHTML = h;
+    startDialogueText(step.q, linkTerms(step.q));
     var opts = el.sheet.querySelectorAll(".opt");
     for(var k=0;k<opts.length;k++){
       opts[k].addEventListener("click", function(){
+        finishDialogue();
         var idx = parseInt(this.getAttribute("data-i"), 10);
         for(var m=0;m<opts.length;m++){
           opts[m].classList.add("lock");
