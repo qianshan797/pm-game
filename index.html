@@ -282,6 +282,23 @@
   .project-card.passed .proj-open{border-color:var(--paper);color:var(--paper)}
   .project-card.passed .proj-open:hover{background:var(--paper);color:var(--ink)}
 
+  /* 每日任务（页内模块） */
+  .daily{padding:24px 0 22px;border-bottom:1px solid var(--line)}
+  .daily.flash{animation:dailyFlash .9s ease}
+  @keyframes dailyFlash{0%,100%{background:transparent}22%{background:rgba(196,68,42,.06)}}
+  .daily-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .daily-head h2{margin:8px 0 0;font-size:18px;line-height:1.35;letter-spacing:.01em}
+  .daily-sum{font:500 10.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--muted);margin-top:7px}
+  .daily-sum b{color:var(--ink);font-weight:500}
+  .daily-side{text-align:right;flex:none}
+  .daily-side b{display:block;font:500 19px/1 var(--mono);font-variant-numeric:tabular-nums}
+  .daily-side span{display:block;font:500 10px/1 var(--mono);letter-spacing:.08em;color:var(--muted);margin-top:6px}
+  .daily .task-row{min-width:0}
+  .daily .task-row:first-of-type{border-top:1px solid var(--line);margin-top:12px}
+  .daily-note{margin:14px 0 0;font:500 10.5px/1.7 var(--mono);letter-spacing:.02em;color:var(--muted)}
+  .daily-note b{color:var(--ink);font-weight:500}
+  .daily .task-act[data-ticket]{margin-top:12px}
+
   .future-panel{
     position:fixed;inset:0;z-index:70;background:rgba(20,17,15,.42);
     display:none;align-items:flex-end;justify-content:center;padding:18px;overflow-y:auto;
@@ -298,7 +315,7 @@
   .panel-close{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:17px;line-height:1;flex:none}
   .panel-sum{font:500 10.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--muted);margin-top:8px}
   .panel-sumb{color:var(--ink)}
-  .task-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+  .task-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
   .task-name{font-size:14px;font-weight:600}
   .task-desc{font-size:12px;line-height:1.55;color:var(--muted);margin-top:3px}
   .task-exp{font:500 10px/1.4 var(--mono);color:var(--accent);letter-spacing:.04em;margin-top:5px}
@@ -348,6 +365,9 @@
     .future-panel{padding:10px}
     .pc-title{font-size:15px}
     .proj-dims,.proj-dim-result{grid-template-columns:1fr}
+    .daily{padding:20px 0 18px}
+    .daily-head h2{font-size:17px}
+    .daily .task-row{gap:10px}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -557,6 +577,8 @@
     <div class="stats" id="stats"></div>
   </section>
 
+  <section class="daily" id="dailyBoard" aria-label="今日任务"></section>
+
   <main id="board"></main>
 
   <footer class="foot">
@@ -572,8 +594,7 @@
 <div class="term-back" id="termBack"></div>
 <div class="term-pop" id="termPop" role="dialog" aria-modal="true" aria-label="术语解释"></div>
 
-<!-- 预留挂载点：日常任务 / 等级项目，后续实现时直接渲染到对应容器 -->
-<div class="future-panel" id="panelTasks" data-panel="tasks" hidden></div>
+<!-- 预留挂载点：等级项目面板，后续实现时直接渲染到对应容器 -->
 <div class="future-panel" id="panelProjects" data-panel="projects" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -650,7 +671,7 @@
     checkin: document.getElementById("checkin"),
     dailyBtn: document.getElementById("dailyBtn"),
     projectsBtn: document.getElementById("projectsBtn"),
-    panelTasks: document.getElementById("panelTasks"),
+    dailyBoard: document.getElementById("dailyBoard"),
     panelProjects: document.getElementById("panelProjects"),
     cardsBtn: document.getElementById("cardsBtn"),
     termsBtn: document.getElementById("termsBtn"),
@@ -1295,7 +1316,7 @@
     if(replay) replay.addEventListener("click", resetGame);
   }
 
-  function renderAll(bump){ renderHUD(bump); renderBoard(); }
+  function renderAll(bump){ renderHUD(bump); renderDailyTasks(); renderBoard(); }
 
   /* ---------- achievements ---------- */
   function checkAch(){
@@ -1334,7 +1355,6 @@
   });
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
-    if(el.panelTasks.classList.contains("on")){ closePanelNode(el.panelTasks); return; }
     if(el.panelProjects.classList.contains("on")){ closePanelNode(el.panelProjects); return; }
     if(el.termPop.classList.contains("on")){ closeTerm(); return; }
     if(!el.sheet.querySelector(".res")) closeOv();
@@ -2318,44 +2338,57 @@
       '<button class="task-act ' + (done ? "done" : "") + '" data-task="' + id + '"' +
       (disabled || done ? " disabled" : "") + '>' + label + '</button></div>';
   }
-  function openTasksPanel(){
+  function dailyTasksHTML(){
     ensureDaily();
     var info = levelInfo(S);
     var cap = dailyCap();
     var exp = S.tasks.exp || 0;
     var mode = advanceMode();
     var advLabel = mode === "clear" ? "去通关" : mode === "rejudge" ? "开始重判" : "案例快问";
-    var body = '';
-    body += taskRowHTML("checkin", "签到", "每天点一下。连续天数只发券，不发经验倍率", "+10 经验", "签到", false, taskDone("checkin"));
-    body += taskRowHTML("qotd", "每日一题", "答错也有解析；当天可再答一次，但只结算一次经验", "+30 / +12 经验", "开始答题", false, taskDone("qotd"));
-    body += taskRowHTML("advance", "今日推进", mode === "clear" ? "通关 1 个新关卡，关卡经验另算" : mode === "rejudge" ? "重判一个没拿最优的旧关，不改写首次评级" : "38 关全最优，用案例快问保持判断手感", "+25 经验", advLabel, false, taskDone("advance"));
-    body += taskRowHTML("terms", "术语快问", "2 题人话定义 + 1 题「它什么时候会骗你」，同一术语 7 天内不重复", "+20 经验", "开始 3 题", false, taskDone("terms"));
+    var h = '<div class="daily-head"><div>' +
+      '<div class="eyebrow">今日任务</div><h2>今天做五件事</h2>' +
+      '<div class="daily-sum">今日经验 <b>' + exp + ' / ' + cap + '</b> · 项目 ' + info.passed + '/9</div></div>' +
+      '<div class="daily-side"><b>' + (S.streak || 0) + '</b><span>连续天数</span></div></div>';
+    h += taskRowHTML("checkin", "签到", "每天点一下。连续天数只发券，不发经验倍率", "+10 经验", "签到", false, taskDone("checkin"));
+    h += taskRowHTML("qotd", "每日一题", "答错也有解析；当天可再答一次，但只结算一次经验", "+30 / +12 经验", "开始答题", false, taskDone("qotd"));
+    h += taskRowHTML("advance", "今日推进", mode === "clear" ? "通关 1 个新关卡，关卡经验另算" : mode === "rejudge" ? "重判一个没拿最优的旧关，不改写首次评级" : "38 关全最优，用案例快问保持判断手感", "+25 经验", advLabel, false, taskDone("advance"));
+    h += taskRowHTML("terms", "术语快问", "2 题人话定义 + 1 题「它什么时候会骗你」，同一术语 7 天内不重复", "+20 经验", "开始 3 题", false, taskDone("terms"));
     if(info.lv < 4){
-      body += taskRowHTML("project", "项目演练", "Lv4 解锁。每天摸一次项目，失败也给经验", "+15 经验", "Lv4 解锁", true, false);
+      h += taskRowHTML("project", "项目演练", "Lv4 解锁。每天摸一次项目，失败也给经验", "+15 经验", "Lv4 解锁", true, false);
     }else{
-      body += taskRowHTML("project", "项目演练", "挑战当前项目或重刷已通过项目，失败也给经验", "+15 经验", "去演练", false, taskDone("project"));
+      h += taskRowHTML("project", "项目演练", "挑战当前项目或重刷已通过项目，失败也给经验", "+15 经验", "去演练", false, taskDone("project"));
     }
-    body += '<p class="panel-sum" style="margin-top:14px">每日经验上限 ' + cap + ' · 每天 04:00 刷新 · 不做也不会扣经验<br>' +
-      '重判券 ' + (S.tickets.rejudge||0) + ' · 项目重试券 ' + (S.tickets.projectRetry||0) +
+    h += '<p class="daily-note">每日经验上限 <b>' + cap + '</b> · 每天 04:00 刷新 · 不做也不会扣经验<br>' +
+      '重判券 ' + (S.tickets.rejudge || 0) + ' · 项目重试券 ' + (S.tickets.projectRetry || 0) +
       (S.titles && S.titles.length ? ' · 称号 ' + S.titles.map(esc).join(" / ") : "") + '</p>';
-    if(taskDone("advance") && (S.tickets.rejudge||0) > 0 && eligibleRejudge().length){
-      body += '<button class="task-act" data-ticket="rejudge" style="margin-top:10px">用重判券再判一关（不加经验）</button>';
+    if(taskDone("advance") && (S.tickets.rejudge || 0) > 0 && eligibleRejudge().length){
+      h += '<button class="task-act" data-ticket="rejudge">用重判券再判一关（不加经验）</button>';
     }
-    el.panelTasks.innerHTML = panelShell("今日任务", "今天做五件事", "今日经验 <b class=\"panel-sumb\">" + exp + " / " + cap + "</b> · 项目 " + info.passed + "/9", body);
-    openPanelNode(el.panelTasks);
-    var ticketBtn = el.panelTasks.querySelector("[data-ticket]");
-    if(ticketBtn) ticketBtn.addEventListener("click", function(){ closePanelNode(el.panelTasks, true); startRejudge(true); });
-    el.panelTasks.querySelectorAll("[data-task]").forEach(function(btn){
+    return h;
+  }
+  function renderDailyTasks(){
+    if(!el.dailyBoard) return;
+    el.dailyBoard.innerHTML = dailyTasksHTML();
+    var ticketBtn = el.dailyBoard.querySelector("[data-ticket]");
+    if(ticketBtn) ticketBtn.addEventListener("click", function(){ startRejudge(true); });
+    el.dailyBoard.querySelectorAll("[data-task]").forEach(function(btn){
       btn.addEventListener("click", function(){
         var id = btn.getAttribute("data-task");
-        if(id === "checkin"){ doCheckin(); openTasksPanel(); return; }
-        closePanelNode(el.panelTasks, true);
+        if(id === "checkin"){ doCheckin(); return; }
         if(id === "qotd") startDailyQuiz(false);
         else if(id === "advance") startAdvance();
         else if(id === "terms") startTermDrill();
         else if(id === "project") openProjectsPanel();
       });
     });
+  }
+  function jumpToDaily(){
+    if(!el.dailyBoard) return;
+    var top = el.dailyBoard.getBoundingClientRect().top + window.pageYOffset - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
+    el.dailyBoard.classList.remove("flash");
+    void el.dailyBoard.offsetWidth;
+    el.dailyBoard.classList.add("flash");
   }
   function doCheckin(){
     ensureDaily();
@@ -2580,7 +2613,6 @@
     if(mode === "clear"){
       var lv = nextLevel();
       if(!lv){ startCaseQuiz(); return; }
-      closePanelNode(el.panelTasks, true);
       var btn = el.board.querySelector('.level[data-id="' + lv.id + '"]');
       if(btn) btn.click(); else toast("请先在主线地图选择下一关");
       return;
@@ -2921,9 +2953,9 @@
   }
   /* ---------- daily / project entries ---------- */
   el.checkin.addEventListener("click", doCheckin);
-  el.dailyBtn.addEventListener("click", openTasksPanel);
+  el.dailyBtn.addEventListener("click", jumpToDaily);
   el.projectsBtn.addEventListener("click", function(){ openProjectsPanel(); });
-  [el.panelTasks, el.panelProjects].forEach(function(panel){
+  [el.panelProjects].forEach(function(panel){
     panel.addEventListener("click", function(e){
       if(e.target === panel || e.target.closest("[data-close]")) closePanelNode(panel);
     });
