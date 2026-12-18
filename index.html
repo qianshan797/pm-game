@@ -144,6 +144,7 @@
        transition:background .18s,transform .18s}
   .btn:hover{background:var(--accent)}
   .btn:active{transform:translateY(1px)}
+  .btn[disabled]{background:var(--line);color:var(--muted);cursor:default;transform:none}
 
   .qprog{font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted);margin-bottom:14px}
   .qtext{font-size:16.5px;line-height:1.5;margin:0 0 16px;font-weight:500}
@@ -261,8 +262,93 @@
     .fx-card{padding:22px 20px}
   }
 
-  /* 预留：日常任务 / 等级项目面板挂载点 */
-  .future-panel{display:none}
+  /* 项目卡 / 日常任务 / 项目档案 */
+  .project-card{margin:0 0 22px;padding:14px 16px;border:1px solid var(--line);background:var(--paper-2)}
+  .project-card.ready{border-color:var(--ink)}
+  .project-card.passed{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .project-card.passed .pc-k,.project-card.passed .pc-sub{color:rgba(243,240,234,.65)}
+  .pc-k{font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--muted)}
+  .pc-main{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-top:8px}
+  .pc-title{font-size:16px;font-weight:600;line-height:1.4}
+  .pc-sub{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:3px}
+  .pc-state{font-size:12px;line-height:1.5;color:var(--muted);margin-top:9px}
+  .pc-state.ok{color:var(--accent)}
+  .project-card.passed .pc-state{color:rgba(243,240,234,.8)}
+  .proj-open{
+    flex:none;border:1px solid var(--ink);border-radius:999px;padding:8px 12px;
+    font:500 11px/1 var(--mono);letter-spacing:.04em;transition:background .18s,color .18s;
+  }
+  .proj-open:hover{background:var(--ink);color:var(--paper)}
+  .project-card.passed .proj-open{border-color:var(--paper);color:var(--paper)}
+  .project-card.passed .proj-open:hover{background:var(--paper);color:var(--ink)}
+
+  .future-panel{
+    position:fixed;inset:0;z-index:70;background:rgba(20,17,15,.42);
+    display:none;align-items:flex-end;justify-content:center;padding:18px;overflow-y:auto;
+  }
+  .future-panel.on{display:flex}
+  .future-panel[hidden]{display:none!important}
+  .panel-box{
+    width:min(620px,100%);max-height:88vh;overflow-y:auto;background:var(--paper);
+    border-top:2px solid var(--ink);padding:24px 24px 22px;
+    animation:sheetIn .34s cubic-bezier(.2,.8,.2,1);
+  }
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+  .panel-head h2{margin:8px 0 0;font-size:20px;line-height:1.35}
+  .panel-close{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:17px;line-height:1;flex:none}
+  .panel-sum{font:500 10.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--muted);margin-top:8px}
+  .panel-sumb{color:var(--ink)}
+  .task-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+  .task-name{font-size:14px;font-weight:600}
+  .task-desc{font-size:12px;line-height:1.55;color:var(--muted);margin-top:3px}
+  .task-exp{font:500 10px/1.4 var(--mono);color:var(--accent);letter-spacing:.04em;margin-top:5px}
+  .task-row.done .task-name,.task-row.done .task-desc{color:var(--muted)}
+  .task-act{
+    border:1px solid var(--ink);border-radius:2px;padding:8px 11px;min-width:76px;
+    font:500 11px/1 var(--mono);letter-spacing:.03em;white-space:nowrap;
+  }
+  .task-act:hover{background:var(--ink);color:var(--paper)}
+  .task-act[disabled]{border-color:var(--line);color:var(--muted);cursor:default;background:none}
+  .task-act.done{border-color:var(--line);color:var(--muted)}
+  .proj-row{border-bottom:1px solid var(--line);padding:14px 0}
+  .proj-row:last-child{border-bottom:0}
+  .proj-row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .proj-row h3{margin:0;font-size:14.5px;line-height:1.4}
+  .proj-row p{margin:4px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+  .proj-row .proj-state{font:500 10px/1.5 var(--mono);letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+  .proj-row .proj-state.ok{color:var(--accent)}
+  .proj-row .proj-state.pass{color:var(--ink)}
+  .proj-row .proj-act{margin-top:9px}
+  .proj-missing{font-size:11.5px;line-height:1.55;color:var(--accent);margin-top:7px}
+  .proj-bests{font:500 10.5px/1.8 var(--mono);letter-spacing:.02em;color:var(--muted);margin:8px 0 0}
+  .dual-axis{margin:12px 0 0;padding:12px 14px;border-left:2px solid var(--accent);background:var(--paper-2);font-size:13px;line-height:1.65;color:var(--ink-2)}
+  .project-brief p{font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+  .proj-constraints{margin:12px 0 0;padding:12px 14px;background:var(--paper-2);font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+  .proj-constraints b{color:var(--ink)}
+  .proj-dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .proj-dims div{border:1px solid var(--line);padding:9px 10px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  .proj-dims b{display:block;color:var(--ink);font-weight:500;margin-bottom:3px}
+  .proj-progress{display:flex;gap:4px;margin:12px 0 4px}
+  .proj-progress i{height:3px;flex:1;background:var(--line)}
+  .proj-progress i.on{background:var(--accent)}
+  .proj-why{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .proj-score{font:500 44px/1 var(--mono);letter-spacing:-.03em;margin:6px 0 8px}
+  .proj-score small{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.04em;margin-left:6px}
+  .proj-dim-result{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .proj-dim-result div{padding:9px 10px;background:var(--paper-2)}
+  .proj-dim-result span{display:block;font:500 9.5px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+  .proj-dim-result b{display:block;margin-top:5px;font:500 15px/1.2 var(--mono)}
+  .levelup{margin:14px 0 0;padding:14px;border:1px solid var(--ink);background:var(--paper-2)}
+  .levelup .lu-k{font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--accent)}
+  .levelup h4{margin:7px 0 4px;font-size:17px}
+  .levelup p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+
+  @media (max-width:640px){
+    .panel-box{padding:20px 16px 18px}
+    .future-panel{padding:10px}
+    .pc-title{font-size:15px}
+    .proj-dims,.proj-dim-result{grid-template-columns:1fr}
+  }
 
   @media (prefers-reduced-motion:reduce){
     .chapter-curtain,.level-fx{display:none!important}
@@ -449,7 +535,8 @@
   <main id="board"></main>
 
   <footer class="foot">
-    <button id="dailyBtn">今日一题</button>
+    <button id="dailyBtn">今日任务</button>
+    <button id="projectsBtn">项目 0/9</button>
     <button id="cardsBtn">知识卡 0/38</button>
     <button id="termsBtn">术语库 0/60</button>
     <button id="resetBtn">重置存档</button>
@@ -484,6 +571,7 @@
     {e:1300,n:"产品负责人"}
   ];
 
+  var PROG = {"ranks":[{"lv":1,"title":"产品实习生","exp":0,"delta":0,"project":null,"unlock":[],"unlockCopy":"先通关第 00 章，拿到第一个项目资格"},{"lv":2,"title":"产品助理","exp":150,"delta":150,"project":"p1","unlock":["rejudge"],"unlockCopy":"解锁「复盘重判」：把没拿最优的关，补成知道条件"},{"lv":3,"title":"产品专员","exp":380,"delta":230,"project":"p2","unlock":["termL3"],"unlockCopy":"解锁「术语 L3 快问」：开始练「它什么时候会骗你」"},{"lv":4,"title":"产品经理","exp":700,"delta":320,"project":"p3","unlock":["projectDrill"],"unlockCopy":"解锁「项目演练」日常槽：每天可以摸一次项目"},{"lv":5,"title":"高级产品经理","exp":1080,"delta":380,"project":"p4","unlock":["biasRadar"],"unlockCopy":"解锁「偏差雷达」：随时查看你最常犯的三种偏差"},{"lv":6,"title":"产品负责人","exp":1500,"delta":420,"project":"p5","unlock":["flipBank"],"unlockCopy":"解锁「条件翻转题库」：把 29 个 flip 当复习卡刷"},{"lv":7,"title":"高级产品负责人","exp":2000,"delta":500,"project":"p6","unlock":["projectArchive"],"unlockCopy":"解锁「项目档案」：导出 3 段可写进简历的决策记录"},{"lv":8,"title":"产品专家","exp":2550,"delta":550,"project":"p7","unlock":["endingDraft"],"unlockCopy":"解锁「结业报告草稿」：评级、项目分、偏差雷达自动汇总"},{"lv":9,"title":"产品总监","exp":3100,"delta":550,"project":"p8","unlock":["finalInterview"],"unlockCopy":"解锁「终面模拟」：不限次练习，准备好再挑战 P9"},{"lv":10,"title":"产品制作人","exp":3650,"delta":550,"project":"p9","unlock":["certificate","termL3All"],"unlockCopy":"解锁「制作人证书」与全术语 L3 复习模式"}],"daily":{"tasks":[{"id":"checkin","name":"签到","exp":10,"limit":"1/日","key":"checkin:{date}","desc":"点一下。连续天数只发券，不发经验倍率","emptyState":"今日已签到"},{"id":"qotd","name":"每日一题","expRight":30,"expWrong":12,"limit":"1/日","key":"qotd:{date}","source":"DAILY（30 条）","selection":"dayIndex % 30；第 31 天起按日期种子打乱选项顺序","desc":"答错也看解析；可再答一次，但当天不再加经验"},{"id":"advance","name":"今日推进","exp":25,"limit":"1/日","key":"advance:{date}","modes":[{"id":"clear","name":"通关 1 关","when":"存在未通关关卡","note":"关卡本身经验另算（45/28/12）"},{"id":"rejudge","name":"重判 1 关","when":"已解锁重判（Lv2+），且存在已通关、首次判断为 T2/T1、未重判的关卡；未解锁时自动落到案例快问","note":"答对 +25；答错 0；不改写首次作答"},{"id":"case","name":"案例快问","when":"38 关全部 T3，或没有可重判关卡","note":"6 条案例轮换，答对 +25"}]},{"id":"terms","name":"术语快问","exp":20,"limit":"1/日","key":"terms:{date}","questionCount":3,"mix":"2 题定义（L1→L2）+ 1 题条件（L2→L3）","desc":"同一术语两次出题间隔 ≥7 天；中途退出进度保留到当日 04:00"},{"id":"project","name":"项目演练","exp":15,"limit":"1/日","key":"projectDrill:{date}","unlockLv":4,"desc":"挑战当前项目或重刷已通过项目；失败也给 15"}],"qotd":{"source":"DAILY","expRight":30,"expWrong":12,"repeat":"答错后可再答一次，不重复给经验","rotation":"30 天一轮；第 31 天起按 dateKey 的哈希打乱选项顺序，并同步重映射 ok 索引","why":"把每日一题从抽奖变成每天一次的低成本复习"},"termDrill":{"exp":20,"count":3,"selection":["第 1~2 题：S.terms[t] === 1，按解锁时间升序","第 3 题：S.terms[t] === 2 且距上次出题 ≥7 天","排除：当天已出过、7 天内出过、术语尚未解锁"],"effects":{"definitionRight":"L1 → L2","conditionRight":"L2 → L3","wrong":"不降级；展示人话卡；2 天后再入池"},"noExpForLevelUp":"术语升级本身不发经验，避免刷术语","fallback":"到期术语不足 3 条时，用最近解锁的 L1 术语补齐；一条都没有则本槽显示「术语已学完」"},"rejudge":{"eligible":"已通关的 scene 关，且 picks[id].tier < 3，且 !S.rejudge[id]","exp":25,"limit":"1/日（重判券可 +1，最多 3 张）","prompt":"上次你选了「{chosen.t}」。下面哪条最能说明最优解「{best.t}」成立的条件？","options":[{"from":"best.cond","pts":2,"why":"条件对了，结论才成立"},{"from":"best.metric","pts":1,"why":"这是依据，不是成立条件"},{"from":"other.cond","pts":0,"why":"这是另一个选项的成立条件"},{"text":"不需要条件，照着做就行","pts":0,"why":"产品判断都有条件"}],"effects":["答对：+25，写 S.rejudge[id] = {ok:true, at:date}","答错：0，次日可再试","不修改 picks[id].tier，不影响结业评级","记录进「复盘力」统计，用于结业页展示"]},"caseQuiz":{"exp":25,"when":"无任何可重判关卡","count":6,"selection":"按日期轮换，避免与当日每日一题同章","items":[{"id":"case1","ch":1,"q":"412 条投诉，分类后 78% 是「找不到上周看过的博主」。这时最优解是？","options":[{"t":"做「最近看过 / 关注」入口","pts":2},{"t":"改推荐算法","pts":0},{"t":"在首页加筛选","pts":0},{"t":"再收集 1000 条投诉","pts":0}],"explain":"78% 指向记忆与入口，不是推荐质量。条件变了，答案就换人。"},{"id":"case2","ch":2,"q":"灰度后误判率 6%，被折叠用户次留掉了 11 个点。先做什么？","options":[{"t":"补「可展开 + 申诉 + 原因说明」","pts":2},{"t":"先调模型精度","pts":0},{"t":"扩大灰度继续观察","pts":0},{"t":"直接下线整个功能","pts":1}],"explain":"模型是长期工程，可逆性是当天能做的止血。"},{"id":"case3","ch":3,"q":"开发说做不了，并给出「要重写渲染层，约 6 周」的依据。怎么办？","options":[{"t":"改方案，先做降级动效","pts":2},{"t":"继续压排期","pts":0},{"t":"找老板施压","pts":0},{"t":"换一个开发","pts":0}],"explain":"有依据的「做不了」是技术事实，不是态度问题。"},{"id":"case4","ch":4,"q":"整体次留 -2pp，拆完发现只有买量渠道在扩量，自然量从 30% 升到 34%。结论是？","options":[{"t":"自然量在变好，是渠道结构拉低均值","pts":2},{"t":"产品整体变差","pts":0},{"t":"数据错了","pts":0},{"t":"立刻全量回滚","pts":0}],"explain":"均值会被结构拉走，先拆同期群再下结论。"},{"id":"case5","ch":5,"q":"C 渠道 LTV/CAC 1.5，但 7 日留存实测只有 6%（预期 12%）。怎么办？","options":[{"t":"先修留存，再谈放量","pts":2},{"t":"加大投放摊薄成本","pts":0},{"t":"换更便宜的渠道","pts":0},{"t":"停掉所有买量","pts":1}],"explain":"留存是乘数，不是加数；留存腰斩，LTV 也腰斩。"},{"id":"case6","ch":7,"q":"第 3 关流失 72%，其中 80% 是「看不懂规则就退」。先做什么？","options":[{"t":"改规则说明与第一个动作","pts":2},{"t":"拆关、降难度","pts":0},{"t":"加通关奖励","pts":0},{"t":"删除第 3 关","pts":1}],"explain":"「不会」和「做不到」是两种卡点，药不同。"}]},"streak":{"rule":"连续签到只发券，不发经验倍率","rewards":[{"days":3,"item":"rejudgeTicket","count":1,"cap":3,"desc":"当天可多判 1 关，仍给 25 经验"},{"days":7,"item":"projectRetryTicket","count":1,"cap":3,"desc":"当天可多试 1 次项目"},{"days":14,"item":"title","value":"稳定输出"},{"days":30,"item":"title","value":"长期主义"}],"break":"断签只重置连续天数；经验、等级、券都不清零"}},"projects":{"rules":{"unlock":"experience >= ranks[lv].exp AND chapterDone(requires.chapters) AND previousProjectPassed","attemptsPerDay":2,"attemptsPerDayHard":1,"expOnFirstPassOnly":true,"failPenalty":0,"hintAfterFails":2,"hintEffect":"第 3 次开局排除一个明显错项，不直接给答案","replayAfterPass":"可重刷 best 分，不再发经验","contentNeverLocked":true,"noTimer":true},"forms":[{"id":"scope","name":"立项裁剪","desc":"在预算内选组合，并写出非目标","usedBy":["p2","p3","p6"]},{"id":"review","name":"评审答辩","desc":"连续回答「先做什么、凭什么、代价谁承担」","usedBy":["p1","p8"]},{"id":"diagnose","name":"数据诊断","desc":"算一个数、找断点、判断结论能不能用","usedBy":["p5","p7"]},{"id":"incident","name":"事故处理","desc":"找隐藏 blocker、定回滚线、补数据","usedBy":["p4"]},{"id":"capstone","name":"终面答辩","desc":"题目按你的历史记录生成","usedBy":["p9"]}],"dimensions":{"judge":"先做哪件事、选哪个方向","evidence":"用什么数、什么条件支撑","constraint":"预算、非目标、回滚线"},"scoring":{"stepMax":2,"projectScore":"round(sum(pts) / sum(max) * 100)","hardCap":59,"passRule":"score >= pass && no hardFail","result":["通过：分数 + 升级卡 + 解锁 + 首次经验","未通过：分数 + 差多少 + 2~3 条失分点，不发不扣经验","硬失败：文案说明「不是判断错，是约束没守住」"]},"personalization":{"p9BiasStep":"topBiases(S)[0]；无数据回退「单指标偏差」","p9WeakStep":"picks 中 tier 最低的关卡；同分取章节靠前；无数据回退 c4l6","p9Fallback":"回退题固定为 c4l6 的条件翻转"},"list":[{"id":"p1","toLv":2,"title":"入职第一天","subtitle":"需求还是方案","form":"review","minutes":4,"requires":{"exp":150,"chapters":[0],"projects":[]},"brief":"入职第一天，老板转来 3 条用户原话，让你 30 分钟内给结论。你只有一次追问机会。","constraints":["只能追问 1 次","不承诺排期","只判断做不做，不判断怎么做"],"steps":[{"id":"p1s1","dim":"judge","q":"三条原话里，哪一条是「需求」而不是「方案」？","options":[{"t":"加个夜间模式，晚上太刺眼","pts":0,"why":"这是用户替你想好的解法"},{"t":"晚上看文章刺眼，看两篇就退出","pts":2,"why":"说清了谁、何时、卡在哪一步"},{"t":"能不能做个护眼模式","pts":0,"why":"护眼模式仍然是方案"},{"t":"希望有一键收藏","pts":0,"why":"功能诉求，不是问题本身"}],"max":2},{"id":"p1s2","dim":"evidence","q":"只有一次追问机会，你问什么？","options":[{"t":"你想要什么颜色","pts":0,"why":"颜色是方案细节"},{"t":"你一般几点看、看什么内容时觉得刺眼","pts":2,"why":"把场景问出来，才能判断影响面"},{"t":"竞品有这个功能吗","pts":1,"why":"有参考价值，但不能决定优先级"},{"t":"这个功能急吗","pts":0,"why":"急不急不是判断依据"}],"max":2},{"id":"p1s3","dim":"constraint","q":"30 分钟到了，你怎么回老板？","options":[{"t":"做夜间模式，明天给排期","pts":0,"why":"把方案当结论，还替研发承诺了排期"},{"t":"先查这是 3 个人还是 300 人的问题","pts":2,"why":"先定问题大小，再谈方案"},{"t":"拉个会，把研发和设计都叫上","pts":1,"why":"没有结论的会，成本更高"},{"t":"先做一半，看看反馈","pts":0,"why":"两个都做一半，等于两个都没做"}],"max":2}],"rubric":{"pass":65,"maxByDim":{"judge":2,"evidence":2,"constraint":2}},"reward":{"exp":40,"badge":"需求眼"},"feedback":{"pass":"你能把「用户说的」和「用户要的」分开，这是产品判断的起点。","fail":"先分清需求与方案，再看影响面。P1 只考这一件事。"}},{"id":"p2","toLv":3,"title":"需求评审会","subtitle":"一个研发名额给谁","form":"scope","minutes":5,"requires":{"exp":380,"chapters":[1],"projects":["p1"]},"brief":"一个研发 1 人周。四条需求抢排期：创作者看板（2000/25 万创作者提了 4 次）、评论加载（12 万人次/天，跳出 41%）、夜间模式（运营提）、导出 PDF（3 个大客户）。","constraints":["只有 1 人周","必须写非目标","不许两个都做一半"],"steps":[{"id":"p2s1","dim":"judge","q":"第一份排期给谁？","options":[{"t":"创作者看板","pts":0,"why":"覆盖面 0.8%，声音大不等于影响大"},{"t":"评论加载优化","pts":2,"why":"12 万 × 41% ≈ 4.9 万人/天，影响面最大"},{"t":"夜间模式","pts":0,"why":"运营诉求，没有数据支撑"},{"t":"导出 PDF","pts":1,"why":"3 个大客户有合同价值，但仍是声音偏差"}],"max":2},{"id":"p2s2","dim":"evidence","q":"评审会上你用什么说服？","options":[{"t":"评论影响 4.9 万人/天，是看板 24 倍","pts":2,"why":"用影响面，而不是声音"},{"t":"运营说这个必须做","pts":0,"why":"职级与部门不是依据"},{"t":"竞品都有夜间模式","pts":0,"why":"竞品有，不代表你该做"},{"t":"头部创作者更重要","pts":0,"why":"没有覆盖人数，只有立场"}],"max":2},{"id":"p2s3","dim":"constraint","q":"非目标怎么写？","options":[{"t":"本期不做创作者看板与导出，Q2 重评","pts":2,"why":"点名、给时间、可复查"},{"t":"本期不做低优先级需求","pts":0,"why":"等于什么都没说"},{"t":"本期不做夜间模式","pts":1,"why":"只写了一个，另外两个仍有想象空间"},{"t":"都做，各做一半","pts":0,"why":"缩水交付，两个都留半成品","capIfChosen":59}],"max":2}],"rubric":{"pass":65,"maxByDim":{"judge":2,"evidence":2,"constraint":2}},"reward":{"exp":55,"badge":"评审席"},"feedback":{"pass":"排序看影响面，非目标要点名。这个项目就是把这两件事写进一页纸。","fail":"非目标不点名，等于没有约束；先补这一课。"}},{"id":"p3","toLv":4,"title":"MVP 立项书","subtitle":"10 人日做什么、不做什么","form":"scope","minutes":6,"requires":{"exp":700,"chapters":[2],"projects":["p1","p2"]},"brief":"AI 文案助手，6 个候选能力，预算 10 人日。交一页立项书：做什么、不做什么、怎么验收。","constraints":["10 人日","必须留 2 人日验证与修复","必须写非目标"],"steps":[{"id":"p3s1","dim":"constraint","q":"选哪个组合？","options":[{"t":"生成标题 + 违禁词检测（6 人日）","pts":2,"why":"覆盖核心假设与合规，留了验证余量"},{"t":"生成 + 违禁词 + 多语言（10 人日）","pts":1,"why":"占满预算，没有验证和修复余量"},{"t":"生成 + 一键发布（5 人日）","pts":1,"why":"缺合规，发布链路风险高"},{"t":"6 个都做，各砍一半（10 人日）","pts":0,"why":"范围失控，验证不出任何一件事","capIfChosen":59}],"max":2},{"id":"p3s2","dim":"evidence","q":"非目标写哪条？","options":[{"t":"本期不做多语言、不做一键发布","pts":2,"why":"具体、可检查"},{"t":"不做低优先级需求","pts":0,"why":"没有信息量"},{"t":"不做多语言","pts":1,"why":"只写了一半"},{"t":"先不做，验证后都做","pts":0,"why":"等于没有非目标"}],"max":2},{"id":"p3s3","dim":"judge","q":"验收标准写哪条？","options":[{"t":"50 位创作者试用 7 天，采纳率 ≥30%","pts":2,"why":"有人群、有窗口、有阈值；合规另加漏检 0"},{"t":"生成速度 <2 秒","pts":1,"why":"只测性能，不测价值"},{"t":"上线后无 bug","pts":0,"why":"不可验证，也不是价值标准"},{"t":"老板满意","pts":0,"why":"把判断交给职级"}],"max":2}],"rubric":{"pass":65,"maxByDim":{"judge":2,"evidence":2,"constraint":2}},"reward":{"exp":70,"badge":"立项人"},"feedback":{"pass":"MVP 是验证假设的工具，不是便宜版本。你把「不做什么」写清楚了。","fail":"预算占满就没有验证余量；MVP 的第一优先级是拿到干净结论。"}},{"id":"p4","toLv":5,"title":"上线前 48 小时","subtitle":"埋点缺一半，明天要不要灰度","form":"incident","minutes":7,"requires":{"exp":1080,"chapters":[3],"projects":["p1","p2","p3"]},"brief":"明天上午 10 点，新版本按计划 10% 灰度。今天下午发现：埋点只上了 4 个，少了 6 个；测试环境全过；运营的推送已经发出去了。","constraints":["下班前只能做 3 个决定","灰度比例不能超过 10%","回滚预案必须在灰度前写好"],"steps":[{"id":"p4s1","dim":"judge","q":"今天下午先做什么？","options":[{"t":"补齐 3 个关键埋点，再灰度","pts":2,"why":"先保住能判断成败的最小数据"},{"t":"按时灰度，边跑边补","pts":0,"why":"数据缺口的窗口一旦过去就补不回来"},{"t":"取消上线，等下次窗口","pts":1,"why":"保守但代价大；有可逆方案时不必取消"},{"t":"先灰度 1% 看看","pts":1,"why":"降了风险，但仍没解决「看不见」的问题"}],"max":2},{"id":"p4s2","dim":"constraint","q":"灰度怎么切？","options":[{"t":"10% 随机 + 10% 对照组","pts":2,"why":"有对照，才能把版本影响和自然波动分开"},{"t":"10% 活跃用户","pts":0,"why":"样本有偏，结论不能外推"},{"t":"内部员工先行","pts":1,"why":"能验崩溃，验不了留存"},{"t":"直接全量","pts":0,"why":"把真实用户当试验样本"}],"max":2},{"id":"p4s3","dim":"evidence","q":"回滚条件写哪条？","options":[{"t":"次留 -2pp 或崩溃率 >1%，自动回滚","pts":2,"why":"有指标、有阈值、有动作"},{"t":"老板说回滚就回滚","pts":0,"why":"把判断交给职级"},{"t":"出现大面积投诉再回滚","pts":1,"why":"只有现象，没有阈值"},{"t":"不回滚，相信测试","pts":0,"why":"测试环境不等于真实环境"}],"max":2},{"id":"p4s4","dim":"evidence","q":"少的那 6 个埋点怎么办？","options":[{"t":"服务端日志补关键 3 个事件","pts":2,"why":"用现有数据源补，不阻塞上线"},{"t":"放弃这次分析","pts":0,"why":"灰度只有一次，放弃就白跑"},{"t":"让研发通宵全补","pts":1,"why":"能补，但用加班换数据，成本错配"},{"t":"用上周数据代替","pts":0,"why":"版本不同，基准不可比"}],"max":2}],"rubric":{"pass":70,"maxByDim":{"judge":2,"constraint":2,"evidence":4}},"reward":{"exp":85,"badge":"守夜人"},"feedback":{"pass":"上线前的判断不是「上不上」，而是「用什么数据判断它该不该继续」。","fail":"没有对照组和回滚线，灰度就只是「小范围全量」。"}},{"id":"p5","toLv":6,"title":"数据周会","subtitle":"DAU 涨了，留存跌了，是不是变好","form":"diagnose","minutes":7,"requires":{"exp":1500,"chapters":[4],"projects":["p1","p2","p3","p4"]},"brief":"DAU +12%，新增 +30%，次留 -2pp，收入 +8%。老板问：是不是变好了？","constraints":["只能用现有数据，不许再埋点","结论要能指导下一步动作","漏斗只改一处"],"steps":[{"id":"p5s1","dim":"judge","q":"先看哪个数？","options":[{"t":"分渠道的同期群留存","pts":2,"why":"先拆结构，再判断整体是真好还是被拉高"},{"t":"DAU 总量","pts":0,"why":"总量会把结构问题藏起来"},{"t":"收入","pts":0,"why":"收入是结果，不是原因"},{"t":"新增数","pts":1,"why":"能解释 DAU，但解释不了留存下滑"}],"max":2},{"id":"p5s2","dim":"evidence","q":"漏斗 1000→800→640→512→410→328，只改一处","options":[{"t":"删掉「选兴趣」，后置到首次使用","pts":2,"why":"每步流失相同，问题在步数；0.8^5 → 0.8^4"},{"t":"优化手机号输入提示","pts":0,"why":"只能救一小段，收益约 +20 人"},{"t":"验证码自动填充","pts":1,"why":"有用，但不如删一步"},{"t":"放大完成按钮","pts":0,"why":"最低收益的改动"}],"max":2},{"id":"p5s3","dim":"judge","q":"实验跑 3 天 +18%，能全量吗？","options":[{"t":"不能，先看新奇效应，至少 2 个完整周","pts":2,"why":"3 天覆盖不了周内波动，也排除不了新奇效应"},{"t":"能，显著性已经够了","pts":0,"why":"显著不等于可信"},{"t":"再看 1 天","pts":1,"why":"多 1 天仍然不够一个周期"},{"t":"直接全量","pts":0,"why":"把实验当装饰"}],"max":2},{"id":"p5s4","dim":"evidence","q":"结论怎么写？","options":[{"t":"新增拉高 DAU，但留存下滑，先查渠道质量","pts":2,"why":"分开结构与总量，给出下一步"},{"t":"DAU 涨了就是增长","pts":0,"why":"单指标偏差"},{"t":"留存跌 2pp 是噪音","pts":0,"why":"没有依据的否定"},{"t":"收入涨了，说明没问题","pts":0,"why":"收入可以滞后于体验"}],"max":2}],"rubric":{"pass":70,"maxByDim":{"judge":4,"evidence":4}},"reward":{"exp":100,"badge":"数据眼"},"feedback":{"pass":"先拆结构，再算账，最后判断实验能不能用。数据周会就这三步。","fail":"总量和均值都会骗人；先按渠道、同期群拆开。"}},{"id":"p6","toLv":7,"title":"季度营收方案","subtitle":"5 万预算，先动哪个杠杆","form":"scope","minutes":8,"requires":{"exp":2000,"chapters":[5],"projects":["p1","p2","p3","p4","p5"]},"brief":"季度收入要 +20%，预算 5 万。三个手段：广告加载率、会员定价、买量。","constraints":["预算 5 万","不得透支次留","每个动作要有止损线"],"steps":[{"id":"p6s1","dim":"judge","q":"第一件事做什么？","options":[{"t":"先算 LTV/CAC，再决定买量","pts":2,"why":"先确认单位经济模型成不成立"},{"t":"广告加载率 12% 提到 20%","pts":0,"why":"先拿钱，可能透支留存"},{"t":"会员直接涨价","pts":0,"why":"没有续费数据支撑"},{"t":"三个一起上","pts":0,"why":"出了结果也归因不了"}],"max":2},{"id":"p6s2","dim":"evidence","q":"18 元 × 62% 与 25 元 × 38%，怎么选？","options":[{"t":"看续费率，首月只差 166 元/百人","pts":2,"why":"首月几乎一样，差别在续费与长期 LTV"},{"t":"选 25，单价高","pts":0,"why":"只看单价，不看人数与续费"},{"t":"选 18，人多","pts":1,"why":"有规模意识，但仍没看续费"},{"t":"做 A/B，但不看续费","pts":1,"why":"实验设计缺了关键指标"}],"max":2},{"id":"p6s3","dim":"constraint","q":"广告加载率怎么提？","options":[{"t":"先测 15%，看次留再决定","pts":2,"why":"小步验证，有止损"},{"t":"直接 20%，先拿钱","pts":0,"why":"把留存当赌注"},{"t":"不做广告","pts":0,"why":"放弃一个可行的收入杠杆"},{"t":"只对非会员加","pts":1,"why":"保护了会员，但仍没测上限"}],"max":2},{"id":"p6s4","dim":"evidence","q":"5 万怎么投？","options":[{"t":"投 C（LTV/CAC 1.5），先小再放量","pts":2,"why":"唯一接近回本的渠道，但仍需验证留存"},{"t":"投 A（0.12），量大","pts":0,"why":"每买一个亏 44 元"},{"t":"三个渠道平均分","pts":1,"why":"分散了预算，也分散了结论"},{"t":"不投，省钱","pts":1,"why":"保守，但放弃了渠道测试"}],"max":2}],"rubric":{"pass":70,"maxByDim":{"judge":2,"evidence":4,"constraint":2}},"reward":{"exp":110,"badge":"生意人"},"feedback":{"pass":"商业化的第一步不是涨价，是算清「一个人能赚多少、花多少买来」。","fail":"先算 LTV/CAC，再看定价的续费，不要用首月收入证明成功。"}},{"id":"p7","toLv":8,"title":"增长预算 3000 元","subtitle":"召回谁、怎么分、要不要裂变","form":"diagnose","minutes":8,"requires":{"exp":2550,"chapters":[6],"projects":["p1","p2","p3","p4","p5","p6"]},"brief":"30 万沉睡用户，短信 0.05 元/条，3000 元只能发 6 万条。另有一个裂变方案待定。","constraints":["预算 3000 元","短信只能发 6 万条","裂变奖励预算含在 3000 内"],"steps":[{"id":"p7s1","dim":"judge","q":"发给谁？","options":[{"t":"按最后行为分三层，各配文案","pts":2,"why":"人群不同，召回率差 3~5 倍"},{"t":"随机抽 6 万","pts":0,"why":"把预算摊给最不可能回来的人"},{"t":"只发付费用户","pts":1,"why":"单客价值高，但浪费 90% 预算"},{"t":"改用 App 推送全量","pts":0,"why":"沉睡用户大多已关通知"}],"max":2},{"id":"p7s2","dim":"constraint","q":"预算怎么分？","options":[{"t":"付费 40%、收藏 40%、连续登录 20%","pts":2,"why":"按预期召回率与价值分配，留了测试空间"},{"t":"三层平均分","pts":1,"why":"公平，但不高效"},{"t":"全给付费用户","pts":1,"why":"价值最高，但样本太小"},{"t":"全给随机用户","pts":0,"why":"等于不做分层"}],"max":2},{"id":"p7s3","dim":"evidence","q":"裂变先做什么？","options":[{"t":"先测分享物（内容/权益），再定奖励","pts":2,"why":"分享率低通常是分享物的问题，不是奖励不够"},{"t":"直接送会员","pts":0,"why":"用钱买分享，停投就停"},{"t":"直接送现金","pts":0,"why":"成本最高，最容易招来羊毛"},{"t":"不做裂变","pts":1,"why":"保守，但没错"}],"max":2},{"id":"p7s4","dim":"judge","q":"北极星选哪个？","options":[{"t":"周内有创作或消费行为的用户数","pts":2,"why":"代表用户真的获得了价值"},{"t":"注册数","pts":0,"why":"过程指标，可以买来"},{"t":"分享次数","pts":1,"why":"能被奖励扭曲"},{"t":"收入","pts":0,"why":"滞后，且可以被透支体验换"}],"max":2}],"rubric":{"pass":70,"maxByDim":{"judge":4,"constraint":2,"evidence":2}},"reward":{"exp":120,"badge":"增长手"},"feedback":{"pass":"召回是挑人，裂变是先给理由再给奖励。","fail":"先分层，再分配预算；不要用一条短信打所有人。"}},{"id":"p8","toLv":9,"title":"游戏 Demo 评审","subtitle":"两周做出第一个可玩版本","form":"review","minutes":10,"requires":{"exp":3100,"chapters":[7],"projects":["p1","p2","p3","p4","p5","p6","p7"]},"brief":"2 周、10 人日，做可玩 Demo。5 个机制选 3，先验证核心循环。","constraints":["10 人日","只能选 3 个机制","必须留 1 个付费验证点"],"steps":[{"id":"p8s1","dim":"judge","q":"核心循环选哪条？","options":[{"t":"探索→战斗→掉落→变强","pts":2,"why":"有目标、有反馈、有积累"},{"t":"抽卡→养成→战力","pts":1,"why":"循环成立，但先依赖内容与付费"},{"t":"签到→领奖→下线","pts":0,"why":"不是循环，是打卡"},{"t":"剧情→选择→结局","pts":1,"why":"适合叙事游戏，但重玩动力弱"}],"max":2},{"id":"p8s2","dim":"constraint","q":"3 个机制怎么选？","options":[{"t":"核心 + 留存机制 + 付费验证","pts":2,"why":"三个问题各有一个答案"},{"t":"5 个都做，每个简化","pts":0,"why":"范围失控，验证不出任何一个","capIfChosen":59},{"t":"只做核心循环","pts":1,"why":"验证了好玩，但没验证留存与付费"},{"t":"核心循环 + 抽卡","pts":1,"why":"付费前置，留存没验证"}],"max":2},{"id":"p8s3","dim":"evidence","q":"第 3 关流失 72%，先干嘛？","options":[{"t":"看流失点录像/埋点，定位卡在哪","pts":2,"why":"先定位是「不会」还是「做不到」"},{"t":"直接降难度","pts":1,"why":"可能修错病"},{"t":"加通关奖励","pts":1,"why":"用奖励掩盖卡点"},{"t":"不管，后面会好玩","pts":0,"why":"72% 的人看不到后面"}],"max":2},{"id":"p8s4","dim":"evidence","q":"新手引导怎么做？","options":[{"t":"第一个 30 秒让玩家完成一次核心动作","pts":2,"why":"用动作教，不用文字教"},{"t":"5 页文字说明","pts":0,"why":"玩家不会读"},{"t":"允许跳过，默认关闭","pts":1,"why":"尊重玩家，但放弃引导"},{"t":"强制 3 分钟教程","pts":1,"why":"能教会，但劝退"}],"max":2},{"id":"p8s5","dim":"judge","q":"付费点怎么定？","options":[{"t":"先测 3 个付费意愿点，再做商城","pts":2,"why":"先验证愿意为什么付钱"},{"t":"上线就卖 648","pts":0,"why":"没有信任基础"},{"t":"不做付费","pts":1,"why":"回避了商业化验证"},{"t":"抄竞品定价","pts":1,"why":"有参考，但用户不同"}],"max":2}],"rubric":{"pass":75,"maxByDim":{"judge":4,"constraint":2,"evidence":4}},"reward":{"exp":130,"badge":"制作人"},"feedback":{"pass":"两周的 Demo 只需要证明三件事：循环成立、卡点可控、有人愿意付。","fail":"先保住核心循环，再谈留存和付费；范围失控等于什么都没验证。"}},{"id":"p9","toLv":10,"title":"终面答辩","subtitle":"用你自己的记录回答","form":"capstone","minutes":10,"requires":{"exp":3650,"chapters":[8],"projects":["p1","p2","p3","p4","p5","p6","p7","p8"]},"brief":"面试官拿着你的 38 关记录、9 个项目档案和 3 个高频偏差提问。题目会按你的记录变化。","constraints":["每题只有一次作答","必须说清条件与代价","80 分通过"],"steps":[{"id":"p9s1","dim":"judge","q":"自我介绍怎么讲？","options":[{"t":"背景-目标-约束-取舍-结果，各一句","pts":2,"why":"面试官要的是判断过程，不是课程列表"},{"t":"罗列学过的课程","pts":0,"why":"课程不等于能力"},{"t":"讲我对产品的热情","pts":0,"why":"热情不可验证"},{"t":"背一段模板","pts":1,"why":"结构对，但没有你的内容"}],"max":2},{"id":"p9s2","dim":"evidence","q":"面试官问「你最常犯的偏差是 {topBias}」，怎么答？","dynamic":{"from":"topBias","fallback":"单指标偏差"},"options":[{"t":"承认，并说清下次的判断条件与验证方式","pts":2,"why":"把偏差变成可执行的检查项"},{"t":"解释那次是特殊情况","pts":0,"why":"面试官听到的是「不承认」"},{"t":"说以后注意","pts":1,"why":"态度对，但没有方法"},{"t":"否认，说自己没有偏差","pts":0,"why":"不可信"}],"max":2},{"id":"p9s3","dim":"judge","q":"条件变成「{flipIf}」后，你在这一关的结论还成立吗？","dynamic":{"from":"weakestLevel","fallback":"c4l6","use":"level.flip.if"},"options":[{"t":"不成立，答案会换成另一个","pts":2,"why":"条件优先于记忆，这是最核心的判断习惯"},{"t":"成立，结论不变","pts":0,"why":"条件变了结论不变，说明没看条件"},{"t":"要看样本量够不够","pts":1,"why":"样本是条件之一，但不是这里的关键"},{"t":"先按原方案上线，边跑边看","pts":0,"why":"用上线代替判断"}],"max":2},{"id":"p9s4","dim":"evidence","q":"这个决定谁承担代价？","options":[{"t":"说清哪类用户、多少人、多久","pts":2,"why":"代价要具体到人、量和时间"},{"t":"说「有一定风险」","pts":1,"why":"有意识，但不可验证"},{"t":"说「没有代价」","pts":0,"why":"任何取舍都有代价"},{"t":"说「团队会兜底」","pts":0,"why":"把代价转移给团队"}],"max":2},{"id":"p9s5","dim":"judge","q":"最后反问？","options":[{"t":"问团队现在怎么验证需求真伪","pts":2,"why":"问方法，展示判断框架"},{"t":"问薪资和加班","pts":0,"why":"可以问，但不该是终面唯一问题"},{"t":"问有没有转正机会","pts":1,"why":"合理，但信息量低"},{"t":"没有问题","pts":0,"why":"放弃最后一次展示"}],"max":2}],"rubric":{"pass":80,"maxByDim":{"judge":6,"evidence":4}},"reward":{"exp":150,"badge":"毕业"},"feedback":{"pass":"你把自己的判断讲成了一个可追问的框架。这比任何一个答案都重要。","fail":"终面不考知识，考的是你能不能说出条件、代价和下一次怎么做。"}}]},"copy":{"hud":{"level":"Lv{lv} {title}","exp":"经验 {exp}/{next}","gap":"距「{projectTitle}」还差 {gap} 经验","projectReady":"条件齐了，可以挑战「{projectTitle}」","max":"Lv10 产品制作人 · 9 个项目全部通过"},"daily":{"title":"今天的三件事","progress":"今日经验 {exp}/100","capReached":"今日经验 100/100。继续玩不加经验，但你的复盘会留在档案里","empty":"今天的任务做完了。明天 04:00 刷新"},"project":{"lockedExp":"还差 {gap} 经验，可挑战「{title}」","lockedChapter":"先通关第 {num} 章，再来接这个项目","lockedPrev":"先通过 P{prev}「{prevTitle}」","ready":"条件齐了。这个项目大约 {minutes} 分钟","pass":"项目通过 · {score} 分。你升职为「{title}」，解锁「{unlock}」","fail":"{score} 分，差 {gap} 分。失分点：{points}。明天还有 {tries} 次机会","hardFail":"预算超了。这次只能记 59 分——不是判断错，是约束没守住","retry":"再试一次（今日还剩 {n} 次）","archive":"最佳 {best} 分 · 已挑战 {tries} 次"},"rejudge":{"prompt":"上次你选了「{chosen}」。下面哪条最能说明最优解「{best}」成立的条件？","right":"对。这个判断成立的条件是：{cond}","wrong":"再看一眼：{cond} 才是它成立的前提","done":"这关已经重判过，去判下一关"},"streak":{"continue":"连续 {n} 天。断签不清零经验，只重置天数","reward":"连续 {n} 天 · 获得「{item}」"},"ending":{"dualAxisHigh":"可以投简历了。判断稳、项目全，把 P9 答辩稿当作品集","dualAxisLowGrade":"投入够，方法要改。先重看条件翻转关，再刷一次 P5","dualAxisLowLv":"判断力够，练手不够。把剩余项目当模拟评审","dualAxisLowBoth":"先补基础。从第 00 章重玩，优先术语 L2","portfolio":"作品集级：S 评级 + Lv10 + 项目均分 85+"}},"achievements":[{"id":"lv5","name":"独当一面","cond":"达到 Lv5","test":"lv >= 5"},{"id":"lv10","name":"产品制作人","cond":"9 个项目全部通过","test":"Object.keys(proj).filter(p=>proj[p].pass).length === 9"},{"id":"projA","name":"全优项目","cond":"9 个项目最佳分都 ≥85","test":"all proj[p].best >= 85"},{"id":"portfolio","name":"作品集级","cond":"评级 S + Lv10 + 项目均分 ≥85","test":"gradeOf(compositeScore(S)) === 'S' && lv === 10 && avgProj >= 85"}]};
   var STAT_META = [
     ["growth","增长"],
     ["retention","留存"],
@@ -491,7 +579,7 @@
     ["team","团队"]
   ];
 
-  var SCHEMA_VERSION = 2;
+  var SCHEMA_VERSION = 3;
   var CHAPTERS = [{"id":0,"num":"00","title":"先学会读题","note":"不计分的热身：把「要什么」和「怎么做」分开","goal":"能区分需求与方案；知道任何数字都要先问口径；知道产品经理交付的是判断不是进度","terms":["need","solution","scene","d1","caliber","metric"],"diff":1},{"id":1,"num":"01","title":"看懂需求","note":"先把「要什么」和「怎么做」分开","goal":"能用数据和场景还原一句投诉；能用影响面而不是声音大小排优先级；能识别幸存者偏差","terms":["demandRestore","falseNeed","interview","competitor","denominator","rice","bounce","stakeholder"],"diff":2},{"id":2,"num":"02","title":"写出方案","note":"能落地、有边界、可验收","goal":"能为一句话假设设计最小验证范围；能写出边界与异常；能写出测试可判定的验收标准","terms":["mvp","prd","acceptance","boundary","emptyState","reversible","fallback","nonGoal","flow"],"diff":2},{"id":3,"num":"03","title":"推动落地","note":"排期、风险、灰度里的判断","goal":"能把「做不了」拆成三种原因；能为验证能力做取舍；能用对照组和分群读灰度数据；会在范围/时间/质量三角里砍","terms":["feasibility","techDebt","schedule","tracking","gray","full","rollback","controlGroup","sample"],"diff":3},{"id":4,"num":"04","title":"看懂数据","note":"零基础补丁：口径、漏斗、实验、因果","goal":"能给任何指标说出定义/分母/窗口；能用漏斗找断点；能判断一个实验结论可不可信；能区分相关与因果","terms":["metric","caliber","denominator","cohort","funnel","conversion","abTest","significance","novelty","causality","meanTrap","retentionCurve"],"diff":3},{"id":5,"num":"05","title":"选对战场","note":"商业化：和体验同向才可持续","goal":"能判断一种商业化方式是否透支体验；能用 LTV/CAC 而不是单价决定投不投；能算清定价与付费率的关系","terms":["adLoad","payRate","arpu","ltv","cac","channel"],"diff":4},{"id":6,"num":"06","title":"算清增长","note":"拉新、召回、裂变：每一个动作都有成本","goal":"能用渠道留存决定预算；能用分层而不是全量做召回；能先测分享物再谈裂变奖励","terms":["channel","reactivation","viral","northStar"],"diff":4},{"id":7,"num":"07","title":"做一版游戏","note":"把作品集做成能玩的东西：循环、难度与付费点","goal":"能设计一条最小核心循环；能定位难度卡点而不是整体降难度；能用「第一个动作」做新手引导；能先验证付费意愿再谈规模","terms":["coreLoop","difficulty","flowState","onboarding","payPoint"],"diff":5},{"id":8,"num":"08","title":"把判断讲出来","note":"作品集与面试：把你的取舍讲成可验证的故事","goal":"能选择「可被验证」的投入方式；能用「背景-目标-约束-取舍-结果」讲一次决策；能在追问下说清条件","terms":["portfolio","postmortem","verifiable"],"diff":5}];
   var LEVELS = [{"id":"c0l1","ch":0,"type":"scene","mode":"normal","tag":"需求还是方案","diff":1,"title":"用户说：加个筛选按钮","scene":"应用商店里一条一星差评：「搜索太难用了，能不能加个筛选按钮？」这是本周唯一一条差评。你刚接手这个模块。","terms":["need","solution","scene"],"hint":"先问自己：这句话里，哪部分是用户的麻烦，哪部分是他替你想的办法？","teach":"能把一句话拆成「问题」和「他提的解法」两半","options":[{"t":"先把筛选按钮加上，差评总得有人管","tier":1,"fx":{"growth":-1,"retention":-2,"reputation":1,"team":-2},"take":"用一次「响应快」的印象，换掉了一次定位问题的机会","metric":"差评数：1 条，无人群、无场景、无基线","cond":"只有当同一诉求 30 天内出现 ≥50 次、且都指向同一个入口时，才可以跳过定位直接排期","cost":"做出了没人点的按钮，搜索排序的问题继续藏在下面","bias":"方案当需求","r":"用户给的是他觉得能解决问题的按钮，不是问题本身。一条差评的信息量，撑不起一个功能。"},{"t":"先问三个问题：谁在搜、搜什么词、卡在哪一步","tier":3,"fx":{"growth":1,"retention":4,"reputation":3,"team":3},"take":"花半天换一个可定位的场景，先不承诺任何方案","metric":"搜索无结果率 + 搜索后 10 秒内退出率 + 该批用户次留","cond":"声音只有 1 条时，唯一可用的证据是行为数据；先看数据再决定要不要访谈","cost":"收益：把「难用」拆成「搜不到 / 结果不准 / 不会用」三种，三种解法完全不同","r":"这一步叫需求还原。你不需要马上给方案，你需要先知道到底卡在哪，否则做出来的东西只是让差评少一条。"},{"t":"看搜索页热力图，确认用户是不是在找筛选","tier":2,"fx":{"growth":0,"retention":1,"reputation":1,"team":0},"take":"换到一个更便宜的证据，但只覆盖了「点了哪」","metric":"热力图点击密度（只能看点击位置，不能看搜不到）","cond":"当问题已确认发生在搜索页交互层、且样本 >500 次访问时成立","cost":"热力图看不见「搜完没结果就退出」，会漏掉真正的断点","bias":"单点取证","r":"有数据意识，但取证方向偏了。找筛选的人，本来就已经搜到了东西；搜不到的人，根本不会去点筛选。"}],"flip":{"if":"行为数据显示搜索无结果率 <2%，但筛选区的点击密度是全页第一","to":"最优解变成「把筛选做浅，前置到搜索框下方」——问题在入口深度，不在搜索质量","why":"条件一变，答案就换人：这就是为什么不能背答案"},"learning":"同一句用户话里，需求是他要摆脱的麻烦，方案是他替你想的办法。"},{"id":"c0l2","ch":0,"type":"scene","mode":"normal","tag":"三个数字","diff":1,"title":"留存掉了 2 个点，先改什么","scene":"老板在群里 @你：「次日留存从 32% 掉到 30%，首页赶紧改。」你手上有三张表：全量留存、分渠道留存、分新老用户留存。","terms":["d1","caliber","retention"],"hint":"先别急着改页面。先确认这个 30% 是谁的 30%。","teach":"遇到数字先问三件事：谁被算进来、算多久、和谁比","options":[{"t":"立刻改首页，先做出动作","tier":1,"fx":{"growth":0,"retention":-3,"reputation":-1,"team":-2},"take":"用「有响应」换掉一次归因","metric":"一个总数：30% 对 32%","cond":"只有当分渠道、分新老用户都同步下跌时，才说明是全量问题，改首页才有意义","cost":"大概率改错地方，一周后数字没变，团队开始不信数据","bias":"单指标偏差","r":"一个总数不能告诉你去哪改。先拆，拆完才会发现可能只有某一个渠道掉了。"},{"t":"先拆渠道和新老用户，看是谁把 30% 拉下来的","tier":3,"fx":{"growth":1,"retention":5,"reputation":2,"team":3},"take":"花 1 小时拆表，换一个能指方向的结论","metric":"分渠道次留 + 新老用户次留 + 近 8 周基线（哪一条越界）","cond":"需要口径一致：次留的定义、统计时区、是否含回流用户，三处对齐后数字才可比","cost":"收益：如果是某个买量渠道掉，改首页就是白改；拆完能省下一周","r":"留存的第一个动作永远是拆。分母是谁，答案就在谁身上。"},{"t":"找 5 个新用户聊，问他们为什么没回来","tier":2,"fx":{"growth":0,"retention":1,"reputation":0,"team":0},"take":"换到了「为什么」，但样本和时机都不对","metric":"5 人定性访谈（不可量化，只能用来解释数据）","cond":"当数据已经定位到某一人群、需要解释原因时成立","cost":"5 个人的感受解释不了 2 个点的整体波动，容易得出一个漂亮但错的理由","bias":"未定位断点","r":"访谈是解释数据的工具，不是替代数据的工具。顺序反了，你会拿着 5 个人的话去改全量。"}],"flip":{"if":"拆完后每个渠道、新老用户都同步掉了 2 个点，且时间点与上周版本发布吻合","to":"这是全量问题，最优解变成「先查版本与故障，必要时回滚」","why":"同样是「拆」，拆出的结论相反，动作也相反"},"learning":"指标三件套：定义、分母、观察窗口。缺一个，结论就可能是假的。"},{"id":"c0l3","ch":0,"type":"quiz","mode":"normal","tag":"入门三问","diff":1,"title":"入门三问","terms":["need","solution","metric"],"teach":"用三道题确认你已经能分清需求、价值、职责","questions":[{"q":"用户说「想要一个导出按钮」，这里面哪个才是需求？","options":["导出按钮本身","他要把数据交给老板，现在只能一条条截图","竞品有导出功能","他觉得你们功能太少"],"ok":1,"point":"需求可脱离界面描述","explain":"需求 = 问题 + 场景 + 现在的代价。按钮是方案。判断标准很简单：这句话能不能不提界面就说清楚。能，就是需求；不能，就是方案。"},{"q":"「新功能上线后，人均使用时长涨了 20%」——这句话还不能证明什么？","options":["用户在这个功能上花了更多时间","这个功能对用户有价值","数据确实变了","需要看是哪批用户变长了"],"ok":1,"point":"时长 ≠ 价值","explain":"时长变长可能是找不到入口反复点，也可能是加载变慢。时长是行为，价值要看「麻烦有没有减少、人有没有留下来」。方向相反的两个指标同时出现时，先别下结论。"},{"q":"下面哪件事更像产品经理，而不是项目经理？","options":["盯排期、催进度、同步风险","决定这个版本做哪三件事、明确不做什么","写测试用例、验缺陷","画界面、定视觉"],"ok":1,"point":"产品交付判断，项目交付进度","explain":"项目经理保证「把事情做完」，产品经理保证「做的是对的事」。做哪三件、砍掉哪两件，才是产品经理不可替代的那部分工作。"}]},{"id":"c1l1","ch":1,"type":"scene","mode":"normal","tag":"需求还原","diff":2,"title":"刷不到想看的内容","scene":"客服日报里「刷不到想看的内容」的投诉 30 天 412 条，涨了 3 倍。老板在群里说：竞品上了个新频道，我们也加一个。","terms":["demandRestore","competitor"],"teach":"把一句投诉拆成可定位的场景，再决定要不要做方案","options":[{"t":"按老板说的，立刻立项做新频道","tier":1,"fx":{"growth":-3,"retention":-4,"reputation":2,"team":-6},"take":"换一次「响应快」的印象，放弃定位问题的机会","metric":"投诉总量（未分类、无基线、无人群）","cond":"只有当竞品新频道上线后，我方同类内容点击率下降 >20%，抄入口才成立","cost":"推荐问题被入口盖住，团队多背一次无效迭代","bias":"方案当需求","r":"你交付的是方案，不是需求。频道是老板的解法，用户的原始问题是「内容匹配不准」。先加频道，问题还在，只是没人再提。"},{"t":"先拆投诉数据：哪类人群、什么时段、看什么内容时触发","tier":3,"fx":{"growth":0,"retention":8,"reputation":4,"team":4},"take":"花 1 天换一个可定位的场景，先不承诺方案","metric":"投诉文本分类占比 + 该类内容曝光点击率 + 该人群次留","cond":"样本 ≥100 条且可按文本分类时成立（412 条满足）；样本 <20 条时只能先看行为数据","cost":"收益：把「刷不到」拆成「搜不到 / 推不准 / 没内容」三件事，三件事三种价钱","r":"对。先把「投诉」还原成可定位的场景，再判断是推荐质量、内容供给还是入口设计的问题。这一步叫需求还原，也是面试第一问。"},{"t":"直接约 5 个用户访谈，问他们想要什么功能","tier":2,"fx":{"growth":0,"retention":3,"reputation":2,"team":-3},"take":"换到了「为什么」，但顺序错了","metric":"5 人定性访谈（解释原因，不量化）","cond":"等数据先圈出人群，再针对这批人做访谈才有效","cost":"用户会告诉你他想要的解法，而不是问题本身，容易得到一堆功能清单","bias":"未定位断点","r":"方向对，顺序偏了。先看数据分层定位，再用访谈补「为什么」。"},{"t":"让运营先安抚用户，产品这边排到下季度","tier":1,"fx":{"growth":0,"retention":-5,"reputation":-8,"team":2},"take":"用最低成本换掉一次处理，把问题推到未来","metric":"无（没有进入任何判断）","cond":"只有当投诉涉及安全事故、需要法务介入时，才允许以安抚替代产品处理","cost":"三个月后体验问题长成口碑问题，成本涨十倍","bias":"侥幸","r":"延迟不等于解决。投诉是免费的用户调研，放三个月会从体验问题长成口碑问题。"}],"flip":{"if":"分类后 78% 的投诉是「找不到上周看过的那个博主」，这批人次留还比大盘高 9 个点","to":"问题在记忆与入口，不在推荐质量：最优解变成「最近看过 + 关注」入口（见第 04 关变式）","why":"同一句投诉，能指向两种完全不同的解法，只有数据能分开"},"learning":"投诉是需求的原矿，不是需求的成品。先分类，再定价。"},{"id":"c1l2","ch":1,"type":"scene","mode":"calc","tag":"优先级","diff":2,"title":"两个需求抢一份资源","scene":"创作者要「数据看板」，头部 2000 位创作者提了 4 次（平台共 25 万创作者）；用户要「评论加载优化」，评论区日均进入 12 万人次、跳出率 41%。研发排期只够一个。","terms":["rice","denominator","bounce"],"teach":"用「影响人数 × 严重度 ÷ 成本」排序，而不是谁喊得响","options":[{"t":"做数据看板：头部创作者声音大、诉求明确","tier":1,"fx":{"growth":2,"retention":1,"reputation":3,"team":-2},"take":"换到了关键少数人的好感，放弃大盘体验","metric":"提出人数 2000 / 覆盖率 0.8%；未计算创作者流失对内容供给的影响","cond":"只有当这 2000 人贡献 >50% 内容供给、且月度停更率 >15% 时，优先级才反转","cost":"4.9 万人/天的体验损失继续存在，评论跳出会一路伤到内容消费","bias":"声音偏差","r":"先算覆盖率。2000 位创作者影响的是供给侧的一小段，而 41% 的评论区跳出影响全部内容消费。用「影响用户数 × 问题严重度」排序，不用「谁喊得响」。"},{"t":"做评论优化：41% 跳出是硬伤，先守大盘","tier":3,"fx":{"growth":1,"retention":9,"reputation":0,"team":2},"take":"放弃 2000 位创作者的好感，换 4.9 万人/天的体验","metric":"12 万/天 × 41% ≈ 4.9 万人/天受影响；成本 1 份排期","cond":"跳出确实发生在加载环节时，优化加载才有效；若是评论质量导致，需换方案","cost":"收益：同一份排期覆盖 4.9 万人/天，是看板的约 24 倍","r":"对。评论是内容消费的第二现场，41% 跳出意味着每 5 个进评论区的人有 2 个直接走掉。先看分母，再谈体验细节。"},{"t":"两个都做，各砍一半先上线","tier":1,"fx":{"growth":0,"retention":1,"team":-8},"take":"换到了「都做了」的交代，放弃任何一个做透","metric":"无（两个都没设验收指标）","cond":"只有当两项需求共享同一底层能力、可以一次改完时，「都做一半」才成立","cost":"两个都留半成品，团队形成「做完也没效果」的认知，修复士气比修复功能贵","bias":"缩水交付","r":"两个都做一半，等于两个都没做完。缩水交付对士气的伤害最难修复。"},{"t":"只把评论首屏加载从 2.8s 优化到 800ms","tier":2,"fx":{"growth":0,"retention":4,"reputation":1,"team":1},"take":"用较小的成本拿到一部分留存，换不到「跳出为什么发生」","metric":"首屏渲染 P90 2.8s → 800ms，观察 7 天跳出率变化","cond":"若跳出主因是「等太久」则有效；若主因是「内容不好看」则几乎无效","cost":"可能优化了不痛的地方，白花一周，还占掉了窗口","bias":"未定位断点","r":"方向对，但先要确认断点在加载还是内容。用一周验证「慢」这个假设，是可以接受的赌，但要先说清楚在赌什么。"}],"flip":{"if":"头部 2000 位创作者贡献 62% 的内容供给，且近 30 天有 300 人停更","to":"供给侧先崩，优先级反转为做创作者工具；评论优化延后一个版本","why":"影响面的算法没变，变的是「这一小段人」背后的杠杆有多大"},"learning":"优先级不是投票，是计算：影响人数 × 严重度 ÷ 成本。"},{"id":"c1l3","ch":1,"type":"quiz","mode":"normal","tag":"真伪需求","diff":2,"title":"真伪需求判断","terms":["falseNeed","interview","denominator"],"teach":"识别三种常见假需求：解法冒充、单客户放大、幸存者偏差","questions":[{"q":"用户明确说「希望有夜间模式」，哪种判断方式最可靠？","options":["直接排期做一套深色皮肤","先看夜间时段的使用占比与停留时长","看竞品有没有，有就跟着做","让设计师出两版视觉稿给用户投票"],"ok":1,"point":"先定位问题，再选方案","explain":"用户给的是解法，不是问题。夜间使用的真实痛点可能是亮度、蓝光或场景干扰，方案可能是深色模式、亮度自适应或降低视觉刺激。先定位问题，再选方案。"},{"q":"功能数据在涨，但应用商店评分持续下滑，最先该确认什么？","options":["先发个安抚活动把评分拉回来","先对齐两组数据的时间范围与统计口径","提高评分引导弹窗的频率","认定是竞品在刷差评"],"ok":1,"point":"两个为真的数字互相矛盾时，先怀疑口径","explain":"先对齐口径再看结论。DAU 上涨可能来自新渠道的结构变化，评分下跌可能只来自某一次版本事故。两个为真的数字互相矛盾时，先怀疑分母和样本。"},{"q":"销售说：这个大客户要「导出 Excel」，不然就换供应商。你先做什么？","options":["给这个大客户单独做一个导出","先看有多少客户、在什么场景要导出、现在他们怎么凑合","竞品有导出，我们也做","让客户写成正式邮件，走需求流程"],"ok":1,"point":"需求的强度 = 频率 × 不可替代性 × 愿付的代价","explain":"大客户的话要听，但要先算：是 1 个客户还是 200 个客户？是每周导一次还是每天导？如果现有「复制粘贴」能凑合，说明痛感不足。听声音，也要算频率。"},{"q":"你访谈了 10 个「还在用新版」的用户，他们都说新版更好。这个结论缺了什么？","options":["样本太少，扩大到 100 个还在用的人","缺流失用户的样本，只剩下来的人在评价，这是幸存者偏差","缺少竞品对比","访谈本身没价值，应该只看数据"],"ok":1,"point":"幸存者偏差","explain":"留下来的 10 个人本来就是被新版筛过一遍的人。真正要问的是「走掉的人为什么走」。样本扩到 100 个留下的人，只会让偏差更自信。"}]},{"id":"c1l4","ch":1,"type":"scene","mode":"variant","tag":"条件翻转","diff":3,"title":"同一句投诉，这次答案不一样","scene":"回到第 1 关，条件变了：412 条投诉里 78% 是「找不到上周看过的那个博主」，集中在 22:00-24:00；这批人次留比大盘高 9 个点。老板还是说：加个新频道。","terms":["demandRestore","stakeholder"],"teach":"同一个问题，条件变了，正确答案也变——所以不能背答案","options":[{"t":"还是加频道，老板已经拍板了","tier":1,"fx":{"growth":-2,"retention":-5,"reputation":1,"team":-5},"take":"换一次不冲突，放弃一次本来很清楚的判断","metric":"投诉分类：78% 指向「找不到已看过的内容」","cond":"只有当投诉指向「内容不够多」时，加频道才是解","cost":"这批高留存用户要继续靠记忆截图，下个月投诉会翻倍","bias":"职级偏差","r":"上一关老板说加频道是错，这一关还是错，但错的原因不同：这次不是没定位，而是定位结果指向了另一个位置。"},{"t":"做「最近看过 + 关注」入口，记住上次浏览位置","tier":3,"fx":{"growth":3,"retention":8,"reputation":4,"team":3},"take":"用一个入口解决 78% 的投诉，不动推荐算法","metric":"该入口 7 日使用率 >20%；22-24 点投诉量 30 天下降 >50%","cond":"当投诉核心是「找回」而不是「发现」时成立；若核心是「发现新内容」，入口无效","cost":"收益：成本约 3 人日，命中最高留存人群","r":"对。这就是条件翻转：上一关数据说不清问题，先定位；这一关数据已经指出问题在「找回」，就别去改推荐。"},{"t":"再拆一轮投诉分类，确认还有没有别的类型","tier":2,"fx":{"growth":0,"retention":1,"reputation":0,"team":-2},"take":"换到了更细的分类，放弃了动手","metric":"同一批 412 条投诉的二次分类","cond":"只有当前一次分类的置信度不足（如 30% 无法归类）时才需要再拆","cost":"78% 已经指向明确，重复分析是拖延的体面形式","bias":"重复分析","r":"分析到能决策就够了。78% 已经足够动一次手，剩下的 22% 可以边做边看。"},{"t":"直接重构推荐，把「看过的博主」权重调高","tier":1,"fx":{"growth":0,"retention":2,"reputation":2,"team":-4},"take":"换一个听起来更彻底的方案，放弃成本和确定性","metric":"无明确指标，投入约 6 周","cond":"只有当入口方案验证无效、且已确认是推荐排序的问题时才成立","cost":"6 周换一个不确定的结果，期间投诉继续涨","bias":"过度正确","r":"技术上更「根本」，但商业上更贵。能用入口解决 78% 的问题，就不必先动推荐。"}],"flip":{"if":"78% 的投诉变成「推的内容我都不感兴趣」","to":"入口策略失效，回到推荐质量：最优解变成「先定位负反馈集中在哪类内容」","why":"「找回」和「发现」是两件事，指标不同，解法不同"},"learning":"会背答案的人在条件变化时就会错；会看条件的人每次都对。"},{"id":"c2l1","ch":2,"type":"scene","mode":"normal","tag":"MVP 范围","diff":2,"title":"一键生成文案的 AI 功能","scene":"老板要一个「一键生成笔记文案」的 AI 功能，希望下个版本全量上线，用来打创作者活跃。你怎么拆第一版？","terms":["mvp"],"teach":"MVP 的判据是「能不能验证一个假设」，不是「够不够便宜」","options":[{"t":"一次做全：选品类、选风格、多轮改写、配图建议","tier":1,"fx":{"growth":4,"retention":2,"reputation":-3,"team":-6},"take":"换一个「功能很完整」的发布，放弃得出结论的能力","metric":"功能使用率（无法区分是哪个能力带来的）","cond":"只有当团队已有成熟生成能力、且竞品 3 个月内就要上线同类才成立","cost":"四个能力一起上，你不知道是谁让创作者留下，等于花一个版本买一个说不清的答案","bias":"过度正确","r":"范围越大，结论越模糊。你无法区分是哪个环节让创作者留下或离开，等于花一个版本的钱买一个说不清的答案。"},{"t":"只做「给一个标题，生成 3 条不同风格的正文开头」，只放在创作者发布页","tier":3,"fx":{"growth":6,"retention":5,"reputation":3,"team":2},"take":"放弃覆盖面，换一个干净的结论","metric":"入口渗透率 + 生成后采纳率（点了「用这条」的比例）+ 7 日复访","cond":"假设是「AI 写的文案创作者会不会用」；若真实问题是「不会写标题」，输入要换","cost":"收益：一个入口、一个输入、一个输出，一周就能回答是或否","r":"对。把变量收敛到一个入口、一个输入、一个输出，才拿得到干净的结论。"},{"t":"先做内部工具给运营用，效果好再对外","tier":2,"fx":{"growth":1,"retention":2,"reputation":1,"team":4},"take":"换到低风险，放弃真实用户信号","metric":"运营日均使用次数（动机与创作者完全不同）","cond":"当目标只是先跑通技术链路、不验证需求时成立","cost":"容易得出乐观结论：运营必须用，创作者是可选","bias":"单点取证","r":"内部先行能降风险，但它验证不了「真实用户愿不愿意用」。运营的使用动机和创作者完全不同。"},{"t":"先上「AI 灵感」入口，结果质量先不管","tier":1,"fx":{"growth":3,"retention":-4,"reputation":-4},"take":"换一次入口曝光，放弃用户对 AI 的第一印象","metric":"入口点击量（不看生成结果质量）","cond":"不成立：结果不可用时，量越大，负面预期越强","cost":"入口带来的量会变成流失，后续修复成本更高","bias":"单指标偏差","r":"结果不可用就放量，会让用户对 AI 能力形成一次负面预期。入口带来的量会变成流失。"}],"flip":{"if":"创作者调研显示 70% 的人「卡在不知道写什么标题」","to":"MVP 的输入要改成「选品类直接出标题」，而不是「给标题出正文」","why":"同样做 AI 文案，验证的假设不同，第一版的形状就不同"},"learning":"MVP 不是「便宜版」，是「只买一个答案的版本」。"},{"id":"c2l2","ch":2,"type":"scene","mode":"normal","tag":"边界与异常","diff":3,"title":"「折叠不当言论」怎么写","scene":"评论区要加「折叠不当言论」。评审会上研发问你：误判了怎么办？你必须把哪些写进 PRD。","terms":["prd","reversible","fallback"],"teach":"PRD 的功力在误判之后：可展开、可申诉、可解释","options":[{"t":"折叠后展示原因标签，规则先由运营配置，灰度 5% 上线","tier":2,"fx":{"growth":0,"retention":0,"reputation":-1,"team":-3},"take":"换到可解释、低风险，放弃规模化","metric":"误判率 <3%、申诉率 <0.5%、日均折叠量","cond":"当举报量 <5 万条/天、运营能兜住时成立","cost":"量级一大，人工配置必然跟不上，规则无法沉淀，一线要为产品判断买单","bias":"不可规模化","r":"这一步是对的，但只对了一半。原因标签解决「凭什么折我」，没解决「折错了怎么办」。"},{"t":"折叠后仍可展开查看，不通知被折叠用户，同时给创作者申诉入口","tier":3,"fx":{"growth":0,"retention":5,"reputation":4,"team":1},"take":"用一点体验噪音，换完整的可逆性与救济","metric":"误判率、申诉处理时长 <24h、被折叠用户次留、创作者侧折叠投诉量","cond":"误判不可避免时，唯一稳的设计是「可展开 + 可申诉」；若误判率极低可简化申诉","cost":"收益：误判不会变成对抗，最坏情况可收回","r":"对。边界与异常是 PRD 最见功力的部分：误判如何挽回、被处理方的感受与救济、创作者的控制感。"},{"t":"折叠直接等于删除，最干净","tier":1,"fx":{"growth":0,"retention":-3,"reputation":-6},"take":"换一个干净的规则，放弃可逆性","metric":"无（没有误判率、没有申诉率）","cond":"只有当内容涉及违法、必须留证时才可删除","cost":"删除制造对抗与投诉，且无法挽回","bias":"不可逆","r":"删除和折叠是两种不同的权力。删除制造的是对抗与投诉，折叠保留的是可逆性。"},{"t":"完全交给模型判断，产品不定义具体规则","tier":1,"fx":{"growth":0,"retention":-2,"reputation":-5,"team":-3},"take":"换一个省事的分工，放弃产品定义权","metric":"无（无法解释、无法兜底）","cond":"不成立：误判发生时你既无法解释也无法兜底","cost":"误判一旦爆出来，没人能回答「为什么折我」","bias":"权力转移","r":"把规则完全交给算法等于放弃产品定义权。误判发生时你既无法解释，也无法兜底。"}],"flip":{"if":"灰度后误判率 6%、且被折叠用户次留掉了 11 个点","to":"先补「可展开 + 申诉 + 原因说明」，再谈扩大灰度；不要先调模型","why":"模型精度是长期工程，可逆性是当天就能做的止血"},"learning":"正常流程谁都会写，误判之后的那三条才是产品判断。"},{"id":"c2l3","ch":2,"type":"quiz","mode":"normal","tag":"验收与边界","diff":3,"title":"哪条验收标准能过","terms":["acceptance","fallback","nonGoal"],"teach":"验收标准三要素；异常流写什么；非目标写在哪","questions":[{"q":"下面哪条验收标准最可执行？","options":["评论区加载要足够快，体验流畅","4G 网络、中端安卓机型下，评论区首屏渲染 P90 ≤ 800ms，失败率 < 0.5%","显著提升评论区体验，用户满意","和竞品的体验保持一致"],"ok":1,"point":"前置场景 + 可测指标 + 明确阈值","explain":"三要素缺一不可。「足够」「满意」「一致」这类词，测试无法判定通过与否，最后都会变成扯皮。"},{"q":"提交评论在弱网下会失败，PRD 里最该写清的是？","options":["显示「网络异常，请稍后再试」","失败后保留输入内容，自动重试 2 次，仍失败给出手动重发入口","提示用户检查网络","记录一条错误日志"],"ok":1,"point":"异常流的关键是「用户的东西不能丢」","explain":"异常处理的判据只有一个：用户已经付出的成本（写了一半的评论）能不能保住。保留 + 重试 + 手动兜底，三件事做完才算写完异常流。"},{"q":"评审时研发问「这个功能要不要支持批量操作」，这在 PRD 里属于哪部分？","options":["需求背景","范围与非目标","竞品分析","上线计划"],"ok":1,"point":"写清「不做什么」比写「做什么」更能减少返工","explain":"把「本期不做批量，20 条以上场景下期评估」写进非目标，评审就不会反复。范围边界是 PRD 里最省钱的一页。"}]},{"id":"c2l4","ch":2,"type":"scene","mode":"audit","tag":"找茬：缺了哪个状态","diff":3,"title":"这个页面在数据为空时是什么样","scene":"评审到最后，运营问：新用户第一次进来，收藏夹是空的，这个页面长什么样？你手上的稿子只有「有 20 条内容」这一种样子。","terms":["emptyState","boundary","flow"],"teach":"一个页面至少四种状态：空、加载中、失败、无权限","options":[{"t":"让开发按经验先补一个","tier":1,"fx":{"growth":0,"retention":-2,"reputation":-2,"team":-4},"take":"换一次会议快点结束，放弃这个页面的第一印象","metric":"无","cond":"不成立：状态文案是最便宜的品牌资产，不该由经验决定","cost":"新用户第一眼看到一个空白页，直接退出，你还以为是内容不够","bias":"侥幸","r":"空白页是新用户看到的第一屏。你把它交给「经验」，等于把首因效应交给运气。"},{"t":"补齐四态：空、加载中、失败、无权限，各写一句人话和一个下一步动作","tier":3,"fx":{"growth":2,"retention":6,"reputation":4,"team":5},"take":"多花半天写状态文案，换一个不留死路的页面","metric":"空状态下「去逛逛」点击率 >30%；失败态重试成功率 >60%","cond":"当该页面有 >20% 的新用户首次访问即空时，四态是主路径，不是边界","cost":"收益：任何状态用户都有下一步，不会卡在空白页","r":"对。状态覆盖是 PRD 里最容易被跳过、也最容易被用户看见的部分。空状态还要给一个「下一步」。"},{"t":"只补一张空状态插画","tier":2,"fx":{"growth":0,"retention":2,"reputation":1,"team":1},"take":"换到了「不空」，但没给出口","metric":"空状态展示率（无点击目标）","cond":"当失败态与无权限态由全局组件统一处理时，可以只补空态","cost":"空态好看了，但用户还是不知道能做什么；失败态仍然白屏","bias":"未定位断点","r":"插画解决了「难看」，没解决「没事可做」。空状态的核心是一个动作，不是一张图。"},{"t":"先上线，等用户反馈再补","tier":1,"fx":{"growth":1,"retention":-3,"reputation":-2,"team":-2},"take":"换一次按期上线，放弃新用户的第一分钟","metric":"无（等到有反馈时已经流失）","cond":"只有当该页面 99% 的访问都发生在有数据的情况下才成立","cost":"新用户第一批就是空态，你连反馈都收不到","bias":"侥幸","r":"空状态不是边缘情况，它是新用户的默认情况。等反馈的意思是，等一批人先走。"}],"flip":{"if":"数据显示 62% 的新用户第一次进来就是空收藏夹","to":"空状态从「边界」升级为「主路径」，它的优先级高于详情页和刷新动画","why":"「占比多少」决定一件事是边界还是主路径，这是判断优先级的硬条件"},"learning":"先问「谁第一次进来」，再问「有数据时长什么样」。"},{"id":"c3l1","ch":3,"type":"scene","mode":"normal","tag":"协作判断","diff":3,"title":"开发说这个做不了","scene":"评审时开发看了一眼说：「这个动效做不了。」你手上还有两周上线。","terms":["feasibility"],"teach":"「做不了」有三种含义，处理方式完全不同","options":[{"t":"接受结论，改成静态样式","tier":1,"fx":{"growth":-2,"retention":-3,"team":-2},"take":"换一次不争执，放弃判断依据","metric":"无（没有拿到任何原因）","cond":"只有当对方已给出具体技术原因、且你确认过时，才可以直接接受","cost":"把技术判断变成产品让步，下次你还是不知道卡在哪","bias":"权力转移","r":"直接接受会把技术判断变成产品让步。你也就失去了弄清楚「到底卡在哪」的机会。"},{"t":"先问清是技术不可行、成本过高，还是工期排不进","tier":3,"fx":{"growth":2,"retention":3,"team":8},"take":"花 10 分钟问清原因，换一个可选的方案空间","metric":"三种原因的判定：物理限制 / 人日成本 / 排期冲突","cond":"只要不是物理不可行，就还有方案空间（降级动效、分期、换实现）","cost":"收益：第三种原因（没排期）可以用换范围解决，前两种才需要改方案","r":"对。「做不了」有三种完全不同的含义：物理上不可行、成本大于收益、没排期。前两种要改方案，第三种是资源问题。"},{"t":"找开发 leader 施压，要求排进来","tier":1,"fx":{"growth":1,"retention":0,"reputation":0,"team":-9},"take":"换这一次的排期，透支之后的每次评估","metric":"无（用职级替代了判断）","cond":"只有涉及合规或重大事故、且已确认对方判断有误时才可升级","cost":"之后每次评估都变成博弈，信任要用十次来还","bias":"职级偏差","r":"越级施压能拿到这一次的排期，但会让之后每次评估都变成博弈。团队信任是复利资产。"},{"t":"自己写个 demo 证明能做","tier":2,"fx":{"growth":1,"retention":0,"reputation":1,"team":-5},"take":"换到可行性证据，放弃协作顺序","metric":"demo 是否跑通（只证明技术可行，不证明可维护）","cond":"当你已经问过原因、且对方同意一起看 demo 时成立","cost":"绕过开发自己实现会损害协作关系，也容易产出无法维护的东西","bias":"未定位断点","r":"验证可行性有价值，但绕过开发自己实现会损害协作关系。可以做 demo，但要先对齐，而不是先证明。"}],"flip":{"if":"开发明确说「系统架构上不支持，需要重写渲染层，约 6 周」并给出依据","to":"此时最优解是改方案（降级动效），而不是继续追问排期","why":"同句「做不了」，原因不同，能不能谈也不同"},"learning":"先问原因再改方案。三种「做不了」里，只有一种真的需要改设计。"},{"id":"c3l2","ch":3,"type":"scene","mode":"normal","tag":"风险取舍","diff":3,"title":"上线前发现埋点少了一半","scene":"上线前 3 天，你发现关键流程只埋了一半事件。老板说先上线，数据下个版本补。","terms":["tracking","schedule"],"teach":"没有核心埋点就学不到东西；但不是所有埋点都重要","options":[{"t":"按期上线，下版本补埋点","tier":2,"fx":{"growth":2,"retention":1,"reputation":2,"team":0},"take":"换按期交付，放弃这一版的结论","metric":"上线时间 vs 可判断的事件覆盖度（当前 50%）","cond":"当这次发布是合规修复、不需要验证效果时成立","cost":"交付了功能，没交付认知；下次还得再猜一次","bias":"单指标偏差","r":"上线了，但拿不到结论。这次迭代只交付了功能，没有交付认知——而认知才是产品迭代的复利。"},{"t":"延期 2 天，只补「没有它就无法判断成败」的核心事件","tier":3,"fx":{"growth":1,"retention":4,"team":5},"take":"用 2 天换一张能看懂的结果表","metric":"核心事件 3 个（入口曝光、生成、采纳）覆盖 100%","cond":"核心链路的 3 个事件能在 2 天内补齐（已验证可补）","cost":"收益：用最小成本保住验证能力","r":"对。不是所有埋点都重要。砍到决定成败的核心事件，两天能补完。用最小成本保住验证能力，这叫有取舍的正确。"},{"t":"全量延期一周，把埋点体系一次做全","tier":1,"fx":{"growth":-4,"retention":2,"team":-5},"take":"换一套完整报表，放弃团队对「延期」的容忍","metric":"埋点覆盖率 100%（但多数事件没人会看）","cond":"只有当公司正在搭数据基建、且这次是第一批实验时成立","cost":"为次要埋点延期一周，是用团队信任换一份没人会看的报表","bias":"过度正确","r":"过度正确也是成本。为次要埋点延期一周，是用团队信任换一份没人会看的报表。"},{"t":"先上线，让运营手动统计关键数据","tier":1,"fx":{"growth":0,"retention":0,"reputation":-2,"team":-3},"take":"换一次不用改排期，放弃数字的可信度","metric":"手工报表（口径不稳、样本不全）","cond":"不成立：两周后就没人维护，最后得到一个不敢用的数字","cost":"得出一个不敢用于决策的数字，等于没数据","bias":"侥幸","r":"手动统计的口径和样本都不稳，两周后就没人维护了，最后你会得到一个不敢用的数字。"}],"flip":{"if":"这次发布是安全补丁，上线即可，不需要评估用户反应","to":"按期上线（A）变成正确选择，补齐埋点放到下个版本","why":"「要不要验证」决定要不要为埋点付时间"},"learning":"埋点的价值不在数量，在「能不能判断成败」。"},{"id":"c3l3","ch":3,"type":"scene","mode":"calc","tag":"灰度判断","diff":4,"title":"灰度后留存掉了 2 个点","scene":"新版本灰度 5%（约 4000 人），次日留存比对照组低 2 个点，但人均使用时长涨了 8%。老板问你今晚要不要全量。","terms":["gray","controlGroup","full"],"teach":"留存跌、时长涨，多半是结构变了；先分人群再下结论","options":[{"t":"立刻回滚，风险优先","tier":2,"fx":{"growth":-3,"retention":2,"reputation":0,"team":-4},"take":"换一次安全，放弃一次理解用户的机会","metric":"次留 -2pt、时长 +8%（未分人群）","cond":"当出现崩溃、支付失败、数据错乱等不可接受的问题时，这是唯一正解","cost":"下次遇到同样情况还是不知道原因，回滚会变成惯性","bias":"过度正确","r":"回滚是安全的，但你会失去一次理解用户的机会，也无法回答「到底哪类用户不满意」。"},{"t":"继续观察 3 天，同时拆人群看是哪类用户掉留存","tier":3,"fx":{"growth":2,"retention":5,"team":4},"take":"用 3 天换一个结构性结论，风险仍控制在 5%","metric":"分新老用户、分设备、分使用时段的次留；每组样本 ≥500","cond":"5% 灰度、4000 人、2pt 差异处于波动区间，必须分群才能定性","cost":"收益：可能发现「老用户更沉浸、新用户被劝退」，从而只对新用户回退","r":"对。留存跌、时长涨是典型的结构性信号：可能少数高频用户更沉浸，而大量新用户被劝退。先分人群，再下结论。"},{"t":"直接扩到 50%，用更大样本看趋势","tier":1,"fx":{"growth":3,"retention":-5,"reputation":-3},"take":"换一个更清楚的数字，拿 50 万用户当样本","metric":"样本量变大，但风险面同时变大 10 倍","cond":"只有当已确认无严重问题、且指标方向一致时才可放量","cost":"方向不明时扩大样本，是在拿真实用户做实验","bias":"赌一把","r":"方向不明时扩大样本，是在拿真实用户做实验。数据会更清楚，但代价是口碑。"},{"t":"2 个点在误差范围内，今晚全量","tier":1,"fx":{"growth":4,"retention":-4,"team":-2},"take":"换一次进度，把不确定性转给用户","metric":"只用「可能波动」解释掉 -2pt，没有算置信区间","cond":"不成立：4000 人样本下 2pt 差异仍需分群确认，不是「随便波动」","cost":"如果是真的掉，损失由全量用户承担，且已无法归因","bias":"赌一把","r":"5% 的灰度样本量下，2 个点确实可能包含波动。但「可能」不是「确认」，赌一把的成本由用户承担。"}],"flip":{"if":"灰度组崩溃率从 0.2% 升到 1.1%，或出现支付失败","to":"立刻回滚，不再观察，也不做分群","why":"有些指标不是「好一点坏一点」，是「不能发生」"},"learning":"两个方向相反的指标同时出现，先怀疑结构，不要选边站。"},{"id":"c3l4","ch":3,"type":"scene","mode":"calc","tag":"范围三角","diff":4,"title":"工期被砍掉一半","scene":"距封版还剩 1 周，原计划 2 周。清单：① 新编辑入口（用户可见）② 评论投诉分流（运营要）③ 埋点体系 ④ 首屏性能 2.1s→1.2s ⑤ 后台配置页。团队 4 人。","terms":["techDebt","schedule","nonGoal"],"teach":"时间、范围、质量，只能保两个；先保「用户可见价值 + 验证能力」","options":[{"t":"五件事各做 20%，全部标「已上线」","tier":1,"fx":{"growth":-2,"retention":-1,"reputation":-2,"team":-7},"take":"换一份漂亮的清单，放弃任何一件可用","metric":"交付件数 5 / 可用件数 0","cond":"不成立：每件 20% 都无法被用户完整使用","cost":"上线即半成品，返工量比现在更大，团队也会记得「做完等于没做完」","bias":"缩水交付","r":"五件各做 20%，等于零件可用。清单好看，用户拿不到完整的一件事。"},{"t":"只保 ①编辑入口 + ③埋点，其余延后并写进下版本计划","tier":3,"fx":{"growth":4,"retention":4,"reputation":2,"team":5},"take":"砍掉 60% 的范围，换 1 件可用的功能和 1 套能看的数据","metric":"① 主路径可完整走通；③ 3 个核心事件 100% 覆盖","cond":"当 ① 是本版本唯一的用户可见价值、③ 是唯一的验证手段时，这两件必须保","cost":"收益：一周内交付 1 件可用 + 可验证，返工最少","r":"对。范围三角里先砍范围，不砍质量。留下「用户能感知的价值」和「你能验证的能力」，其余写进下版本。"},{"t":"功能全保，测试时间压到 1 天","tier":1,"fx":{"growth":3,"retention":-6,"reputation":-5,"team":-4},"take":"换全部功能上线，把风险转移到线上用户","metric":"功能 5 件全上；回归覆盖 <30%","cond":"只有当全部改动都在可回滚的开关后面、且能当日回滚时，才勉强可接受","cost":"线上事故的概率大幅上升，一次 P1 就能吃掉整个版本的收益","bias":"侥幸","r":"压测试不是砍范围，是把风险从团队转给用户。上线后出的问题，代价由口碑承担。"},{"t":"功能全保，砍掉 ⑤ 配置页，让运营先用表格兜底","tier":2,"fx":{"growth":1,"retention":2,"reputation":0,"team":-1},"take":"换功能面完整，把成本转给一线运营","metric":"功能 4 件上线；运营手动维护表格，每周约 3 小时","cond":"当配置变更频率 <1 次/周、且运营可接受时成立","cost":"一线负担增加，且手动配置容易出错，出错时没人兜底","bias":"成本转移","r":"这是一个真实可用的取舍，但你要把「谁在承担成本」说清楚。运营的 3 小时也是成本。"}],"flip":{"if":"这版绑定大促发布日，错过的损失是研发成本的 10 倍","to":"可以选 C（压测试），但必须保住支付/登录等核心链路测试，并准备好开关回滚","why":"「错过成本」足够大时，风险偏好会变，但底线不能变"},"learning":"砍范围不砍质量；先说清谁承担成本。"},{"id":"c3l5","ch":3,"type":"quiz","mode":"normal","tag":"落地常识","diff":3,"title":"落地四问","terms":["gray","controlGroup","rollback","sample","techDebt"],"teach":"灰度、排期谈判、P1 决策、需求变更的四个标准动作","questions":[{"q":"灰度发布的直接目的是？","options":["降低版本风险并小范围验证","节省服务器成本","让部分用户先体验新功能","满足合规要求"],"ok":0,"point":"灰度 = 风险控制 + 验证","explain":"灰度让你在可控影响面里观察真实数据，出问题能止损，同时保留放量的判断依据。没有对照组的灰度，只有一半作用。"},{"q":"开发说这个需求要 3 周，你只有 1 周。最先该确认的是？","options":["能不能加班赶出来","有没有现成组件、能不能分期上线、哪些能力可以先用人工兜底","找老板要更多人力","把需求改小到没人需要"],"ok":1,"point":"先找「时间从哪来」，而不是「谁让一步」","explain":"时间不够有三个出口：复用现成能力、分期交付、人工兜底。先问这三个，再谈加班和加人，因为后两者的成本会落在别人身上。"},{"q":"上线前一天发现一个 P1 缺陷，只影响 0.3% 的用户（约 900 人），但会丢失他们的草稿。怎么办？","options":["照常全量上线，0.3% 可以接受","全量延期一周修复","带开关上线并限制灰度 5%，同时评估是否能在 1 天内修","让客服准备话术，出事再解释"],"ok":2,"point":"影响面 × 不可逆性 决定动作","explain":"0.3% 听着小，但「丢草稿」是不可逆的。可回滚的开关 + 小范围灰度 + 并行修复，是这个量级缺陷的标准处理。"},{"q":"上线前 3 天，运营提出要加一个「分享到微信群」的入口。你怎么处理？","options":["加，运营最懂用户","记进需求池，评估影响面，用「换范围不换工期」的方式处理","直接拒绝，封版后不改","让运营去找老板批"],"ok":1,"point":"变更要走评估，不是走人情","explain":"封版后加需求会挤压测试时间，风险由用户承担。正确动作是「换范围不换工期」：要加一个，就得砍一个，或者明确延期。"}]},{"id":"c4l1","ch":4,"type":"scene","mode":"normal","tag":"口径与基线","diff":3,"title":"30% 到底算好还是差","scene":"你第一次独立看数据：次日留存 30%。老板问：这个数好吗？表里还有：MAU 120 万、买量用户占新增 40%、上月次留 32%。","terms":["metric","caliber","denominator"],"teach":"任何指标先问三件套：定义、分母、观察窗口","options":[{"t":"说「还不错，行业平均大概 25%」","tier":1,"fx":{"growth":0,"retention":-1,"reputation":-2,"team":-3},"take":"换一句听起来专业的回答，放弃可验证性","metric":"一个来源不明的行业均值","cond":"只有当双方产品形态、人群、变现方式都接近时，跨产品对比才成立","cost":"用一个错基线安慰自己，问题会继续存在一个月","bias":"单指标偏差","r":"「行业平均」是最容易骗人的一句话。不同人群、不同渠道结构的产品，次留可以差 20 个点。"},{"t":"先确认口径，再和自己近 8 周基线、以及自然量/买量分组比","tier":3,"fx":{"growth":1,"retention":3,"reputation":2,"team":5},"take":"花 20 分钟对齐口径，换一个能用于决策的结论","metric":"次留定义（自然日/活跃日）、是否含回流、是否含买量；基线取近 8 周同口径","cond":"买量占新增 40% 时，总次留会被低留存渠道拉低，必须分组看","cost":"收益：40% 买量（次留 12%）+ 60% 自然量（次留 42%）= 总 30%，其实自然量在变好","r":"对。同一个 30%，拆开之后可能是「自然量很好、买量拖后腿」，也可能是「整体在退」。先定口径，再定好坏。"},{"t":"直接和竞品公开数据比","tier":2,"fx":{"growth":0,"retention":1,"reputation":0,"team":0},"take":"换到一个外部参照，但口径很可能不同","metric":"竞品财报/公开分享里的留存（口径不透明）","cond":"当竞品公开了同口径定义时才可用，否则只能当趋势参考","cost":"口径不同，比出来的差距可能是假的","bias":"未定位断点","r":"竞品数据可以当方向参考，不能当尺子。你连它的分母都不知道。"},{"t":"直接判断「太低了，赶紧改」","tier":1,"fx":{"growth":0,"retention":-2,"reputation":0,"team":-2},"take":"换一个态度鲜明的回答，放弃依据","metric":"无","cond":"不成立：没有基线就没有「低」","cost":"你会去优化一个可能还不错的地方，把真正的问题留在原地","bias":"单指标偏差","r":"没有基线的「低」只是感觉。先问「和谁比、比哪段时间」。"}],"flip":{"if":"口径对齐后发现买量占新增 40%、且买量次留只有 12%","to":"结论从「整体变差」变成「自然量在变好，是渠道结构拉低了均值」","why":"同一个数字，拆开之后结论可以完全相反"},"learning":"指标的三件套：定义、分母、观察窗口。缺一个，结论就不可用。"},{"id":"c4l2","ch":4,"type":"scene","mode":"calc","tag":"漏斗算账","diff":4,"title":"只够改一处，改哪步","scene":"注册流程 5 步，1000 个进入者：填手机号 800 → 验证码 640 → 设密码 512 → 选兴趣 410 → 完成 328。每一步的流失率都差不多。只够改一处。","terms":["funnel","conversion"],"teach":"每步流失率相同，说明问题在「步数」；减少步骤优于优化单步","options":[{"t":"优化手机号输入框的提示文案","tier":1,"fx":{"growth":1,"retention":0,"reputation":0,"team":-1},"take":"换一次最低成本的改动，放弃最大的那块流失","metric":"该步转化 80% → 最好 85%，总量 +20 人","cond":"只有当这一步流失率明显高于其他步时，才值得优先改","cost":"200 人的流失里，大部分可能是「本来就不想注册」，文案救不回来","bias":"未定位断点","r":"每步都掉 20%，说明不是某一步的文案问题。改文案最多加十几个注册。"},{"t":"减少验证码摩擦（自动填充、一键验证）","tier":1,"fx":{"growth":2,"retention":0,"reputation":1,"team":0},"take":"换一个小幅提升，放弃结构性收益","metric":"该步 80% → 85%，最终完成 348 人（+20）","cond":"当验证码失败率 >10% 时，这一步才成为主要断点","cost":"投入 1 周，只加 20 个注册，不如删掉一步","bias":"未定位断点","r":"验证码优化值得做，但它不是这一步的重点。算一下：+5 个点只换来 20 人。"},{"t":"删掉「选兴趣」，放到注册完成之后","tier":3,"fx":{"growth":6,"retention":3,"reputation":1,"team":2},"take":"砍掉一个非必要步骤，换 +8 个点的整体转化","metric":"步数 5 → 4：0.8^5=32.8% → 0.8^4=41.0%，约 +82 人","cond":"「选兴趣」不是注册的必要条件，可以延后到首次使用时","cost":"收益：一次改动抵过四次单步优化，且不增加成本","r":"对。每步都掉 20%，说明问题是步数本身。删一步，整体转化从 32.8% 到 41%，比优化任何单步都大。"},{"t":"把最后一步的完成按钮做得更明显","tier":2,"fx":{"growth":1,"retention":0,"reputation":0,"team":1},"take":"换一次便宜且安全的改动，收益最小","metric":"该步 80% → 82%，最终完成 336 人（+8）","cond":"当资源只剩 1 天、且需要给团队一个低风险交付时成立","cost":"是「可做」，但不是「该先做」","bias":"未定位断点","r":"这是一个不会错的选择，但它只是 8 个人。先做能拿 82 个人的那件事。"}],"flip":{"if":"某一步流失率 45%，明显高于其他步（而不是每步都 20%）","to":"这时优先修那一步：定位断点比减少步数更值钱","why":"「均匀流失」和「单点卡住」是两种病，药不同"},"learning":"漏斗的每一步都是乘法。步数少一步，整体就多乘一个 0.8。"},{"id":"c4l3","ch":4,"type":"scene","mode":"normal","tag":"指标口径","diff":4,"title":"DAU 涨了 12%","scene":"数据会上有人说：「DAU 涨了 12%，说明这次改版成功。」但人均使用时长跌了 9%。轮到你发言。","terms":["dau","cohort","meanTrap"],"teach":"两个方向相反的数字同时为真，先查分母和人群结构","options":[{"t":"认同结论，DAU 是核心指标","tier":1,"fx":{"growth":1,"retention":0,"reputation":0,"team":-4},"take":"换一次不冲突，放弃归因","metric":"单一指标 +12%","cond":"只有当分渠道、分新老用户的时长都没有下降时，结论才成立","cost":"把一个可能是「渠道结构变化」的现象，当成了产品成功","bias":"单指标偏差","r":"单一指标不能证明成功。两个方向相反的数字同时出现，通常意味着结构变了，而不是整体变好了。"},{"t":"先拆新增结构：渠道变了吗？新用户是不是拉低了均值？同时看老用户时长","tier":3,"fx":{"growth":2,"retention":4,"reputation":1,"team":7},"take":"花 10 分钟拆人群，换一个能指方向的判断","metric":"分渠道 DAU、新老用户时长、同期群对比","cond":"需要按同一时间窗、同一口径拆；样本不足时只描述不下结论","cost":"收益：如果老用户时长也跌了，那就是真问题；如果只有新用户拉低均值，改版反而是成功的","r":"对。指标互相矛盾时先怀疑分母。DAU 涨可能来自渠道结构变化，时长跌可能是新用户拉低均值——两者可以同时为真。"},{"t":"反驳：时长才反映真实价值，DAU 虚高","tier":2,"fx":{"growth":0,"retention":2,"reputation":0,"team":-2},"take":"换到另一个指标上，但仍然没有解释矛盾","metric":"时长 -9%","cond":"当你能证明时长与留存同向、且 DAU 被渠道污染时成立","cost":"你只是换了一边站，会议室会变成指标之争","bias":"单指标偏差","r":"换一个指标不等于解释清楚。你只是换了一边站，没有回答「为什么两个数字相悖」。"},{"t":"两个都不看，直接看 7 日留存","tier":2,"fx":{"growth":0,"retention":1,"reputation":0,"team":-3},"take":"换一个更终局的指标，放弃当场推进讨论","metric":"7 日留存（滞后 7 天才能读）","cond":"当讨论的是「长期是否变好」、且愿意等 7 天时成立","cost":"当场提出无法验证的指标，会让讨论停止而不是推进","bias":"过度正确","r":"留存确实是终局指标，但滞后性太强。当场提出无法验证的指标，会让讨论停止。"}],"flip":{"if":"拆完后每个渠道 DAU 同步涨、老用户时长也涨了 5%","to":"这时「改版成功」成立，A 变成可用判断","why":"矛盾的解只有一个：找到是谁在拉低均值"},"learning":"均值会骗人。任何「平均」，都要问「里面装的是谁」。"},{"id":"c4l4","ch":4,"type":"scene","mode":"calc","tag":"实验判断","diff":4,"title":"实验跑了 3 天，能不能全量","scene":"新按钮实验跑了 3 天：A 组点击率 5.2%，B 组 4.9%，样本各 1200 人。老板问：明天能全量吗？","terms":["abTest","significance","novelty","causality"],"teach":"结论可信 = 随机分流 + 样本足够 + 覆盖完整周期 + 只改一个变量","options":[{"t":"可以，5.2% 已经明显更高","tier":1,"fx":{"growth":2,"retention":-3,"reputation":-1,"team":-3},"take":"换一个快速结论，放弃它是否可信","metric":"相对提升 6%，样本 1200 vs 1200，只看 3 天","cond":"只有当差异远超波动区间、且周期覆盖完整行为时才成立","cost":"0.3 个点的差异在 1200 人样本下大概率不显著，全量后可能归零","bias":"赌一把","r":"先看这个差异是不是碰巧。1200 人的样本，0.3 个点的差距通常在噪声范围内。"},{"t":"先看样本量与显著性、是否覆盖完整行为周期（含周末）、分流是否随机","tier":3,"fx":{"growth":1,"retention":4,"reputation":2,"team":6},"take":"多等 4 天，换一个能写进复盘的结论","metric":"样本 1200/组、p<0.05、覆盖 7 天含周末、随机分流校验通过","cond":"低风险改动可缩短周期，但至少覆盖一个完整行为周期（7 天）","cost":"收益：实验的价值是「能下结论」，不是「有数字」","r":"对。样本、周期、随机性三件套齐了，结论才成立。只跑 3 天还容易吃到新奇效应。"},{"t":"再跑 3 天看看","tier":2,"fx":{"growth":0,"retention":1,"reputation":0,"team":0},"take":"换到更谨慎，但没给出判据","metric":"时间延长，但没定义「看到什么算赢」","cond":"当你知道需要多少样本、以及差异多大才算显著时，这句才是有意义的","cost":"拖延会变成习惯，团队开始觉得实验只是流程","bias":"未定位断点","r":"方向没错，但「再跑 3 天」不是一个判据。你要说清楚：多少钱的差异、多少样本才算数。"},{"t":"扩到 50% 流量，更快拿到结论","tier":1,"fx":{"growth":3,"retention":-4,"reputation":-3},"take":"换速度，用用户当样本","metric":"样本变大，但已经失去对照","cond":"不成立：扩量后对照组被污染，实验失效","cost":"既拿不到干净结论，又让一半用户承担未验证的改动","bias":"赌一把","r":"扩量不是加样本，是破坏对照。你会有更多数据，但没有结论。"}],"flip":{"if":"这是「按钮颜色」类低风险改动，基线点击率 3%，期望提升 0.15 个点","to":"需要的样本量会大到跑不完，这时应放弃实验，改用定性反馈或直接上线观察","why":"实验成本 > 决策价值时，不做实验才是对的"},"learning":"实验不是「有数字」，是「能下结论」。三个前提缺一，数字就是装饰。"},{"id":"c4l5","ch":4,"type":"quiz","mode":"normal","tag":"数据五问","diff":3,"title":"数据五问","terms":["dau","retentionCurve","causality","meanTrap","funnel"],"teach":"五个高频误判：活跃、留存曲线、因果、均值、漏斗","questions":[{"q":"想判断产品粘性，下面哪个更合适？","options":["注册用户总数","DAU / MAU 的比值","累计下载量","页面总浏览量"],"ok":1,"point":"比值比总量更能反映结构","explain":"DAU/MAU 说明「一个月来的人里，有多少天天来」。总量类指标（注册、下载、PV）都会被历史积累和刷量放大。"},{"q":"留存曲线在第 14 天后走平，通常说明？","options":["产品已经过时","存在一批稳定的核心用户，他们真的需要这个产品","数据统计出错","拉新力度不足"],"ok":1,"point":"走平 = 自然留存水位","explain":"曲线走平意味着达到产品的自然留存水位，留下来的用户有真实且稳定的需求。这时该做的是「让更多人尽快走到这条平线」，而不是继续降流失。"},{"q":"「上线新功能后，人均时长涨了，所以新功能有效」——这个推理缺了什么？","options":["缺一个更大的样本","缺对照：没有对照就分不清是功能有效，还是同期有其他变化","缺用户访谈","缺竞品数据"],"ok":1,"point":"相关 ≠ 因果","explain":"时长上涨可能来自版本、活动、节假日、渠道结构。只有随机对照，才能把「功能」这个变量单独摘出来。"},{"q":"产品整体人均使用时长为 26 分钟，但 80% 的用户不到 5 分钟。最可能的解释是？","options":["数据错了","少数重度用户把均值拉高了，应该看中位数和分布","大部分用户其实很活跃","应该继续提升均值"],"ok":1,"point":"均值陷阱","explain":"均值会被极端值拉动。看到「平均」，要顺手看中位数和分位数；否则你会为一个不存在的大多数做设计。"},{"q":"漏斗分析主要解决什么问题？","options":["定位转化流失发生在哪一步","预测未来收入","评估团队绩效","判断竞品强弱"],"ok":0,"point":"漏斗给的是断点，不是总数","explain":"漏斗的价值是定位断点。看断点前后的人群差异才有用；只报一个总转化率，等于什么都没说。"}]},{"id":"c4l6","ch":4,"type":"scene","mode":"variant","tag":"章末复试","diff":4,"title":"同一个 30%，这次是真跌","scene":"回到本章第 1 关。这次拆完了：新增里自然量占 90%，各渠道次留同步从 32% 掉到 30%，时间点和上周版本发布吻合。老板问：这个 30% 是好是坏？","terms":["caliber","cohort"],"teach":"同一个数字，结构不同，结论相反——复试的就是这一点","options":[{"t":"还不错，行业平均 25%","tier":1,"fx":{"growth":0,"retention":-3,"reputation":-1,"team":-3},"take":"换一句熟悉的结论，放弃这次已经拆出来的证据","metric":"一个来源不明的行业均值","cond":"只有当口径、人群、渠道结构都接近时，跨产品比较才成立","cost":"用错基线安慰自己，一周后问题还在","bias":"单指标偏差","r":"这次的数据已经拆开了：全人群同步下滑，是产品问题，不是结构问题。行业均值在这里帮不上忙。"},{"t":"是真跌：同口径全人群下滑 2 点，先查版本与故障，必要时回滚","tier":3,"fx":{"growth":1,"retention":6,"reputation":3,"team":5},"take":"承认这是退步，换一次及时止损","metric":"分渠道 + 分新老用户同向下滑 + 时间点对齐版本发布","cond":"三个条件同时满足（同向、同口径、时间吻合）才可归因到版本","cost":"收益：早发现一周，少掉一批本来能留下的用户","r":"对。上一关的 30% 是「结构问题」，这一关的 30% 是「真跌」。看的是同一张表，结论相反，因为结构变了。"},{"t":"再多看一周数据","tier":2,"fx":{"growth":0,"retention":-2,"reputation":0,"team":-1},"take":"换一点确认，但没说出「看到什么就动手」","metric":"再观察 7 天的同口径次留","cond":"当差异处于波动区间、且没有版本变更可对齐时成立","cost":"已经定位到版本，再等一周只是让问题多跑一周","bias":"过度正确","r":"观察本身没问题，但你已经有了归因线索。等下去需要理由，不是习惯。"},{"t":"立刻改首页，先做个动作","tier":1,"fx":{"growth":0,"retention":-4,"reputation":-1,"team":-3},"take":"换一个可见的动作，放弃已经到手的归因","metric":"无","cond":"只有当首页就是这次版本改动的位置时才成立","cost":"改错地方，还掩盖了版本问题","bias":"未定位断点","r":"已经知道和版本有关，却去改首页。动作很快，方向很偏。"}],"flip":{"if":"拆完发现只有「买量渠道」在扩量，自然量次留其实从 30% 升到 34%","to":"结论回到第 1 关：整体变好，只是被低留存渠道拉低了均值","why":"同一张表，两种结构，两个相反结论。判断力就体现在这里"},"learning":"「结构不同，结论相反」——不要背结论，要每次看结构。"},{"id":"c5l1","ch":5,"type":"scene","mode":"normal","tag":"商业化","diff":4,"title":"本季度要收入","scene":"公司要求本季度见到收入。你现在口碑 60、留存中等、内容生态健康。三个提案摆在桌上，你选哪个先上？","terms":["adLoad"],"teach":"让付费和体验同向，收入才可持续","options":[{"t":"提高信息流广告加载率，最快见钱","tier":1,"fx":{"growth":2,"retention":-7,"reputation":-6},"take":"换本季度收入，透支留存和口碑","metric":"广告加载率 15% → 25%，eCPM 不变","cond":"只有当广告加载率仍低于同类产品、且留存有 >10 个点的冗余时才可上调","cost":"加载率是消耗型指标，有天花板；涨收入的同时在提前支取留存","bias":"单指标偏差","r":"最快也最贵。广告加载率是消耗型指标，有天花板，涨收入的同时在提前透支留存和口碑。"},{"t":"上线会员（去广告 + 高清 + 专属标识），先小范围测付费意愿","tier":3,"fx":{"growth":3,"retention":4,"reputation":5},"take":"用一点交付成本，换一条与体验同向的收入曲线","metric":"付费率、次月续费率、退款率；先 5% 流量测 2 周","cond":"当产品已有稳定高频使用（DAU/MAU > 0.3）时，会员的成功率显著更高","cost":"收益：会员把「体验」变成可售卖资产，和口碑同向","r":"对。会员是把「体验」变成可售卖资产，和口碑同向。先测付费意愿再看规模，是可持续的商业化路径。"},{"t":"接电商带货，链路最短、变现最直接","tier":2,"fx":{"growth":5,"retention":-4,"reputation":-2},"take":"换高变现效率，放弃内容调性和团队能力匹配","metric":"GMV、佣金率、退货率、内容供给结构变化","cond":"当公司已有供应链与选品能力、且内容品类是「好物/测评」类时成立","cost":"需要新的组织和能力，也容易让内容生态变味，退货和售后会反噬口碑","bias":"过度正确","r":"电商效率高，但需要供应链和选品能力，也容易让内容生态变味。不是不能做，是要看团队有没有这个能力。"},{"t":"都不做，先守住体验和口碑","tier":1,"fx":{"growth":-4,"retention":2,"reputation":2},"take":"换一次体验不变，放弃在收入议题上的话语权","metric":"无（没有设定商业化验证计划）","cond":"只有当公司现金流充足、且明确不考核收入时才成立","cost":"长期拒绝商业化，会让你在产品决策上失去话语权","bias":"过度正确","r":"体验优先没错，但公司有收入压力时长期拒绝商业化，会让你在产品决策上失去话语权。"}],"flip":{"if":"公司已有成熟供应链、内容 70% 是测评/好物类目","to":"电商带货（C）升级为最优：同向、且变现效率最高","why":"同一个方案，能力和品类决定它是加分还是伤身"},"learning":"商业化不是「要不要赚钱」，是「用哪种方式赚钱还能让人留下」。"},{"id":"c5l2","ch":5,"type":"scene","mode":"calc","tag":"定价","diff":4,"title":"会员定 18 还是 25","scene":"会员准备上线。调研：18 元/月接受度 62%，25 元/月接受度 38%。按首月收入算，每 100 人分别是 1116 元和 950 元。","terms":["payRate","arpu","ltv"],"teach":"定价看的是 LTV，不是首月收入；接受度不等于付费率","options":[{"t":"定 18 元，接受度高，先做大渗透","tier":2,"fx":{"growth":3,"retention":2,"reputation":1},"take":"换更高的付费率，放弃单位用户价值","metric":"付费转化率（调研接受度通常高估 2~3 倍，需实测）","cond":"当产品处于早期、需要规模和口碑扩散时，低价渗透是合理策略","cost":"一旦定低，后续涨价会伤老用户；也会让用户认为「这东西不值 25」","bias":"单指标偏差","r":"低价能换渗透，但把价格锚定在 18 之后很难再往上走。这是一个可以选，但要清楚代价的方案。"},{"t":"定 25 元，ARPU 更高","tier":1,"fx":{"growth":-1,"retention":-2,"reputation":-2},"take":"换单位用户价值，放弃早期渗透","metric":"首月收入（不看续费和退款）","cond":"只有当付费意愿已被验证、且产品有明显独占价值时才成立","cost":"早期用户少时高价会压低渗透，口碑上会被拿来和竞品比价","bias":"单指标偏差","r":"首月只差 166 元，却少了一批愿意帮你传播的用户。早期定高价，通常换不到你想要的 ARPU。"},{"t":"分两版做价格测试，看付费率、次月续费率和退款率，用 LTV 判断","tier":3,"fx":{"growth":4,"retention":4,"reputation":3,"team":3},"take":"多花 2 周做对照，换一个可复用的定价结论","metric":"LTV = 付费率 × ARPPU × 平均付费月数；同时看退款率与 7 日留存","cond":"分渠道随机分组，两组人群结构一致，至少观察 1 个续费周期（30 天）","cost":"收益：拿到价格弹性，下次调价不用再猜","r":"对。定价的核心是「愿意付的人在什么价格下会续费」，不是首月收入。调研的接受度通常比真实付费率高 2~3 倍。"},{"t":"跟竞品定 15 元，安全","tier":1,"fx":{"growth":0,"retention":1,"reputation":-1,"team":-2},"take":"换一个不用想的价格，放弃定价权","metric":"竞品价格（不知道对方成本结构和权益包）","cond":"只有当权益包与竞品几乎相同、且用户会直接比价时才成立","cost":"你的成本、权益、人群都不同，跟价等于把利润空间交给对手决定","bias":"单指标偏差","r":"跟价看起来安全，实际上是把定价权让出去。先算自己的 LTV，再决定要不要跟。"}],"flip":{"if":"这一阶段的目标是「验证付费意愿」而不是收入","to":"最优解变成「7 天免费试用 + 到期 25 元」，先拿真实的转化率","why":"目标变了，最优的价格策略也变"},"learning":"定价不是选数字，是选「你要哪一群人，以及他们愿意为哪件事付钱」。"},{"id":"c5l3","ch":5,"type":"scene","mode":"calc","tag":"买量划算吗","diff":5,"title":"5 万买 1000 个注册","scene":"三个渠道报价：A 信息流 5 万元/1000 注册（次留 10%、付费率 2%）；B 应用商店 1.2 万元/1000（次留 22%、付费率 3%）；C 内容合作 0.8 万元/1000（次留 25%、付费率 4%）。客单价 30 元/月，平均付费 10 个月。","terms":["cac","ltv","channel"],"teach":"判断投不投，看 LTV/CAC，不看单价便宜不便宜","options":[{"t":"投 A，5 万买 1000 人，量大","tier":1,"fx":{"growth":3,"retention":-6,"reputation":-2,"team":-2},"take":"换新增数字好看，放弃单位经济模型","metric":"CAC 50 元/注册；这批人 LTV ≈ 6 元","cond":"只有当留存能达到 25% 以上、或产品有强裂变时，高单价渠道才可能回本","cost":"每买一个人亏 44 元，还会拉低整体留存均值，误导后续判断","bias":"单指标偏差","r":"算一下：CAC 50 元，这批人平均只贡献 6 元。单价看起来最贵的不一定最亏，「量大」不是理由。"},{"t":"算 LTV/CAC：A 明显亏，B/C 接近或超过 1.5，先投 C 再测 B","tier":3,"fx":{"growth":5,"retention":5,"reputation":2,"team":4},"take":"先算账再花钱，放弃「规模优先」的叙事","metric":"A：50/6≈0.12；B：12/9≈0.75；C：8/12≈1.5；健康线 LTV/CAC ≥ 3 才放量","cond":"客单价 30 元/月、平均付费 10 个月的数据来自现有用户，新渠道可能更短","cost":"收益：把预算放在能回本的渠道，同时知道还差多少才够放量","r":"对。C 渠道已经接近回本，但还没到「放量」的线。先小步加预算，盯着 LTV 而不是注册数。"},{"t":"先小额试投 5000 元，看数据再决定","tier":2,"fx":{"growth":2,"retention":1,"reputation":0,"team":1},"take":"换到低风险试错，但没说清楚「看到什么就停」","metric":"首月回收、次留、付费率（未设定止损线）","cond":"当预算和 2 周观察窗口都有、且提前定好止损条件时成立","cost":"没有止损线的小额试投，很容易变成「试了三个月」","bias":"未定位断点","r":"试投是对的，但先写清楚止损条件：次留低于 15% 就停，别用「再观察一周」拖成惯性。"},{"t":"买量都是假的，一律不投","tier":1,"fx":{"growth":-4,"retention":2,"reputation":0,"team":-2},"take":"换一个干净的立场，放弃增长的一条腿","metric":"无","cond":"只有当所有渠道 LTV/CAC 都远低于 1 时才成立","cost":"拒绝所有付费增长，等于把渠道测试的能力也让出去","bias":"过度正确","r":"渠道有好有坏，用同一个标准一刀切，你会错过 C 这种能回本的渠道。"}],"flip":{"if":"C 渠道的 7 日留存实测只有 6%（而不是预期的 12%）","to":"LTV 直接腰斩，C 也不再成立：先修留存，再谈买量","why":"买量的天花板由留存决定，留存是乘数，不是加数"},"learning":"LTV/CAC 是商业化的体温计。低于 1 就是每卖一单亏一次。"},{"id":"c5l4","ch":5,"type":"quiz","mode":"normal","tag":"商业化三问","diff":4,"title":"商业化三问","terms":["adLoad","arpu","payRate"],"teach":"广告与体验、ARPU 与付费率、同向与透支","questions":[{"q":"广告加载率从 15% 提到 25%，最先该盯哪组数据？","options":["广告收入日曲线","分人群的次留、使用时长、次日回访率","广告点击率","客服工单量"],"ok":1,"point":"收入的代价藏在留存里","explain":"加载率上调一定带来短期收入，代价是留存与时长。先看分人群的留存变化，才能知道这次上调是「赚了」还是「借了」。"},{"q":"ARPU 涨了 20%，但付费率跌了 15%。最可能的解释是？","options":["产品变强了","少数高付费用户贡献更多，但愿意付费的人变少了，长尾在流失","数据错了","应该继续提价"],"ok":1,"point":"ARPU 与付费率要一起看","explain":"ARPU = 收入 / 活跃用户，分母不变时，分子集中在少数人身上也会涨。付费率跌说明「门槛劝退了一部分人」，长期会伤规模。"},{"q":"下面哪种商业化方式与用户体验同向？","options":["每关结算插全屏广告","会员去广告 + 高清 + 专属标识","把免费额度砍到极低","默认勾选自动续费"],"ok":1,"point":"同向 = 付钱让体验变好","explain":"去广告会员的逻辑是「付钱换更好的体验」，付费和体验同向。插屏、砍免费额度、默认续费，都是「付钱换不被伤害」，长期伤口碑。"}]},{"id":"c6l1","ch":6,"type":"scene","mode":"calc","tag":"渠道质量","diff":4,"title":"新增翻了 3 倍，DAU 只涨 4%","scene":"本月新增 3.2 万（上月 1.1 万），DAU 只涨 4%，次留从 31% 掉到 22%。市场部说投放很成功，预算还剩 10 万。","terms":["channel","retention"],"teach":"新增是流量，留存是容器；容器不变，加水只会漏得更快","options":[{"t":"继续加大投放，量大了自然会留下","tier":1,"fx":{"growth":5,"retention":-8,"reputation":-2,"team":-2},"take":"换一个更漂亮的增长数字，放弃留存质量","metric":"新增 3.2 万；次留 22%；DAU 仅 +4%","cond":"只有当留存不随新增上升而下降、且容器容量足够时才成立","cost":"买来的人留不住，预算变成一次性消耗，还会拉低整体指标、误导后续判断","bias":"单指标偏差","r":"新增和 DAU 差 3 倍，说明容器在漏水。先修容器，再加水。"},{"t":"分渠道拆次留与 7 日留存，砍掉高量低留的渠道，预算挪给高留存渠道","tier":3,"fx":{"growth":3,"retention":7,"reputation":2,"team":4},"take":"放弃一部分新增规模，换留存和预算效率","metric":"分渠道次留 / 7 日留存 / 每个留存用户的成本","cond":"每个渠道样本 ≥300 注册，观察窗口 ≥7 天，才能比较","cost":"收益：把「每个留存用户的成本」从 50 元压到 12 元，同样的钱多留 3 倍人","r":"对。增长的第一个问题不是「怎么来更多人」，而是「来的人留不留」。渠道质量是分子，不是分母。"},{"t":"做一次全站新手活动，把留存拉起来","tier":2,"fx":{"growth":2,"retention":2,"reputation":1,"team":0},"take":"换一次短期留存回升，但没区分人群","metric":"活动期次留（活动结束后通常回落）","cond":"当新用户「不知道能做什么」是主要流失原因时成立","cost":"活动能拉一次，拉不动长期；还容易被当成数据美化","bias":"未定位断点","r":"活动是止疼药，不是治病因。先知道是哪批人没留下，再决定要不要做活动。"},{"t":"立刻停止所有投放","tier":1,"fx":{"growth":-6,"retention":3,"reputation":0,"team":-3},"take":"换一个干净的数字，放弃整条增长通道","metric":"无","cond":"只有当全部渠道的留存成本都高于 LTV 时才成立","cost":"好的渠道也被砍掉，团队失去判断渠道好坏的能力","bias":"过度正确","r":"一刀切会让好渠道一起消失。分开算，砍坏的，留好的。"}],"flip":{"if":"分渠道后每个渠道的次留都同步下滑，且时间点与新版本发布吻合","to":"这不是渠道问题，是产品问题：先排查版本、必要时回滚，暂缓投放","why":"「所有渠道一起掉」和「某个渠道特别差」是两种病"},"learning":"增长 = 拉新 × 留存。留存是乘数，乘数是 0.2 时，拉新再多也没用。"},{"id":"c6l2","ch":6,"type":"scene","mode":"calc","tag":"分层召回","diff":4,"title":"3000 元召回谁","scene":"30 万沉睡用户（30 天未打开）。短信 0.05 元/条，预算 3000 元只能发 6 万条。上次全量发过一轮，召回率 1.2%。","terms":["reactivation","cohort"],"teach":"召回是挑人，不是群发；人群不同，文案和落地页都要不同","options":[{"t":"随机抽 6 万人发同一条短信","tier":1,"fx":{"growth":1,"retention":-2,"reputation":-3,"team":-2},"take":"换一次低成本执行，放弃效率","metric":"上次全量召回率 1.2%，即 720 人回流","cond":"只有当沉睡用户之间几乎没有差异时才成立","cost":"随机发会把预算摊给最不可能回来的人，还可能让用户关闭通知","bias":"单指标偏差","r":"随机发等于把预算平均分给 30 万人。先想清楚：谁最可能回来？"},{"t":"按最后一次行为分层：曾收藏 / 曾付费 / 曾连续 7 天登录，各配不同文案与落地页","tier":3,"fx":{"growth":4,"retention":5,"reputation":2,"team":3},"take":"多花 1 天做分层，换 3~5 倍的召回率","metric":"分层召回率（付费用户通常 5~8%，收藏用户 3~5%，纯浏览 <1%）","cond":"需要能取到「最后行为」字段；取不到时先补埋点再做","cost":"收益：同样 3000 元，回流人数从 720 涨到 2400 左右","r":"对。召回的核心是「用他上次做过的事叫他回来」，而不是发一条通用优惠。"},{"t":"只发曾经付费的 2000 人，最高价值","tier":2,"fx":{"growth":1,"retention":2,"reputation":1,"team":1},"take":"换最高单客价值，放弃召回规模","metric":"2000 人 × 6% ≈ 120 人回流","cond":"当预算充裕、或付费用户是最重要的留存目标时成立","cost":"只用了 10% 的预算，剩下 5.8 万条额度浪费","bias":"过度正确","r":"方向对，但太窄。付费用户要发，收藏和连续登录的用户也值得发。"},{"t":"改用 App 推送，零成本全量推","tier":2,"fx":{"growth":2,"retention":0,"reputation":-2,"team":1},"take":"换零成本，放弃触达率和体验","metric":"推送到达率、关闭通知率、卸载率","cond":"当推送权限开启率 >60%、且用户对推送不敏感时成立","cost":"沉睡用户大多已关通知；强推会加速卸载","bias":"成本转移","r":"推送便宜，但沉睡用户很可能收不到。要算「有效触达」，不是「发出条数」。"}],"flip":{"if":"这次的目标是「7 日内 DAU 提升」，而不是长期回流","to":"优先发「最近 7 天有浏览但未登录」的高意愿人群，召回率最高","why":"目标的时间尺度变了，最优人群也变"},"learning":"召回不是通知，是「用他记得的事把他叫回来」。"},{"id":"c6l3","ch":6,"type":"scene","mode":"normal","tag":"裂变","diff":4,"title":"分享得会员，要不要做","scene":"老板要「分享得会员」的裂变活动，预期 5 万新增。产品是工具型，分享物是一张年度成绩单海报。现在自然分享率 1.8%。","terms":["viral"],"teach":"裂变的上限由「分享物」决定，不由奖励决定","options":[{"t":"直接做，分享一次送 3 天会员","tier":1,"fx":{"growth":4,"retention":-5,"reputation":-3,"team":-2},"take":"换短期新增，放弃用户质量","metric":"分享次数（不看分享带来的人是否留下）","cond":"只有当分享物本身有人愿意主动转、且能防刷时成立","cost":"奖励驱动的分享会招来羊毛党，新增的次留通常只有正常渠道的一半","bias":"单指标偏差","r":"奖励能买来分享次数，买不来「愿意看的人」。先把分享物做得值得转，再谈奖励。"},{"t":"先测「分享率 → 注册转化 → 次留」，同时做防刷，再定奖励力度","tier":3,"fx":{"growth":3,"retention":4,"reputation":3,"team":4},"take":"多花 2 周测链路，换一个可持续的裂变机制","metric":"分享率、K 因子（人均带来新用户）、裂变用户次留、异常账号占比","cond":"K < 1 时裂变只是加速器不是引擎；先确认分享率 >5% 再加奖励","cost":"收益：知道该改分享物还是改奖励，而不是一直加钱","r":"对。裂变的三段链路每一段都会漏：愿意分享、点了进来、留下来。先测这三段，才知道 5 万新增是不是幻想。"},{"t":"不做，裂变都是薅羊毛","tier":1,"fx":{"growth":-3,"retention":2,"reputation":1,"team":-2},"take":"换一个干净的立场，放弃一条低成本通道","metric":"无","cond":"只有当产品完全没有社交展示属性时才成立","cost":"自然分享率 1.8% 说明已经有人愿意转，直接放弃太早","bias":"过度正确","r":"1.8% 的自然分享率说明有社交货币，值得放大，而不是关掉。"},{"t":"找 KOL 转发，一次性曝光","tier":2,"fx":{"growth":3,"retention":1,"reputation":1,"team":0},"take":"换一次曝光，放弃可复用的机制","metric":"曝光量、点击率、带来的注册与次留","cond":"当预算充足、且需要快速验证「内容是否有人看」时成立","cost":"KOL 是一次性买量，停投就停，且成本通常高于产品内裂变","bias":"单指标偏差","r":"KOL 可以并行，但它验证不了「用户愿不愿意替你传播」。"}],"flip":{"if":"测出来分享率只有 1.9%、但点击进来的转化率很高（18%）","to":"问题在分享物，不在奖励：先改海报内容（给用户一个转发的理由），别加钱","why":"链路三段中，只有一段在漏，钱要花在那一段"},"learning":"裂变 = 分享率 × 转化率 × 留存。K 小于 1 时，奖励只是加速漏。"},{"id":"c6l4","ch":6,"type":"quiz","mode":"normal","tag":"增长三问","diff":4,"title":"增长三问","terms":["northStar","viral","reactivation"],"teach":"北极星、K 因子、召回成本","questions":[{"q":"下面哪个更适合当北极星指标？","options":["累计注册用户数","每周完成「核心动作」的用户数","应用商店评分","广告收入"],"ok":1,"point":"北极星要代表用户获得的价值","explain":"北极星指标要能代表用户从产品里获得的价值，并与长期留存同向。「累计注册」只增不减，「评分」容易被运营，「广告收入」是结果不是价值。"},{"q":"裂变的 K 因子 = 0.4，说明什么？","options":["每 10 个用户能带来 4 个新用户，自然增长不成立，仍要靠投放","增长很快，可以停止投放","数据统计有误","应该立刻加大奖励到 K > 1"],"ok":0,"point":"K < 1 时裂变是加速器，不是引擎","explain":"K = 人均带来的新用户数。K < 1 意味着每一代都在衰减，必须先靠其他渠道起量；把奖励加钱冲到 K > 1，通常带来的是低质量用户。"},{"q":"召回短信最容易被忽略的成本是？","options":["短信费","短信平台的服务费","对还在活跃的用户造成打扰，导致关闭通知或卸载","文案撰写时间"],"ok":2,"point":"打扰也是成本","explain":"召回的成本不只是 0.05 元/条，还有「打扰到不该打扰的人」。分层的前提之一，就是把还在活跃的人排除在外。"}]},{"id":"c7l1","ch":7,"type":"scene","mode":"normal","tag":"核心循环","diff":4,"title":"两周做出第一个可玩版本","scene":"你决定用作品集证明自己。与其做一份 PDF，不如做一个「产品经理模拟器」小游戏，用两周上线测试。时间只够先做一块，你选哪块？","terms":["coreLoop"],"teach":"核心循环 = 动作 → 反馈 → 成长 → 再动作","options":[{"t":"先做美术：10 张场景插画、角色立绘和转场动效","tier":1,"fx":{"growth":-2,"retention":1,"reputation":3,"team":-4},"take":"换第一眼的好感，放弃「玩不玩得下去」的验证","metric":"美术完成度（无法验证留存）","cond":"只有当核心循环已经跑通、美术成为留存瓶颈时才成立","cost":"没有循环的漂亮界面，玩家点两下就走，你还验证不了任何假设","bias":"未定位断点","r":"美术决定第一眼，但决定不了玩不玩得下去。没有循环的漂亮界面，玩家点两下就走。"},{"t":"只做一条最小循环：选情境 → 看结果 → 涨经验 → 解锁下一关，先挂 5 关","tier":3,"fx":{"growth":5,"retention":6,"reputation":3,"team":4},"take":"放弃内容量和画面，换「愿不愿意再来一次」的答案","metric":"5 关内次日回访率 >40%、单次会话关卡数 ≥3","cond":"验证的是「循环成不成立」；若玩家在第 2 关就走，先改循环不改内容","cost":"收益：两周内拿到「有没有人愿意玩第二次」这个最关键的是非题","r":"对。先把「动作 → 反馈 → 成长 → 再动作」这条链跑通，5 关也能验证玩家愿不愿意再来一次。"},{"t":"一次做满 30 关内容，用内容量把玩家留住","tier":2,"fx":{"growth":2,"retention":-3,"reputation":1,"team":-6},"take":"换内容厚度，放弃调优时间","metric":"关卡数 30（但每关体验未验证）","cond":"只有当 5 关内测的次日回访率 >40%、循环已被验证时才成立","cost":"循环不成立时，30 关只是 30 次相同的流失机会","bias":"过度正确","r":"内容量是循环成立之后的放大器。循环不成立时，30 关只是 30 次相同的流失机会。"},{"t":"先做签到、排行榜和分享裂变，把量做起来","tier":1,"fx":{"growth":4,"retention":-5,"reputation":-3,"team":-2},"take":"换一波流量，放弃「有人真的想玩」的证据","metric":"签到率、分享次数（都不反映游戏好不好玩）","cond":"只有当核心循环已验证、留存有基础时才成立","cost":"循环没验证就上裂变，拉来的人只会更快走","bias":"单指标偏差","r":"留存工具是给「已经有人愿意玩」的产品用的。核心循环还没验证就上裂变，拉来的人只会更快走。"}],"flip":{"if":"5 关内测的次日回访率 46%、平均每人打 4.2 关","to":"循环成立，此时「扩内容到 30 关」的收益超过继续调循环","why":"同一个动作，在循环成立前后，收益完全不同"},"learning":"先验证「愿意再来一次」，再谈内容和画面。"},{"id":"c7l2","ch":7,"type":"scene","mode":"normal","tag":"难度曲线","diff":4,"title":"第 3 关劝退了 72% 的人","scene":"内测数据：第 1 关通过率 92%，第 2 关 61%，第 3 关只剩 28%，之后几乎没人到达。你打算怎么改？","terms":["difficulty","flowState"],"teach":"难度曲线要让挑战略高于能力；先定位卡点，再削坡","options":[{"t":"把所有关卡的难度整体下调，通过率优先","tier":1,"fx":{"growth":1,"retention":2,"reputation":0,"team":-3},"take":"换一个好看的整体通过率，放弃挑战感","metric":"整体通过率（掩盖了卡点位置）","cond":"只有当所有关卡都偏难时才成立","cost":"整体降难度会把挑战和成就感一起降掉，玩家反而觉得没意思","bias":"未定位断点","r":"整体降难度会把挑战一起降掉。玩家愿意留下是因为「刚好有点难但能过」。"},{"t":"拆第 3 关：一次大跨越拆成两小步，每步给即时反馈，并埋点看每步流失","tier":3,"fx":{"growth":4,"retention":8,"reputation":2,"team":4},"take":"多花 3 天重构一关，换留存曲线的整体抬升","metric":"第 3 关内每步流失率、单关耗时、失败重试率","cond":"第 3 关通过率 28% 是明确断点（前后差 33 个点），值得单独处理","cost":"收益：削平坡度后，第 4 关之后的到达率整体上升","r":"对。难度曲线的目标是让玩家停在心流区：挑战略高于当前能力。先定位卡点，再用拆分和即时反馈把坡度削平。"},{"t":"给第 3 关加 5 步强制引导弹窗，一步步教","tier":2,"fx":{"growth":0,"retention":1,"reputation":-2,"team":-1},"take":"换一次通过率回升，放弃「学会玩」","metric":"引导完成率（但首关通过率未必上升）","cond":"当流失原因是「不知道规则」而不是「做不到」时成立","cost":"强制弹窗打断节奏，玩家学会了点「下一步」，但没有学会玩","bias":"未定位断点","r":"提示不等于教学。加弹窗能让通过率好看一点，但玩家没有真的学会。"},{"t":"判断是测试玩家水平不够，换一批更核心的玩家再测","tier":1,"fx":{"growth":-2,"retention":-4,"reputation":-3,"team":-2},"take":"换一个好看的数据，放弃真实用户","metric":"换样本后的通过率（不可比）","cond":"不成立：真实用户不会因为你不喜欢他们而改变","cost":"卡点是产品问题，不是用户问题；换样本只是把问题藏起来","bias":"单指标偏差","r":"换样本可以让数字变好看，但真实用户不会因为你不喜欢他们而改变。"}],"flip":{"if":"埋点显示第 3 关流失里 80% 是「看不懂规则就退」，而不是「尝试后失败」","to":"这时优先改规则说明与第一个动作，而不是拆关","why":"「不会」和「做不到」是两种卡点，解法不同"},"learning":"卡点要定位到「哪一步、哪一类人」，不要用整体降难度盖过去。"},{"id":"c7l3","ch":7,"type":"scene","mode":"normal","tag":"新手引导","diff":4,"title":"43% 的人在第一分钟就走了","scene":"内测显示：43% 的玩家在首次进入后 60 秒内离开，平均只点了 2 次。你的第一关是一个 6 步文字说明。","terms":["onboarding"],"teach":"引导的目标是「做成第一件事」，不是「看完说明」","options":[{"t":"加一个 8 页图文教程，把规则讲清楚","tier":1,"fx":{"growth":-1,"retention":-3,"reputation":-2,"team":-1},"take":"换「讲过了」，放弃「做过了」","metric":"教程完成率（与首关通过率无必然关系）","cond":"只有当玩家已经在动手、只是缺规则时才成立","cost":"第一分钟本来就没耐心，8 页说明会让离开更快","bias":"未定位断点","r":"玩家不是来读说明的。第一分钟要给一个能做成的小动作，不是一段解释。"},{"t":"把第一个可做的动作提到 10 秒内，用一次成功反馈替代讲解；教程只在失败时出现","tier":3,"fx":{"growth":4,"retention":9,"reputation":3,"team":4},"take":"重写第一关，换「60 秒内做成过一件事」","metric":"首次动作耗时 <10s、前 60 秒操作次数 ≥3、首关通过率","cond":"当离开原因是「没事可做」而不是「不想做」时成立","cost":"收益：玩家先获得一次「我做到了」，才愿意听规则","r":"对。引导的目标不是「看完」，是「做成第一件事」。先给动作，再给解释。"},{"t":"加一个「跳过引导」按钮","tier":2,"fx":{"growth":1,"retention":1,"reputation":1,"team":0},"take":"换到少一点阻力，但没给玩家事做","metric":"跳过率（只是把问题往后推）","cond":"当引导本身有用、只是太长时才成立","cost":"跳过之后玩家直接面对空白，流失没解决","bias":"未定位断点","r":"跳过按钮减少的是「被烦」的成本，不是「没事可做」的成本。"},{"t":"用弹窗奖励留人：登录就送 100 金币","tier":1,"fx":{"growth":2,"retention":-2,"reputation":-1,"team":0},"take":"换一次次日回访，放弃「想玩」的动机","metric":"签到率（上升）、关卡到达率（不变）","cond":"只有当日留存已经被验证、需要补一个回访理由时才成立","cost":"玩家为了金币回来点一下就走，掩盖了真实留存","bias":"单指标偏差","r":"奖励能把人叫回来一次，叫不回来第二次。第一分钟的问题，要用第一分钟解决。"}],"flip":{"if":"问卷显示 70% 离开的人是「不知道能做什么」，且他们其实想玩","to":"此时图文引导可用，但仍要放在第一次动作之后","why":"「不知道做什么」和「不想做」需要完全不同的处理"},"learning":"新手引导只有一个 KPI：玩家多快做成第一件事。"},{"id":"c7l4","ch":7,"type":"scene","mode":"normal","tag":"游戏变现","diff":5,"title":"有留存，但收入是零","scene":"游戏上线两周，次日留存 38%，付费率 0。团队需要在本月见到第一笔收入，你提哪个方案？","terms":["payPoint"],"teach":"先找愿意付费的人，验证付费点和价格，再谈规模","options":[{"t":"每关结算插一次全屏广告，把曝光做到最大","tier":1,"fx":{"growth":4,"retention":-7,"reputation":-5,"team":1},"take":"换本月收入，透支留存曲线","metric":"eCPM × 曝光次数；同时看次留变化","cond":"只有当留存有 >10 个点冗余、且广告频次仍低于同类时才可上调","cost":"插屏按曝光赚钱，也按打断次数伤害体验，留存曲线会替你付账","bias":"单指标偏差","r":"插屏的收入和打断次数成正比，也和流失成正比。它能短期做出收入，但会把留存曲线直接压低。"},{"t":"做「去广告通行证」加 6 元皮肤，先卖给最活跃的一小群玩家","tier":3,"fx":{"growth":3,"retention":5,"reputation":4,"team":3},"take":"放弃收入规模，换「谁愿意付、为什么付」的结论","metric":"付费率、ARPPU、付款后 7 日留存、退款率","cond":"当已有 38% 次日留存（有情感基础）时，先做小额付费点成功率最高","cost":"收益：验证付费点与价格，后续再放大","r":"对。先找愿意付费的人，验证付费点和价格，再考虑规模化。让付费和体验同向，收入才可持续。"},{"t":"照搬头部游戏的十档充值礼包和首充双倍","tier":1,"fx":{"growth":2,"retention":-3,"reputation":-3,"team":-2},"take":"换一套成熟模板，放弃用户体量匹配","metric":"首充转化（用户量不足时样本极小）","cond":"只有当 DAU 达到一定量级、且已有付费习惯时成立","cost":"用户还没建立情感时上重度礼包，只会让人觉得你在收割","bias":"过度正确","r":"付费设计依赖用户规模和内容深度。用户还没建立情感时上重度礼包，只会让人觉得你在收割。"},{"t":"这个月先不谈钱，继续埋头做内容","tier":2,"fx":{"growth":-3,"retention":3,"reputation":2,"team":-4},"take":"换内容质量，放弃本月的现金流承诺","metric":"内容产出量（无收入验证）","cond":"当团队现金流充足、且留存仍在上升期时成立，但要设一个明确的商业化验证时间点","cost":"团队有现金流压力时回避商业化，会让项目先失去继续做内容的机会","bias":"过度正确","r":"内容优先没有错，但团队有现金流压力时回避商业化，会让项目先失去继续做内容的机会。"}],"flip":{"if":"团队现金流可支撑 6 个月，且次日留存还在上升（38% → 44%）","to":"「先做内容」（D）可以成立，但要写下「第 8 周必做付费验证」的时间点","why":"能不能等，取决于现金和留存斜率，不取决于喜好"},"learning":"付费点要在「玩家最想要变强的那个瞬间」出现，而不是在结算页。"},{"id":"c7l5","ch":7,"type":"quiz","mode":"normal","tag":"游戏三问","diff":4,"title":"游戏三问","terms":["coreLoop","flowState","difficulty"],"teach":"循环、心流、难度曲线","questions":[{"q":"游戏设计里的「核心循环」通常指？","options":["玩家重复进行的动作 → 反馈 → 成长链路","游戏的主线剧情结构","一局游戏的平均时长","游戏的加载流程"],"ok":0,"point":"循环是玩家愿意反复做的那件事","explain":"核心循环是玩家愿意反复做的那件事。循环不成立时，堆内容、加系统都无法解决留存。"},{"q":"难度曲线过陡，最直接的后果是？","options":["服务器成本上升","玩家在卡点集中流失","美术资源浪费","剧情衔接不上"],"ok":1,"point":"陡坡 = 集中流失","explain":"难度陡增会让玩家掉出心流区。先定位卡点、拆解坡度，比整体降难度更有效。"},{"q":"「挑战略高于当前能力」描述的是？","options":["付费设计原则","心流区（心流状态）","新手引导原则","数值平衡"],"ok":1,"point":"心流 = 难度与能力的匹配","explain":"太难会焦虑、太简单会无聊，只有「刚好打得过」才会投入。难度曲线的目标就是把玩家留在这个区间。"}]},{"id":"c7l6","ch":7,"type":"scene","mode":"variant","tag":"章末复试","diff":5,"title":"循环成立了，然后呢","scene":"回到本章第 1 关。5 关内测结果：次日回访率 46%，平均每人打 4.2 关，但第 5 关之后没内容了，留言区最常见的一句是「没得打了」。你还有两周。","terms":["coreLoop","onboarding"],"teach":"条件翻转之后，正确的动作也变了","options":[{"t":"继续打磨循环细节，别急着加内容","tier":1,"fx":{"growth":-3,"retention":-4,"reputation":-1,"team":-3},"take":"换一次稳，放弃玩家已经提出的明确需求","metric":"回访率 46%（已达阈值），但平均关卡数卡在 4.2","cond":"只有当回访率低于 40%、循环还没跑通时才成立；本关已超过该阈值","cost":"玩家想继续玩却没有内容，会在这两周内走掉","bias":"沉没成本","r":"这是上一关的答案，不是这一关的。回访率 46% 已经说明循环成立，现在卡的是内容量。"},{"t":"把内容扩到 20 关，同时保持每 2 关一个新机制的节奏","tier":3,"fx":{"growth":5,"retention":7,"reputation":3,"team":4},"take":"放弃继续调循环的时间，换玩家能继续玩下去","metric":"平均关卡数 4.2 → ≥8；每 2 关出现 1 个新机制（防重复感）","cond":"回访率 >40%、且「没内容」是留言区第一诉求时成立","cost":"收益：把已经愿意玩的人留住，这是最便宜的增长","r":"对。循环成立之后，内容量就是放大器。但要保持新机制的节奏，否则第 8 关会变成第 3 关的重复。"},{"t":"先做美术升级，让新关卡更漂亮","tier":1,"fx":{"growth":0,"retention":-1,"reputation":2,"team":-2},"take":"换第一眼的提升，放弃「有得玩」","metric":"美术完成度（本期不解决关卡数）","cond":"只有当内容是够的、玩家反馈「不好看」时才成立","cost":"玩家说「没得打」，你给他换了张更好看的空关卡","bias":"未定位断点","r":"诉求是「没得打」，不是「不好看」。先解决有无，再解决好看。"},{"t":"加签到和排行榜，把回访再拉高","tier":2,"fx":{"growth":2,"retention":1,"reputation":1,"team":2},"take":"换一个额外的回访理由，但没解决核心诉求","metric":"签到率、排行榜参与率","cond":"当回访率低于 40%、需要补一个回访理由时成立","cost":"签到能让人回来点一下，但没有内容可玩还是会走","bias":"单指标偏差","r":"签到是给「还没人愿意回来」的产品用的。你已经有 46% 的人愿意回来，缺的是内容。"}],"flip":{"if":"第 4 关之后回访率骤降到 20%，留言变成「都差不多」","to":"这时不是内容不够，是重复感太强：回到循环与新机制的设计，而不是继续加关","why":"「不够」和「重复」都会表现为没内容，处理方式相反"},"learning":"条件成立的判据要能说成数字（回访率 40%），否则「循环成没成立」永远说不清。"},{"id":"c8l1","ch":8,"type":"scene","mode":"normal","tag":"转行决策","diff":4,"title":"你的下一步","scene":"前七章走完，你有了判断框架和术语肌肉。现在要为自己的转行做一次真正的取舍：接下来最该投入的是哪件事？","terms":["portfolio","verifiable"],"teach":"转行的瓶颈不是知识量，是可被验证的产出","options":[{"t":"继续刷课、看书，把知识补全再动","tier":1,"fx":{"growth":-1,"retention":0,"reputation":0,"team":0},"take":"换安全感和知识量，放弃验证","metric":"学习时长（无法被他人检验）","cond":"只有当你在某个具体知识点上反复做错、需要补基础时才成立","cost":"学得越多，越容易用「还没准备好」推迟真正的检验","bias":"过度正确","r":"知识不是瓶颈，可验证的产出才是。学得越多，越容易用「还没准备好」推迟真正的检验。"},{"t":"用两周做一份完整作品集，找 3 个业内人点评","tier":3,"fx":{"growth":6,"retention":5,"reputation":6,"team":3},"take":"用两周换一个能被追问、能被否定的东西","metric":"作品集完整度（问题-数据-方案-结果-复盘）+ 3 次真实反馈","cond":"作品要有一个可验证的结果（上线、数据、真实用户反馈），哪怕是自己的小产品","cost":"收益：同时解决简历关和面试追问","r":"对。转行的瓶颈从来不是知识量，而是「可被验证的产出」。一份完整作品集加上 3 次真实反馈，能同时解决简历关和面试追问。"},{"t":"直接海投产品岗，广撒网","tier":1,"fx":{"growth":-3,"retention":0,"reputation":-2},"take":"换投递数量，放弃转化率","metric":"投递数 / 面试邀约率","cond":"只有当已有作品或相关项目经历时才成立","cost":"没有作品的项目，只能靠话术；零基础海投的转化率极低，还会消耗信心","bias":"单指标偏差","r":"没有作品的项目，只能靠话术。零基础海投的转化率极低，还会消耗你的信心。"},{"t":"先找运营岗进公司，等内部转岗机会","tier":2,"fx":{"growth":2,"retention":2,"reputation":0,"team":2},"take":"换一条现实的路径，放弃时间确定性","metric":"公司是否有产品岗空缺、能否接到产品相关项目","cond":"当你已在运营岗、且公司有产品团队时，这是转化率最高的路径","cost":"依赖公司结构和机会，时间不可控，可能两三年等不到","bias":"未定位断点","r":"内部转岗是很现实的路径，但它依赖公司有没有产品岗位、以及你能不能拿到产品相关项目。可以作为并行方案，不宜作为唯一路径。"}],"flip":{"if":"你已经在运营岗、且公司下季度要招产品经理","to":"内部转岗（D）可以成为主路径，作品集改为内部转岗材料","why":"同一份作品，投递和内部转岗的用法不同，优先级也不同"},"learning":"能被别人检验的东西，才叫作品。"},{"id":"c8l2","ch":8,"type":"quiz","mode":"normal","tag":"面试三问","diff":5,"title":"面试三问","terms":["postmortem","verifiable","portfolio"],"teach":"讲决策结构、讲条件、讲复盘","questions":[{"q":"面试官问「这个需求你为什么这么做」，最好的回答结构是？","options":["先说结论，再讲我多努力","背景与目标 → 约束条件 → 我放弃了什么 → 结果与数据","把 PRD 从头讲一遍","先说竞品也这么做"],"ok":1,"point":"面试考的是取舍链，不是功能清单","explain":"面试官想确认三件事：你知不知道目标、有没有意识到约束、能不能为取舍负责。功能清单谁都能背，「放弃了什么」只有真做过的人才说得出来。"},{"q":"作品集里最该有的内容是什么？","options":["一整套高保真界面图","一个完整决策链：问题、数据、方案、结果、复盘，且结果可验证","课程结业证书","竞品功能对比表"],"ok":1,"point":"作品集证明判断，不证明审美","explain":"界面图证明你会用工具，决策链证明你会做判断。有一个可验证结果（上线、数据、真实反馈）的作品，胜过十个漂亮的原型。"},{"q":"面试官追问「如果重做一次，你会改什么」，他在考察？","options":["你的记忆力","你是否能识别当时的关键条件、并说清下次的判断依据","你对公司的忠诚度","你的抗压能力"],"ok":1,"point":"复盘 = 条件 + 依据，不是态度","explain":"好的复盘不写「我学到了要细心」，而写「当时如果先拆渠道，就能提前两周发现是渠道问题，判断依据是次留的分群对比」。有条件的复盘才能迁移到下一个项目。"}]}];
   var GLOSSARY = [{"id":"need","term":"需求","abbr":"","plain":"用户要解决的事，能脱离具体界面讲清楚","eg":"顾客要「快点拿到」，不是「装个传送带」","misuse":"把别人提的按钮当成需求","lvl":2,"firstAt":"c0l1","status":"used","g":"概念"},{"id":"solution","term":"方案","abbr":"","plain":"你打算用什么办法解决问题","eg":"同一个「想快点」，可以是加窗口、改路线、预约取","misuse":"方案被当成需求，讨论就会卡在按钮上","lvl":2,"firstAt":"c0l1","status":"used","g":"概念"},{"id":"scene","term":"场景","abbr":"","plain":"谁、在什么时间、做什么事时遇到问题","eg":"「晚上 11 点，通勤回家的路上，找不到上次看的视频」","misuse":"只说人群不说时机，等于没定位","lvl":3,"firstAt":"c0l1","status":"used","g":"概念"},{"id":"demandRestore","term":"需求还原","abbr":"","plain":"把一句抱怨还原成可定位的具体场景","eg":"把「难用」翻译成「搜某个词时前 3 条都不是想要的」","misuse":"跳过还原直接进方案评审","lvl":3,"firstAt":"c1l1","status":"used","g":"概念"},{"id":"falseNeed","term":"真伪需求","abbr":"","plain":"看这件事是否真的高频、真的有人愿意付出代价","eg":"十个用户说「要是有就太好了」，只有一个真的会用","misuse":"把「说了想要」当成「会用」","lvl":3,"firstAt":"c1l3","status":"used","g":"概念"},{"id":"interview","term":"用户访谈","abbr":"","plain":"和用户聊他过去怎么做，而不是问他想要什么","eg":"问「上次你是怎么找到的」，不问「你想要什么功能」","misuse":"问假设性问题，得到礼貌的假答案","lvl":2,"firstAt":"c1l3","status":"used","g":"概念"},{"id":"competitor","term":"竞品","abbr":"","plain":"和你抢同一批用户同一段时间的产品","eg":"不只同品类，短视频和长视频也在抢同一段通勤时间","misuse":"竞品有就跟着做，忽略自己的人群不同","lvl":1,"firstAt":"c1l1","status":"used","g":"概念"},{"id":"stakeholder","term":"干系人","abbr":"","plain":"会被这个决定影响到、或能拦下它的人","eg":"运营、客服、法务、销售都算，不只是用户","misuse":"只对齐老板，上线时被一线拦下","lvl":2,"firstAt":"c1l4","status":"new","g":"概念"},{"id":"mvp","term":"最小可验证版本","abbr":"MVP","plain":"只做能验证一个假设的最小范围","eg":"先卖一种口味试摊，不是先装修店面","misuse":"把 MVP 理解成「简陋版」，于是不做埋点","lvl":3,"firstAt":"c2l1","status":"used","g":"方案"},{"id":"prd","term":"产品需求文档","abbr":"PRD","plain":"把「做什么、不做什么、出错怎么办」写成别人能执行的东西","eg":"装修图纸：尺寸、材料、验收标准","misuse":"只写正常流程，边界全靠开会吵","lvl":2,"firstAt":"c2l2","status":"used","g":"方案"},{"id":"acceptance","term":"验收标准","abbr":"","plain":"测试能据此判「过 / 不过」的一句话","eg":"「4G 中端机首屏 800ms 内出内容，失败率低于 0.5%」","misuse":"写「体验流畅」，谁都能说自己达标","lvl":3,"firstAt":"c2l3","status":"used","g":"方案"},{"id":"boundary","term":"边界条件","abbr":"","plain":"正常情况之外的那些极端输入和异常","eg":"输入 0 条、10 万条、断网、没权限","misuse":"只测「有 20 条内容」的主路径","lvl":3,"firstAt":"c2l4","status":"used","g":"方案"},{"id":"emptyState","term":"空状态","abbr":"","plain":"没有数据时页面长什么样","eg":"新用户第一次进来，收藏夹是空的","misuse":"把它当成边界，其实它是新用户的主路径","lvl":2,"firstAt":"c2l4","status":"new","g":"方案"},{"id":"reversible","term":"可逆性","abbr":"","plain":"做错了能不能收回来、收回来要多久","eg":"折叠可以展开，删除不能","misuse":"以为「删了再恢复」等于可逆，用户已经走了","lvl":3,"firstAt":"c2l2","status":"used","g":"方案"},{"id":"fallback","term":"兜底","abbr":"","plain":"主流程失败时，用户还能走的最后一条路","eg":"自动重试 2 次，还失败就保留草稿手动重发","misuse":"只提示「网络异常」，用户写的内容全丢","lvl":2,"firstAt":"c2l2","status":"used","g":"方案"},{"id":"nonGoal","term":"范围与非目标","abbr":"","plain":"这个版本明确不做什么","eg":"「本期不做批量操作，下期评估」","misuse":"不写非目标，评审时被无限加需求","lvl":3,"firstAt":"c2l3","status":"new","g":"方案"},{"id":"flow","term":"流程图","abbr":"","plain":"把用户和系统的每一步画出来，包括失败分支","eg":"地铁线路图，含换乘和停运","misuse":"只画成功路径，漏掉「谁审核」「超时怎么办」","lvl":2,"firstAt":"c2l4","status":"used","g":"方案"},{"id":"tracking","term":"埋点","abbr":"","plain":"在关键动作上装记录器，事后能算出数据","eg":"超市门口的客流计数器","misuse":"以为埋点越多越好，其实只需能判断成败的那几个","lvl":3,"firstAt":"c3l2","status":"used","g":"方案"},{"id":"feasibility","term":"技术可行性","abbr":"","plain":"做不了分三种：物理做不到、成本太高、没排期","eg":"「不能当天到」可能是没车，也可能是运费不划算","misuse":"把「做不了」当成一个结论，不再追问是哪一种","lvl":3,"firstAt":"c3l1","status":"used","g":"协作"},{"id":"techDebt","term":"技术债","abbr":"","plain":"这次省下的时间，会在以后连本带息还回去","eg":"用胶带粘住的水管，下次漏水要拆墙","misuse":"把「临时方案」写进长期路径","lvl":2,"firstAt":"c3l4","status":"new","g":"协作"},{"id":"schedule","term":"排期","abbr":"","plain":"谁、在哪个时间段、做哪件事","eg":"会议室预订表，冲突就要换","misuse":"以为改排期只是挪时间，其实要重新排优先级","lvl":1,"firstAt":"c3l2","status":"used","g":"协作"},{"id":"gray","term":"灰度","abbr":"","plain":"先放一小部分用户用新版本，看真实数据","eg":"新菜先在 5 家门店试卖","misuse":"灰度了但不设对照组，等于没灰度","lvl":3,"firstAt":"c3l3","status":"used","g":"协作"},{"id":"full","term":"全量","abbr":"","plain":"所有用户都用上新版本","eg":"全部门店同时换新菜单","misuse":"把「小范围没问题」当成全量没问题","lvl":1,"firstAt":"c3l3","status":"used","g":"协作"},{"id":"rollback","term":"回滚","abbr":"","plain":"把版本退回上一个能用的状态","eg":"撤掉新菜单，换回旧菜单","misuse":"以为回滚没成本，用户已经产生的差评收不回","lvl":2,"firstAt":"c3l5","status":"used","g":"协作"},{"id":"controlGroup","term":"对照组","abbr":"","plain":"没被改动的那批用户，用来做比较","eg":"留 5 家门店不换菜单","misuse":"拿「上线前」当对照组，忽略季节和渠道变化","lvl":3,"firstAt":"c3l3","status":"used","g":"协作"},{"id":"metric","term":"指标","abbr":"","plain":"能被稳定测量、用来判断好坏的数","eg":"体检报告上的血压值","misuse":"指标太多，等于没有判断标准","lvl":2,"firstAt":"c0l3","status":"used","g":"数据"},{"id":"caliber","term":"口径","abbr":"","plain":"这个数是怎么算出来的：谁被算进来、算多久","eg":"「月收入」是税前还是税后","misuse":"两个口径不同的数字拿来对比","lvl":3,"firstAt":"c0l2","status":"used","g":"数据"},{"id":"denominator","term":"分母","abbr":"","plain":"比例底下的那个总数，决定结论的方向","eg":"「10 人里 8 人满意」要先问这 10 人是谁","misuse":"只看比例不看分母，被小样本带偏","lvl":3,"firstAt":"c1l2","status":"used","g":"数据"},{"id":"sample","term":"样本量","abbr":"","plain":"这次统计里到底有多少人，够不够下结论","eg":"试吃 3 个人说好吃，不代表能上市","misuse":"用 5% 的灰度样本判断 2 个点的差异","lvl":3,"firstAt":"c3l5","status":"used","g":"数据"},{"id":"dau","term":"日活跃用户数","abbr":"DAU","plain":"一天里真正用了一次产品的人数","eg":"一天里进店的顾客人次（去重）","misuse":"把注册数、打开数都算成活跃","lvl":2,"firstAt":"c4l3","status":"used","g":"数据"},{"id":"retention","term":"留存","abbr":"","plain":"用过的人，过一段时间还在不在用","eg":"办过卡的顾客，一个月后还来不来","misuse":"只看新增不看留存，等于往漏水的桶里加水","lvl":3,"firstAt":"c0l2","status":"used","g":"数据"},{"id":"d1","term":"次日留存","abbr":"D1","plain":"今天来的新人，明天还回来的比例","eg":"今天进店 100 人，明天又来了 30 人","misuse":"把「当天多打开几次」算成留存","lvl":2,"firstAt":"c0l2","status":"used","g":"数据"},{"id":"retentionCurve","term":"留存曲线","abbr":"","plain":"横轴天数、纵轴还剩多少人，看它什么时候走平","eg":"水池漏水，水位最后停在哪一格","misuse":"只看第 1 天，不看第 7、30 天","lvl":3,"firstAt":"c4l5","status":"used","g":"数据"},{"id":"funnel","term":"漏斗","abbr":"","plain":"把流程拆成几步，看每一步漏掉多少人","eg":"1000 人进店 → 800 拿起商品 → 328 结账","misuse":"只报总转化率，不报断点在哪一步","lvl":3,"firstAt":"c4l2","status":"used","g":"数据"},{"id":"conversion","term":"转化率","abbr":"","plain":"走到下一步的人，占上一步的比例","eg":"进店 100 人、结账 20 人，转化 20%","misuse":"不同环节的转化率混在一起说","lvl":2,"firstAt":"c4l2","status":"new","g":"数据"},{"id":"bounce","term":"跳出率","abbr":"","plain":"进来后什么都没做就离开的比例","eg":"推门看了一眼就走","misuse":"把跳出率高直接归因为「内容不好」","lvl":2,"firstAt":"c1l2","status":"used","g":"数据"},{"id":"cohort","term":"同期群","abbr":"","plain":"把同一批进来的人放在一起，看他们的长期表现","eg":"同一个班的学生，三年后再看成绩","misuse":"把新人和老用户混在一起算平均","lvl":3,"firstAt":"c4l3","status":"used","g":"数据"},{"id":"meanTrap","term":"均值陷阱","abbr":"","plain":"平均值被少数极端值拉高或拉低","eg":"你和老板平均月薪 5 万","misuse":"用平均数代替分布，看不到大部分人","lvl":3,"firstAt":"c4l3","status":"new","g":"数据"},{"id":"causality","term":"相关 ≠ 因果","abbr":"","plain":"两个数一起变，不代表一个导致了另一个","eg":"冰淇淋销量涨，溺水人数也涨，因为都是夏天","misuse":"看到同涨就宣布「功能有效」","lvl":3,"firstAt":"c4l4","status":"new","g":"数据"},{"id":"abTest","term":"对照实验","abbr":"A/B 实验","plain":"随机把用户分成两组，只改一个地方，比结果","eg":"两家门店只换招牌颜色，其余完全一样","misuse":"两组人群本来就不一样，比出来的是人群差异","lvl":3,"firstAt":"c4l4","status":"used","g":"数据"},{"id":"significance","term":"显著性","abbr":"","plain":"这个差异有多大把握不是碰巧","eg":"掷硬币 10 次出 7 次正面，不能说明硬币有问题","misuse":"3 天、1200 人就说「明显更好」","lvl":3,"firstAt":"c4l4","status":"used","g":"数据"},{"id":"novelty","term":"新奇效应","abbr":"","plain":"用户因为「新」而多点几次，热度过几天就回落","eg":"新店开业排队，一周后没人了","misuse":"把上线首周的数据当成长期效果","lvl":3,"firstAt":"c4l4","status":"new","g":"数据"},{"id":"northStar","term":"北极星指标","abbr":"","plain":"最能代表用户获得价值、且长期有效的那个数","eg":"餐厅看「复购人数」而不是「进店人数」","misuse":"选注册数当北极星，团队只会去冲拉新","lvl":3,"firstAt":"c6l4","status":"used","g":"数据"},{"id":"rice","term":"优先级公式","abbr":"RICE","plain":"影响人数 × 影响程度 × 把握 ÷ 投入成本","eg":"用「覆盖多少人」而不是「谁提的」来排序","misuse":"把「老板提的」当成最高权重","lvl":3,"firstAt":"c1l2","status":"used","g":"数据"},{"id":"adLoad","term":"广告加载率","abbr":"","plain":"每刷几条内容插一条广告","eg":"每 10 条内容 2 条广告，加载率 20%","misuse":"只算收入增量，不算留存损失","lvl":2,"firstAt":"c5l1","status":"used","g":"商业"},{"id":"payRate","term":"付费率","abbr":"","plain":"活跃用户里愿意付钱的比例","eg":"100 个常客里有 2 个办卡","misuse":"把「点过付费页」算成付费","lvl":2,"firstAt":"c5l2","status":"used","g":"商业"},{"id":"arpu","term":"单用户收入","abbr":"ARPU","plain":"平均每个用户贡献多少钱","eg":"一桌客人平均消费多少","misuse":"只看 ARPU 不看付费率，人少价高也能撑出好看的数","lvl":3,"firstAt":"c5l2","status":"used","g":"商业"},{"id":"ltv","term":"用户终身价值","abbr":"LTV","plain":"一个用户从来到走，总共能贡献多少钱","eg":"一个会员三年会费","misuse":"只看首月收入就判断值不值","lvl":3,"firstAt":"c5l2","status":"used","g":"商业"},{"id":"cac","term":"获客成本","abbr":"CAC","plain":"买来一个用户平均花多少钱","eg":"发 1000 张传单花 5000 元，来 100 人，人均 50 元","misuse":"用注册成本代替留存用户成本","lvl":3,"firstAt":"c5l3","status":"used","g":"商业"},{"id":"channel","term":"渠道","abbr":"","plain":"用户从哪来的：应用商店、投放、分享、搜索","eg":"同一家店的各个入口","misuse":"把所有渠道混在一起算留存","lvl":2,"firstAt":"c5l3","status":"used","g":"增长"},{"id":"reactivation","term":"召回","abbr":"","plain":"把一段时间没来的人请回来","eg":"给三个月没来的老客发一张券","misuse":"全量群发，把还在的人也被打扰到关闭通知","lvl":2,"firstAt":"c6l2","status":"new","g":"增长"},{"id":"viral","term":"裂变系数","abbr":"K 因子","plain":"平均每个用户能带来几个新用户","eg":"1 个人带 0.4 个人来，K=0.4，自然增长不成立","misuse":"用奖励堆分享次数，不看带来的人留不留","lvl":3,"firstAt":"c6l3","status":"new","g":"增长"},{"id":"coreLoop","term":"核心循环","abbr":"","plain":"玩家反复做的那件事：动作 → 反馈 → 成长 → 再来一次","eg":"打怪、升级、打更强的怪","misuse":"循环还没成立就堆内容","lvl":3,"firstAt":"c7l1","status":"used","g":"游戏"},{"id":"difficulty","term":"难度曲线","abbr":"","plain":"每关难度的爬升坡度，决定玩家在哪一关走","eg":"楼梯每级都一样高，才走得上去","misuse":"整体降难度，把挑战和成就感一起降掉","lvl":3,"firstAt":"c7l2","status":"used","g":"游戏"},{"id":"flowState","term":"心流","abbr":"","plain":"难度刚好比能力高一点，人就会投入","eg":"打球遇到刚好打得过的对手","misuse":"把「难」当成「有挑战」","lvl":3,"firstAt":"c7l2","status":"used","g":"游戏"},{"id":"onboarding","term":"新手引导","abbr":"","plain":"让玩家在最短时间内做成第一件事","eg":"第一次骑车有人扶着走三米","misuse":"用弹窗教「点下一步」，玩家学会了点按钮但没学会玩","lvl":3,"firstAt":"c7l3","status":"new","g":"游戏"},{"id":"payPoint","term":"付费点","abbr":"","plain":"玩家愿意掏钱的那个瞬间和理由","eg":"卡关时想变强、想支持喜欢的作者","misuse":"在玩家还没建立情感时上重度礼包","lvl":3,"firstAt":"c7l4","status":"used","g":"游戏"},{"id":"portfolio","term":"作品集","abbr":"","plain":"能证明你做过判断、且被人验证过的东西","eg":"一份带数据和复盘的完整方案，不是一堆截图","misuse":"把课程笔记当作品","lvl":2,"firstAt":"c8l1","status":"used","g":"求职"},{"id":"postmortem","term":"复盘","abbr":"","plain":"把当时的信息、选择、结果分开写清楚","eg":"手术记录：术前判断、做了什么、结果如何","misuse":"写成「我学到了要认真」，没有可复用条件","lvl":3,"firstAt":"c8l2","status":"used","g":"求职"},{"id":"verifiable","term":"可验证产出","abbr":"","plain":"别人能拿去检验、能给反馈的东西","eg":"上线了、有数据、有人用过","misuse":"以为「学完了」等于「会了」","lvl":3,"firstAt":"c8l1","status":"used","g":"求职"}];
@@ -517,7 +605,11 @@
     {id:"real", n:"真懂", test:function(S){ return LEVELS.filter(function(l){return l.mode==="variant";}).every(function(l){var p=S.picks[l.id];return p && (p.tier||p.q)===3;}); }},
     {id:"calc", n:"算账王", test:function(S){ return LEVELS.filter(function(l){return l.mode==="calc";}).every(function(l){var p=S.picks[l.id];return p && (p.tier||p.q)===3;}); }},
     {id:"best", n:"全最优", test:function(S){ return LEVELS.every(function(l){var p=S.picks[l.id];if(!p)return false;if(l.type==="quiz")return p.correct===l.questions.length;return (p.tier||p.q)===3;}); }},
-    {id:"all", n:"转行候选", test:function(S){ return S.cleared.length >= LEVELS.length; }}
+    {id:"all", n:"转行候选", test:function(S){ return S.cleared.length >= LEVELS.length; }},
+    {id:"lv5", n:"独当一面", test:function(S){ return levelInfo(S).lv >= 5; }},
+    {id:"lv10", n:"产品制作人", test:function(S){ return passedProjects(S) >= 9; }},
+    {id:"projA", n:"全优项目", test:function(S){ var n=0; for(var i=1;i<=9;i++){ var r=S.projects["p"+i]; if(r && r.pass && r.best>=85) n++; } return n>=9; }},
+    {id:"portfolio", n:"作品集级", test:function(S){ return gradeOf(compositeScore(S))==="S" && levelInfo(S).lv===10 && projectAvg(S)>=85; }}
   ];
 
   var el = {
@@ -532,6 +624,9 @@
     board: document.getElementById("board"),
     checkin: document.getElementById("checkin"),
     dailyBtn: document.getElementById("dailyBtn"),
+    projectsBtn: document.getElementById("projectsBtn"),
+    panelTasks: document.getElementById("panelTasks"),
+    panelProjects: document.getElementById("panelProjects"),
     cardsBtn: document.getElementById("cardsBtn"),
     termsBtn: document.getElementById("termsBtn"),
     resetBtn: document.getElementById("resetBtn"),
@@ -559,8 +654,17 @@
       picks:{},
       terms:{},
       modeStats:{calc:{ok:0,total:0},variant:{ok:0,total:0}},
-      tasks:{},
-      projects:{}
+      tasks:{date:"", exp:0, done:{}, amounts:{}, qotd:null, termDrill:null, advance:null},
+      projects:{},
+      expOnce:{},
+      expDaily:{},
+      rejudge:{},
+      termDrillSeen:{},
+      lastSeen:"",
+      legacyRank:0,
+      tickets:{rejudge:0, projectRetry:0},
+      titles:[],
+      projToday:{date:"", n:0}
     };
   }
   function levelById(id){
@@ -574,7 +678,8 @@
   function normalizeSave(o){
     var base = fresh();
     if(!o || typeof o !== "object") return base;
-    var old = o.v !== SCHEMA_VERSION;
+    var legacyContent = typeof o.v !== "number" || o.v < 2;
+    var legacyProg = typeof o.v !== "number" || o.v < 3;
 
     if(typeof o.exp === "number" && isFinite(o.exp)) base.exp = Math.max(0, Math.min(9999999, Math.round(o.exp)));
     if(o.stats) for(var k in base.stats){
@@ -584,7 +689,7 @@
     if(Array.isArray(o.cleared)){
       o.cleared.forEach(function(id){
         if(typeof id !== "string") return;
-        var nid = old ? (MIGRATION[id] || id) : id;
+        var nid = legacyContent ? (MIGRATION[id] || id) : id;
         if(levelById(nid) && base.cleared.indexOf(nid) === -1) base.cleared.push(nid);
       });
     }
@@ -595,14 +700,14 @@
     if(Array.isArray(o.ach)){
       o.ach.forEach(function(id){
         if(typeof id !== "string") return;
-        if(old && id === "ch5") id = "ch7";
+        if(legacyContent && id === "ch5") id = "ch7";
         if(ACHS.some(function(a){ return a.id === id; }) && base.ach.indexOf(id) === -1) base.ach.push(id);
       });
     }
 
     if(o.picks && typeof o.picks === "object" && !Array.isArray(o.picks)){
       for(var pid in o.picks){
-        var nid = old ? (MIGRATION[pid] || pid) : pid;
+        var nid = legacyContent ? (MIGRATION[pid] || pid) : pid;
         var lv = levelById(nid);
         var p = o.picks[pid];
         if(!p || typeof p !== "object" || !lv || base.picks[nid]) continue;
@@ -634,8 +739,6 @@
         }
       }
     }
-    if(o.tasks && typeof o.tasks === "object" && !Array.isArray(o.tasks)) base.tasks = o.tasks;
-    if(o.projects && typeof o.projects === "object" && !Array.isArray(o.projects)) base.projects = o.projects;
     base.cleared.forEach(function(id){
       var lv = levelById(id);
       if(!lv || !Array.isArray(lv.terms)) return;
@@ -651,7 +754,91 @@
         if((p.tier || p.q) === 3) base.modeStats[mode].ok++;
       });
     });
-    if(old){
+
+    // 日常任务：兼容旧 daily / last，只迁移完成态，不重复发经验
+    var dk = dayKey();
+    if(o.tasks && typeof o.tasks === "object" && !Array.isArray(o.tasks)){
+      if(typeof o.tasks.date === "string") base.tasks.date = o.tasks.date;
+      if(typeof o.tasks.exp === "number" && isFinite(o.tasks.exp)) base.tasks.exp = Math.max(0, Math.min(100, Math.round(o.tasks.exp)));
+      if(o.tasks.done && typeof o.tasks.done === "object") base.tasks.done = o.tasks.done;
+      if(o.tasks.amounts && typeof o.tasks.amounts === "object") base.tasks.amounts = o.tasks.amounts;
+      if(o.tasks.qotd && typeof o.tasks.qotd === "object") base.tasks.qotd = o.tasks.qotd;
+      if(o.tasks.termDrill && typeof o.tasks.termDrill === "object") base.tasks.termDrill = o.tasks.termDrill;
+      if(o.tasks.advance && typeof o.tasks.advance === "object") base.tasks.advance = o.tasks.advance;
+    }
+    if(base.daily === dk && base.tasks.done.qotd === undefined) base.tasks.done.qotd = 0;
+    if(base.last === dk && base.tasks.done.checkin === undefined) base.tasks.done.checkin = 0;
+
+    // 项目档案
+    if(o.projects && typeof o.projects === "object" && !Array.isArray(o.projects)){
+      for(var i=1;i<=9;i++){
+        var rec = o.projects["p"+i];
+        if(!rec || typeof rec !== "object") continue;
+        base.projects["p"+i] = {
+          pass: !!rec.pass,
+          best: typeof rec.best === "number" && isFinite(rec.best) ? Math.max(0, Math.min(100, Math.round(rec.best))) : 0,
+          tries: typeof rec.tries === "number" && isFinite(rec.tries) ? Math.max(0, Math.round(rec.tries)) : 0,
+          at: typeof rec.at === "string" ? rec.at : "",
+          legacy: !!rec.legacy
+        };
+      }
+    }
+
+    // 老档职级保护与项目免修：不补发经验
+    var oldRank = 0;
+    for(var r=0;r<RANKS.length;r++) if(base.exp >= RANKS[r].e) oldRank = r+1;
+    if(legacyProg) base.legacyRank = Math.max(base.legacyRank || 0, oldRank);
+    if(typeof o.legacyRank === "number" && isFinite(o.legacyRank)) base.legacyRank = Math.max(base.legacyRank, Math.round(o.legacyRank));
+    if(base.legacyRank > 1){
+      for(var lp=1;lp<base.legacyRank;lp++){
+        if(!base.projects["p"+lp]){
+          base.projects["p"+lp] = {pass:true, best:0, tries:0, at:"", legacy:true};
+        }
+      }
+    }
+
+    // 一次性键：老档只补记，不再发经验
+    if(o.expOnce && typeof o.expOnce === "object" && !Array.isArray(o.expOnce)){
+      for(var ek in o.expOnce){
+        if(typeof o.expOnce[ek] === "number" && isFinite(o.expOnce[ek])) base.expOnce[ek] = Math.max(0, Math.round(o.expOnce[ek]));
+      }
+    }
+    base.cleared.forEach(function(id){
+      var key = "clear:" + id;
+      if(base.expOnce[key] === undefined){
+        var pp = base.picks[id];
+        base.expOnce[key] = pp && typeof pp.exp === "number" ? pp.exp : 0;
+      }
+    });
+    for(var lk=1;lk<base.legacyRank;lk++){
+      var pk = "project:p" + lk;
+      if(base.expOnce[pk] === undefined) base.expOnce[pk] = 0;
+    }
+
+    if(o.expDaily && typeof o.expDaily === "object" && !Array.isArray(o.expDaily)){
+      for(var dk2 in o.expDaily){
+        if(typeof o.expDaily[dk2] === "number" && isFinite(o.expDaily[dk2])) base.expDaily[dk2] = Math.max(0, Math.round(o.expDaily[dk2]));
+      }
+    }
+    if(o.rejudge && typeof o.rejudge === "object" && !Array.isArray(o.rejudge)) base.rejudge = o.rejudge;
+    if(o.termDrillSeen && typeof o.termDrillSeen === "object" && !Array.isArray(o.termDrillSeen)) base.termDrillSeen = o.termDrillSeen;
+    if(o.tickets && typeof o.tickets === "object"){
+      base.tickets.rejudge = Math.max(0, Math.min(3, Math.round(o.tickets.rejudge || 0)));
+      base.tickets.projectRetry = Math.max(0, Math.min(3, Math.round(o.tickets.projectRetry || 0)));
+    }
+    if(Array.isArray(o.titles)) base.titles = o.titles.filter(function(t){ return typeof t === "string"; }).slice(0,20);
+    if(o.projToday && typeof o.projToday === "object"){
+      base.projToday.date = typeof o.projToday.date === "string" ? o.projToday.date : "";
+      base.projToday.n = Math.max(0, Math.round(o.projToday.n || 0));
+    }
+    base.lastSeen = typeof o.lastSeen === "string" && o.lastSeen > dk ? o.lastSeen : dk;
+    if(base.tasks.date !== dk){
+      base.tasks = {date:dk, exp:0, done:{}, amounts:{}, qotd:null, termDrill:null, advance:null};
+      if(base.daily === dk) base.tasks.done.qotd = 0;
+      if(base.last === dk) base.tasks.done.checkin = 0;
+    }
+
+    if(legacyContent){
       var aggregateAch = {all:1, best:1, calc:1, terms:1, real:1};
       base.ach = base.ach.filter(function(id){
         if(!aggregateAch[id]) return true;
@@ -740,19 +927,148 @@
       .sort(function(a,b){ return b.n - a.n; }).slice(0,3);
   }
 
-  function rankInfo(){
-    var cur = RANKS[0], idx = 0;
-    for(var i=0;i<RANKS.length;i++){ if(S.exp >= RANKS[i].e){ cur = RANKS[i]; idx = i; } }
-    var next = RANKS[idx+1] || null;
-    var pct = next ? Math.round((S.exp - cur.e) / (next.e - cur.e) * 100) : 100;
-    return {cur:cur, next:next, pct:pct};
+  /* ---------- progression engine ---------- */
+  function projectById(id){
+    for(var i=0;i<PROG.projects.list.length;i++) if(PROG.projects.list[i].id===id) return PROG.projects.list[i];
+    return null;
   }
+  function passedProjects(S){
+    var n=0;
+    for(var i=1;i<=9;i++){ var r=S.projects["p"+i]; if(r && r.pass) n++; }
+    return n;
+  }
+  function projectAvg(S){
+    var arr=[];
+    for(var i=1;i<=9;i++){ var r=S.projects["p"+i]; if(r && r.pass && !r.legacy) arr.push(r.best||0); }
+    if(!arr.length) return 0;
+    return Math.round(arr.reduce(function(a,b){return a+b;},0)/arr.length);
+  }
+  function levelInfo(S){
+    var passed = passedProjects(S);
+    var expRank = 1;
+    for(var i=0;i<PROG.ranks.length;i++) if(S.exp >= PROG.ranks[i].exp) expRank = i+1;
+    var lv = Math.max(1, Math.min(10, Math.max(S.legacyRank||0, Math.min(expRank, passed+1))));
+    var rank = PROG.ranks[lv-1];
+    var nextProject = null;
+    for(var j=0;j<PROG.projects.list.length;j++){
+      var pid = PROG.projects.list[j].id;
+      if(!(S.projects[pid] && S.projects[pid].pass)){ nextProject = PROG.projects.list[j]; break; }
+    }
+    var gap = nextProject ? Math.max(0, nextProject.requires.exp - S.exp) : 0;
+    var ps = nextProject ? projectState(nextProject.id, S) : null;
+    return {lv:lv, rank:rank, nextRank:PROG.ranks[lv]||null, nextProject:nextProject, gap:gap, projectReady:ps ? ps.ready : false, passed:passed, maxed:passed>=9};
+  }
+  function projectState(pid, S){
+    var p = projectById(pid);
+    if(!p) return {state:"locked", missing:["项目不存在"], ready:false};
+    var rec = S.projects[pid];
+    if(rec && rec.pass) return {state:"passed", missing:[], ready:false, p:p, rec:rec};
+    var missing = [];
+    if(S.exp < p.requires.exp) missing.push("还差 " + (p.requires.exp - S.exp) + " 经验");
+    (p.requires.chapters||[]).forEach(function(ch){
+      if(!chapterDone(S, ch)){
+        var c = CHAPTERS.filter(function(x){return x.id===ch;})[0];
+        missing.push("先通关第 " + (c ? c.num : ch) + " 章");
+      }
+    });
+    (p.requires.projects||[]).forEach(function(prev){
+      if(!(S.projects[prev] && S.projects[prev].pass)){
+        var pp = projectById(prev);
+        missing.push("先通过 " + pp.id.toUpperCase() + "「" + pp.title + "」");
+      }
+    });
+    return {state:missing.length?"locked":"ready", missing:missing, ready:missing.length===0, p:p, rec:rec||null};
+  }
+  function projectAttemptsLeft(pid){
+    var p = projectById(pid);
+    if(!p) return 0;
+    ensureProjToday();
+    var base = (p.id==="p8" || p.id==="p9") ? 1 : 2;
+    var used = S.projToday.n || 0;
+    var left = Math.max(0, base - used);
+    if(left === 0 && (S.tickets.projectRetry||0) > 0) return 1;
+    return left;
+  }
+  function ensureProjToday(){
+    var d = activeDay();
+    if(!S.projToday || S.projToday.date !== d){ S.projToday = {date:d, n:0}; }
+  }
+  function ensureDaily(){
+    var d = activeDay();
+    if(!S.tasks || typeof S.tasks !== "object") S.tasks = fresh().tasks;
+    if(S.tasks.date !== d){
+      S.tasks = {date:d, exp:0, done:{}, amounts:{}, qotd:null, termDrill:null, advance:null};
+    }
+    if(!S.tasks.done || typeof S.tasks.done !== "object") S.tasks.done = {};
+    if(!S.tasks.amounts || typeof S.tasks.amounts !== "object") S.tasks.amounts = {};
+    if(d > (S.lastSeen||"")) S.lastSeen = d;
+  }
+  function dailyCap(){ return levelInfo(S).lv >= 4 ? (PROG.daily.cap || 100) : (PROG.daily.capBeforeLv4 || 85); }
+  function taskDone(key){ ensureDaily(); return Object.prototype.hasOwnProperty.call(S.tasks.done, key); }
+  function awardDaily(key, amount){
+    ensureDaily();
+    if(Object.prototype.hasOwnProperty.call(S.tasks.done, key)) return 0;
+    var cap = dailyCap();
+    var left = Math.max(0, cap - (S.tasks.exp||0));
+    var actual = Math.min(amount, left);
+    S.tasks.done[key] = actual;
+    S.tasks.amounts[key] = actual;
+    S.tasks.exp = (S.tasks.exp||0) + actual;
+    S.expDaily[key + ":" + S.tasks.date] = actual;
+    S.exp += actual;
+    return actual;
+  }
+  function expAward(key, amount, bucket){
+    if(bucket === "once"){
+      if(Object.prototype.hasOwnProperty.call(S.expOnce, key)) return 0;
+      S.expOnce[key] = amount;
+      S.exp += amount;
+      return amount;
+    }
+    return awardDaily(key, amount);
+  }
+  function eligibleRejudge(){
+    var out=[];
+    LEVELS.forEach(function(l){
+      if(l.type !== "scene") return;
+      var p = S.picks[l.id];
+      if(!p || (p.tier||p.q) >= 3) return;
+      if(S.rejudge && S.rejudge[l.id]) return;
+      out.push(l);
+    });
+    return out;
+  }
+  function advanceMode(){
+    if(S.cleared.length < LEVELS.length) return "clear";
+    if(levelInfo(S).lv >= 2 && eligibleRejudge().length) return "rejudge";
+    return "case";
+  }
+  function termSeenDays(tid){
+    var v = S.termDrillSeen[tid];
+    if(!v) return {days:999, ok:true};
+    var d = typeof v === "string" ? v : v.date;
+    var ok = typeof v === "object" ? v.ok !== false : true;
+    if(!d) return {days:999, ok:true};
+    var gap = Math.floor((new Date(activeDay()+"T00:00:00") - new Date(d+"T00:00:00")) / 86400000);
+    return {days:gap, ok:ok};
+  }
+  function rankInfo(){ return levelInfo(S); }
 
   function dateKey(d){
     var m = d.getMonth()+1, day = d.getDate();
     return d.getFullYear() + "-" + (m<10?"0"+m:m) + "-" + (day<10?"0"+day:day);
   }
-  function today(){ return dateKey(new Date()); }
+  function dayKey(d){
+    d = d || new Date();
+    if(d.getHours() < 4) d = new Date(d.getTime() - 86400000);
+    return dateKey(d);
+  }
+  function activeDay(){
+    var d = dayKey();
+    if(S && S.lastSeen && d < S.lastSeen) return S.lastSeen;
+    return d;
+  }
+  function today(){ return dayKey(); }
   function yesterday(){ return dateKey(new Date(Date.now() - 86400000)); }
 
   function isDone(id){ return S.cleared.indexOf(id) > -1; }
@@ -764,12 +1080,20 @@
 
   /* ---------- render ---------- */
   var hudPrev = null;
+  var hudPrev = null;
   function renderHUD(bump){
-    var r = rankInfo();
+    ensureDaily();
+    var info = levelInfo(S);
+    var cap = dailyCap();
     var from = hudPrev || {exp:0, cleared:0, stats:{growth:0, retention:0, reputation:0, team:0}};
-    el.rankName.textContent = r.cur.n;
-    el.rankMeta.innerHTML = 'EXP <b id="expNum">' + from.exp + "</b>" + (r.next ? " · 距「" + r.next.n + "」还需 " + (r.next.e - S.exp) : " · 已是最高职级");
-    el.expFill.style.width = r.pct + "%";
+    el.rankName.textContent = "Lv" + info.lv + " " + info.rank.title;
+    var nextExp = info.nextRank ? info.nextRank.exp : info.rank.exp;
+    var gate = info.maxed ? "9 个项目全部通过" : (info.nextProject ? "距 " + info.nextProject.id.toUpperCase() + "「" + info.nextProject.title + "」还差 " + info.gap + " 经验" : "");
+    el.rankMeta.innerHTML = "经验 <b id=\"expNum\">" + from.exp + "</b>/" + nextExp +
+      " · 今日 " + (S.tasks.exp||0) + "/" + cap + " · 项目 " + info.passed + "/9" +
+      (gate ? " · " + gate : "");
+    var pct = info.nextRank ? Math.round((S.exp - info.rank.exp) / (info.nextRank.exp - info.rank.exp) * 100) : 100;
+    el.expFill.style.width = clamp(pct) + "%";
 
     el.progNum.textContent = from.cleared;
     el.progAll.textContent = "/" + LEVELS.length;
@@ -822,15 +1146,37 @@
       growth:S.stats.growth, retention:S.stats.retention, reputation:S.stats.reputation, team:S.stats.team
     }};
 
-    var canCheck = S.last !== today();
+    var canCheck = !taskDone("checkin");
     el.checkin.disabled = !canCheck;
-    el.checkin.textContent = canCheck ? (S.streak > 0 ? "签到 · 连续 " + S.streak + " 天" : "签到 +20") : "今日已签到";
-    el.dailyBtn.disabled = S.daily === today();
-    el.dailyBtn.textContent = S.daily === today() ? "今日一题已完成" : "今日一题";
+    el.checkin.textContent = canCheck ? "签到 +10" : "今日已签到";
+    el.dailyBtn.textContent = "今日任务";
+    el.dailyBtn.disabled = false;
+    el.projectsBtn.textContent = "项目 " + info.passed + "/9";
   }
+  function projectCardHTML(){
+    var info = levelInfo(S);
+    if(info.maxed){
+      return '<section class="project-card passed"><div class="pc-k">项目档案 · 9 / 9</div>' +
+        '<div class="pc-main"><div><div class="pc-title">9 个项目全部通过</div>' +
+        '<div class="pc-sub">Lv10 产品制作人 · 项目均分 ' + projectAvg(S) + ' 分</div></div>' +
+        '<button class="proj-open" data-pid="p9" data-archive="1">查看档案</button></div></section>';
+    }
+    var p = info.nextProject;
+    var ps = projectState(p.id, S);
+    var rec = S.projects[p.id];
+    var best = rec && rec.pass ? (rec.legacy ? "免修" : rec.best + " 分") : "尚未挑战";
+    var stateTxt = ps.ready ? "条件齐了，可以挑战" : ps.missing.join(" · ");
+    return '<section class="project-card ' + (ps.ready ? "ready" : "locked") + '">' +
+      '<div class="pc-k">当前项目 · ' + info.passed + ' / 9</div>' +
+      '<div class="pc-main"><div><div class="pc-title">' + p.id.toUpperCase() + ' · ' + esc(p.title) + '</div>' +
+      '<div class="pc-sub">' + esc(p.subtitle) + ' · ' + p.minutes + ' 分钟 · 最佳 ' + best + '</div></div>' +
+      '<button class="proj-open" data-pid="' + p.id + '">查看项目</button></div>' +
+      '<div class="pc-state ' + (ps.ready ? "ok" : "") + '">' + esc(stateTxt) + '</div></section>';
+  }
+
   function renderBoard(){
     var act = nextLevel();
-    var html = "";
+    var html = projectCardHTML();
     var num = 0;
 
     for(var c=0;c<CHAPTERS.length;c++){
@@ -890,6 +1236,15 @@
       var biasHtml = biases.length ? biases.map(function(b){
         return '<p><b>' + b.name + '</b> · ' + b.n + ' 次 —— ' + (BIAS_DICT[b.name] || "") + "</p>";
       }).join("") : '<p>暂时没有重复出现的判断偏差。</p>';
+      var info = levelInfo(S);
+      var pAvg = projectAvg(S);
+      var dual = info.lv >= 8
+        ? (grade === "S" || grade === "A" ? PROG.copy.ending.dualAxisHigh : PROG.copy.ending.dualAxisLowGrade)
+        : (grade === "S" || grade === "A" ? PROG.copy.ending.dualAxisLowLv : PROG.copy.ending.dualAxisLowBoth);
+      var projBests = PROG.projects.list.map(function(pp){
+        var r = S.projects[pp.id];
+        return pp.id.toUpperCase() + " " + (r && r.pass ? (r.legacy ? "免修" : r.best) : "—");
+      }).join(" · ");
       html += '<div class="ending"><div class="grade">' + grade + "</div>" +
               "<h3>综合评级 · " + score + " 分</h3><p>" + UI_COPY.gradeLine[grade] + "</p>" +
               '<div class="understand">' +
@@ -897,9 +1252,16 @@
                 '<div><span>变式关最优</span><b>' + u.variant.ok + " / " + u.variant.total + "</b></div>" +
                 '<div><span>知识关正确率</span><b>' + Math.round(u.quiz.rate * 100) + "%</b></div>" +
               "</div>" +
+              '<div class="understand growth">' +
+                '<div><span>当前职级</span><b>Lv' + info.lv + " " + info.rank.title + "</b></div>" +
+                '<div><span>项目通过</span><b>' + info.passed + " / 9</b></div>" +
+                '<div><span>项目均分</span><b>' + pAvg + " 分</b></div>" +
+              "</div>" +
               '<div class="bias-box"><div class="bb-t">最常犯的判断偏差</div>' + biasHtml + "</div>" +
+              '<p class="dual-axis">' + dual + "</p>" +
               '<p style="margin-top:12px;font:500 12px/1.7 var(--mono);color:var(--muted)">四维均值 ' + avg + " · 理解度 " + u.score +
               " · 最优判断 " + bestCount + " / " + LEVELS.length + " · 知识卡 " + cardCount + " / " + CARDS.length + "</p>" +
+              '<p class="proj-bests">' + projBests + "</p>" +
               '<div class="acts"><button class="btn ghost" id="replayBtn">重开一局</button></div></div>';
     }
 
@@ -947,6 +1309,8 @@
   });
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
+    if(el.panelTasks.classList.contains("on")){ closePanelNode(el.panelTasks); return; }
+    if(el.panelProjects.classList.contains("on")){ closePanelNode(el.panelProjects); return; }
     if(el.termPop.classList.contains("on")){ closeTerm(); return; }
     if(!el.sheet.querySelector(".res")) closeOv();
   });
@@ -957,6 +1321,12 @@
   var lastChapterSeen = null;
 
   el.board.addEventListener("click", function(e){
+    var proj = e.target.closest(".proj-open");
+    if(proj){
+      if(proj.getAttribute("data-archive")) openProjectsPanel();
+      else openProjectBrief(proj.getAttribute("data-pid"));
+      return;
+    }
     var btn = e.target.closest(".level");
     if(!btn) return;
     if(btn.classList.contains("locked")) return;
@@ -1310,7 +1680,6 @@
       if(i !== idx && i !== q.ok) opts[i].classList.add("dim");
     }
 
-    S.exp += right ? 20 : 8;
     lv.terms.forEach(function(tid){ bumpTerm(tid, right ? 3 : 1); });
 
     var last = quizState.i === lv.questions.length - 1;
@@ -1328,7 +1697,7 @@
       if(last){
         var total = 20 * quizState.correct + 8 * (quizState.answers.length - quizState.correct) + 10;
         var qq = quizState.correct === quizState.answers.length ? 3 : (quizState.correct * 2 >= quizState.answers.length ? 2 : 1);
-        finishLevel(lv, 10, {answers:quizState.answers.slice(), correct:quizState.correct, exp:total, q:qq});
+        finishLevel(lv, total, {answers:quizState.answers.slice(), correct:quizState.correct, exp:total, q:qq});
       } else {
         quizState.i++;
         renderQuiz();
@@ -1342,7 +1711,8 @@
   function finishLevel(lv, exp, pick, bumpKeys){
     if(isDone(lv.id)){ closeOv(); renderAll(); return; }
     S.cleared.push(lv.id);
-    S.exp += exp;
+    var actualExp = expAward("clear:" + lv.id, exp, "once");
+    var advanceExp = taskDone("advance") ? 0 : awardDaily("advance", 25);
     if(pick) S.picks[lv.id] = pick;
     if(lv.type === "scene" && (lv.mode === "calc" || lv.mode === "variant") && pick){
       var ms = S.modeStats[lv.mode];
@@ -1352,12 +1722,13 @@
     var gained = checkAch();
     var chapterJustDone = lv.ch > 0 && chapterDone(S, lv.ch);
     var allDone = S.cleared.length >= LEVELS.length;
-    var shownExp = lv.type === "quiz" && pick && pick.exp ? pick.exp : exp;
+    var shownExp = actualExp;
     save();
     closeOv();
     renderAll(bumpKeys);
     setTimeout(function(){
       celebrateLevel(lv, shownExp, gained, chapterJustDone, allDone);
+      if(advanceExp > 0) toast("今日推进完成 · +" + advanceExp + " 经验");
     }, reducedMotion() ? 0 : 280);
   }
 
@@ -1687,41 +2058,142 @@
     if(mount){ mount.hidden = false; }
   }
 
-  /* ---------- checkin ---------- */
-  el.checkin.addEventListener("click", function(){
-    if(S.last === today()) return;
-    if(S.last === yesterday()) S.streak = S.streak + 1;
-    else S.streak = 1;
-    S.last = today();
-    S.exp += 20;
+  /* ---------- daily tasks UI ---------- */
+  function seededShuffle(arr, seed){
+    var a = arr.slice();
+    var s = 0;
+    seed = String(seed || "");
+    for(var i=0;i<seed.length;i++) s = (s * 31 + seed.charCodeAt(i)) >>> 0;
+    for(var j=a.length-1;j>0;j--){
+      s = (s * 1664525 + 1013904223) >>> 0;
+      var k = s % (j+1);
+      var t = a[j]; a[j] = a[k]; a[k] = t;
+    }
+    return a;
+  }
+  function openPanelNode(node){
+    if(!node) return;
+    clearTimeout(node._closeTimer);
+    node.hidden = false;
+    node.classList.add("on");
+    node.scrollTop = 0;
+  }
+  function closePanelNode(node, immediate){
+    if(!node) return;
+    clearTimeout(node._closeTimer);
+    node.classList.remove("on");
+    if(immediate){
+      node.hidden = true;
+      node.innerHTML = "";
+      return;
+    }
+    node._closeTimer = setTimeout(function(){
+      node.hidden = true;
+      node.innerHTML = "";
+    }, 220);
+  }
+  function panelShell(kicker, title, sum, body){
+    return '<div class="panel-box"><div class="panel-head"><div><div class="eyebrow">' + kicker +
+      '</div><h2>' + title + '</h2><div class="panel-sum">' + sum + '</div></div>' +
+      '<button class="panel-close" data-close aria-label="关闭">×</button></div>' + body + '</div>';
+  }
+  function taskRowHTML(id, name, desc, expText, action, disabled, done){
+    var amount = S.tasks.amounts && S.tasks.amounts[id];
+    var label = done ? ("已完成" + (amount > 0 ? " · +" + amount : " · 0 经验")) : action;
+    return '<div class="task-row ' + (done ? "done" : "") + '">' +
+      '<div><div class="task-name">' + name + '</div><div class="task-desc">' + desc + '</div>' +
+      '<div class="task-exp">' + expText + '</div></div>' +
+      '<button class="task-act ' + (done ? "done" : "") + '" data-task="' + id + '"' +
+      (disabled || done ? " disabled" : "") + '>' + label + '</button></div>';
+  }
+  function openTasksPanel(){
+    ensureDaily();
+    var info = levelInfo(S);
+    var cap = dailyCap();
+    var exp = S.tasks.exp || 0;
+    var mode = advanceMode();
+    var advLabel = mode === "clear" ? "去通关" : mode === "rejudge" ? "开始重判" : "案例快问";
+    var body = '';
+    body += taskRowHTML("checkin", "签到", "每天点一下。连续天数只发券，不发经验倍率", "+10 经验", "签到", false, taskDone("checkin"));
+    body += taskRowHTML("qotd", "每日一题", "答错也有解析；当天可再答一次，但只结算一次经验", "+30 / +12 经验", "开始答题", false, taskDone("qotd"));
+    body += taskRowHTML("advance", "今日推进", mode === "clear" ? "通关 1 个新关卡，关卡经验另算" : mode === "rejudge" ? "重判一个没拿最优的旧关，不改写首次评级" : "38 关全最优，用案例快问保持判断手感", "+25 经验", advLabel, false, taskDone("advance"));
+    body += taskRowHTML("terms", "术语快问", "2 题人话定义 + 1 题「它什么时候会骗你」，同一术语 7 天内不重复", "+20 经验", "开始 3 题", false, taskDone("terms"));
+    if(info.lv < 4){
+      body += taskRowHTML("project", "项目演练", "Lv4 解锁。每天摸一次项目，失败也给经验", "+15 经验", "Lv4 解锁", true, false);
+    }else{
+      body += taskRowHTML("project", "项目演练", "挑战当前项目或重刷已通过项目，失败也给经验", "+15 经验", "去演练", false, taskDone("project"));
+    }
+    body += '<p class="panel-sum" style="margin-top:14px">每日经验上限 ' + cap + ' · 每天 04:00 刷新 · 不做也不会扣经验<br>' +
+      '重判券 ' + (S.tickets.rejudge||0) + ' · 项目重试券 ' + (S.tickets.projectRetry||0) +
+      (S.titles && S.titles.length ? ' · 称号 ' + S.titles.map(esc).join(" / ") : "") + '</p>';
+    if(taskDone("advance") && (S.tickets.rejudge||0) > 0 && eligibleRejudge().length){
+      body += '<button class="task-act" data-ticket="rejudge" style="margin-top:10px">用重判券再判一关（不加经验）</button>';
+    }
+    el.panelTasks.innerHTML = panelShell("今日任务", "今天做五件事", "今日经验 <b class=\"panel-sumb\">" + exp + " / " + cap + "</b> · 项目 " + info.passed + "/9", body);
+    openPanelNode(el.panelTasks);
+    var ticketBtn = el.panelTasks.querySelector("[data-ticket]");
+    if(ticketBtn) ticketBtn.addEventListener("click", function(){ closePanelNode(el.panelTasks, true); startRejudge(true); });
+    el.panelTasks.querySelectorAll("[data-task]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-task");
+        if(id === "checkin"){ doCheckin(); openTasksPanel(); return; }
+        closePanelNode(el.panelTasks, true);
+        if(id === "qotd") startDailyQuiz(false);
+        else if(id === "advance") startAdvance();
+        else if(id === "terms") startTermDrill();
+        else if(id === "project") openProjectsPanel();
+      });
+    });
+  }
+  function doCheckin(){
+    ensureDaily();
+    if(taskDone("checkin")) return;
+    var d = activeDay();
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var yk = dayKey(y);
+    if(S.last === yk) S.streak += 1;
+    else if(S.last !== d) S.streak = 1;
+    S.last = d;
+    var actual = awardDaily("checkin", 10);
+    var extra = [];
+    if(S.streak > 0 && S.streak % 3 === 0){
+      S.tickets.rejudge = Math.min(3, (S.tickets.rejudge||0) + 1);
+      extra.push("重判券 ×1");
+    }
+    if(S.streak > 0 && S.streak % 7 === 0){
+      S.tickets.projectRetry = Math.min(3, (S.tickets.projectRetry||0) + 1);
+      extra.push("项目重试券 ×1");
+    }
+    if(S.streak === 14){ S.titles.push("稳定输出"); extra.push("称号「稳定输出」"); }
+    if(S.streak === 30){ S.titles.push("长期主义"); extra.push("称号「长期主义」"); }
     var gained = checkAch();
     save();
     renderAll();
-    toast("签到成功 · 连续 " + S.streak + " 天 · +20 EXP" + (gained.length ? " · 新成就 " + gained.join(" / ") : ""));
-  });
-
-  /* ---------- daily quiz ---------- */
-  el.dailyBtn.addEventListener("click", function(){
-    if(S.daily === today()) return;
-    var key = today();
-    var dayIndex = Math.floor(new Date().setHours(0,0,0,0) / 86400000);
-    var q = DAILY[((dayIndex % DAILY.length) + DAILY.length) % DAILY.length];
-
+    toast("签到成功 · 连续 " + S.streak + " 天 · +" + actual + " 经验" +
+      (extra.length ? " · " + extra.join(" / ") : "") +
+      (gained.length ? " · 新成就 " + gained.join(" / ") : ""));
+  }
+  function startDailyQuiz(review){
+    ensureDaily();
+    if(!review && taskDone("qotd")){ toast("今日一题已完成"); return; }
+    var key = activeDay();
+    var dayIndex = Math.floor(new Date(key + "T12:00:00").getTime() / 86400000);
+    var raw = DAILY[((dayIndex % DAILY.length) + DAILY.length) % DAILY.length];
+    var q = raw;
+    if(dayIndex >= 30){
+      var pairs = raw.options.map(function(t, i){ return {t:t, ok:i === raw.ok}; });
+      pairs = seededShuffle(pairs, "qotd:" + key);
+      q = {q:raw.q, options:pairs.map(function(x){return x.t;}), ok:pairs.map(function(x){return x.ok;}).indexOf(true), explain:raw.explain, term:raw.term};
+    }
     currentLevel = {id:"daily", ch:2, title:"今日一题", type:"daily", dailyTerm:q.term};
-    quizState = {i:0, correct:0, answers:[]};
-
-    var h = '<div class="eyebrow">每日一题 / ' + key + "</div>" +
+    var h = '<div class="eyebrow">每日一题 / ' + key + '</div>' +
             '<p class="qtext">' + linkTerms(q.q) + "</p>" +
             '<div id="opts">';
     for(var j=0;j<q.options.length;j++){
-      h += '<button class="opt" data-i="' + j + '">' +
-             '<span class="k">' + "ABCD"[j] + "</span>" +
-             '<span class="ol">' + linkTerms(q.options[j]) + "</span>" +
-           "</button>";
+      h += '<button class="opt" data-i="' + j + '"><span class="k">' + "ABCD"[j] + '</span><span class="ol">' + linkTerms(q.options[j]) + "</span></button>";
     }
     h += "</div>";
     el.sheet.innerHTML = h;
-
     var opts = el.sheet.querySelectorAll(".opt");
     for(var k=0;k<opts.length;k++){
       opts[k].addEventListener("click", function(){
@@ -1734,27 +2206,508 @@
           if(m === idx && !right) opts[m].classList.add("bad");
           if(m !== idx && m !== q.ok) opts[m].classList.add("dim");
         }
-        S.daily = today();
-        S.exp += right ? 25 : 10;
+        var actual = 0;
+        if(!review && !taskDone("qotd")) actual = awardDaily("qotd", right ? 30 : 12);
+        S.daily = activeDay();
         bumpTerm(q.term, right ? 2 : 1);
         var gained = checkAch();
         save();
         renderAll();
-        if(gained.length) toast("新成就 · " + gained.join(" / "));
-
         var tg = termById(q.term);
-        var termHtml = tg ? '<div class="review-terms">相关术语 · <span class="term-link" data-term="' + tg.id +
-          '" role="button" tabindex="0">' + esc(tg.term) + "</span></div>" : "";
+        var termHtml = tg ? '<div class="review-terms">相关术语 · <span class="term-link" data-term="' + tg.id + '" role="button" tabindex="0">' + esc(tg.term) + "</span></div>" : "";
         var box = document.createElement("div");
         box.className = "res";
-        box.innerHTML = '<div class="verdict">' + (right ? "答对了 · +25 EXP" : "答错了 · +10 EXP") + "</div>" +
-                        "<p>" + linkTerms(q.explain) + "</p>" + termHtml +
-                        '<button class="btn" id="closeDaily">收下</button>';
+        box.innerHTML = '<div class="verdict">' + (right ? "答对了" : "答错了") +
+          (actual > 0 ? " · +" + actual + " 经验" : " · 今日经验已满") + "</div>" +
+          "<p>" + linkTerms(q.explain) + "</p>" + termHtml +
+          '<button class="btn" id="closeDaily">收下</button>' +
+          (!review ? '<button class="btn ghost" id="againDaily" style="margin-left:10px">再答一次</button>' : "");
         el.sheet.appendChild(box);
+        box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
         document.getElementById("closeDaily").addEventListener("click", closeOv);
+        var again = document.getElementById("againDaily");
+        if(again) again.addEventListener("click", function(){ startDailyQuiz(true); });
+        if(gained.length) toast("新成就 · " + gained.join(" / "));
       });
     }
     openOv();
+  }
+  /* ---------- term drill / advance ---------- */
+  function termQuestion(t, type){
+    var others = GLOSSARY.filter(function(g){ return g.id !== t.id; });
+    var seeds = seededShuffle(others, "term:" + t.id + ":" + type + ":" + activeDay());
+    var opts;
+    if(type === "cond"){
+      opts = [t.misuse].concat(seeds.slice(0,2).map(function(g){ return g.misuse; }));
+      opts.push("不需要条件，照着做就行");
+      opts = seededShuffle(opts, "cond:" + t.id + ":" + activeDay());
+      return {tid:t.id, type:type, q:"下面哪种情况，最可能说明「" + t.term + "」会骗你？", options:opts, ok:opts.indexOf(t.misuse)};
+    }
+    opts = [t.plain].concat(seeds.slice(0,3).map(function(g){ return g.plain; }));
+    opts = seededShuffle(opts, "def:" + t.id + ":" + activeDay());
+    return {tid:t.id, type:type, q:"「" + t.term + "」的人话解释，更接近哪一条？", options:opts, ok:opts.indexOf(t.plain)};
+  }
+  function buildTermDrill(){
+    var l1=[], l2=[], any=[];
+    GLOSSARY.forEach(function(g){
+      var lv = S.terms[g.id] || 0;
+      if(!lv) return;
+      any.push(g);
+      var seen = termSeenDays(g.id);
+      if(lv === 1 && seen.days >= 7) l1.push(g);
+      if(lv === 2 && seen.days >= (seen.ok ? 7 : 2)) l2.push(g);
+    });
+    var used = {};
+    var picks = [];
+    function add(g, type){
+      if(!g || used[g.id]) return false;
+      used[g.id] = 1; picks.push(termQuestion(g, type)); return true;
+    }
+    l1.slice(0,2).forEach(function(g){ add(g, "def"); });
+    if(picks.length < 2){
+      any.filter(function(g){ return (S.terms[g.id]||0) === 1; }).forEach(function(g){ if(picks.length<2) add(g,"def"); });
+    }
+    if(picks.length < 2){
+      l2.forEach(function(g){ if(picks.length<2) add(g,"def"); });
+    }
+    var cond = l2.filter(function(g){ return !used[g.id]; })[0];
+    if(cond) add(cond, "cond");
+    if(picks.length < 3){
+      any.forEach(function(g){ if(picks.length<3) add(g, "def"); });
+    }
+    return picks.slice(0,3);
+  }
+  function startTermDrill(){
+    ensureDaily();
+    if(taskDone("terms")){ toast("今日术语快问已完成"); return; }
+    var st = S.tasks.termDrill;
+    if(st && st.date === S.tasks.date && Array.isArray(st.list) && st.i >= st.list.length){
+      renderTermDrill();
+      return;
+    }
+    if(!st || st.date !== S.tasks.date || !Array.isArray(st.list)){
+      var list = buildTermDrill();
+      if(!list.length){ toast("术语已学完，去主线解锁更多术语"); return; }
+      st = {date:S.tasks.date, i:0, correct:0, list:list};
+      S.tasks.termDrill = st;
+      saveLocal();
+    }
+    renderTermDrill();
+  }
+  function renderTermDrill(){
+    ensureDaily();
+    var st = S.tasks.termDrill;
+    if(!st || !st.list || st.i >= st.list.length){
+      var actual = taskDone("terms") ? 0 : awardDaily("terms", 20);
+      S.tasks.termDrill = null;
+      save(); renderAll();
+      var h = '<div class="eyebrow">术语快问 / 完成</div><h2>三题做完了</h2>' +
+        '<p class="scene">术语升级本身不发经验；这 ' + actual + ' 经验来自今天的术语快问。</p>' +
+        '<button class="btn" id="closeTermDrill">收下</button>';
+      el.sheet.innerHTML = h;
+      document.getElementById("closeTermDrill").addEventListener("click", closeOv);
+      openOv();
+      return;
+    }
+    var item = st.list[st.i];
+    var h = '<div class="eyebrow">术语快问 / 第 ' + (st.i+1) + " 题，共 " + st.list.length + " 题</div>" +
+      '<div class="proj-progress">';
+    for(var d=0; d<st.list.length; d++) h += '<i class="' + (d < st.i ? "on" : "") + '"></i>';
+    h += '</div><p class="qtext">' + esc(item.q) + '</p><div id="opts">';
+    for(var i=0;i<item.options.length;i++){
+      h += '<button class="opt" data-i="' + i + '"><span class="k">' + "ABCD"[i] + '</span><span class="ol">' + esc(item.options[i]) + "</span></button>";
+    }
+    h += '</div>';
+    el.sheet.innerHTML = h;
+    var opts = el.sheet.querySelectorAll(".opt");
+    for(var j=0;j<opts.length;j++){
+      opts[j].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-i"), 10);
+        var right = idx === item.ok;
+        for(var m=0;m<opts.length;m++){
+          opts[m].classList.add("lock");
+          if(m === idx) opts[m].classList.add("sel");
+          if(m === item.ok) opts[m].classList.add("ok");
+          if(m === idx && !right) opts[m].classList.add("bad");
+          if(m !== idx && m !== item.ok) opts[m].classList.add("dim");
+        }
+        if(right) bumpTerm(item.tid, item.type === "cond" ? 3 : 2);
+        S.termDrillSeen[item.tid] = {date:activeDay(), ok:right};
+        st.i++;
+        if(right) st.correct++;
+        var last = st.i >= st.list.length;
+        var actual = 0;
+        if(last && !taskDone("terms")) actual = awardDaily("terms", 20);
+        var gained = checkAch();
+        save(); renderAll();
+        var tg = termById(item.tid);
+        var box = document.createElement("div");
+        box.className = "res";
+        box.innerHTML = '<div class="verdict">' + (right ? "答对了" : "答错了") +
+          (last ? " · 术语快问 +" + actual + " 经验" : " · 继续下一题") + "</div>" +
+          (tg ? termCardHTML(tg) : "") +
+          "<p>" + esc(right ? "记住这个解释，下次在题干里认出它。" : "先看一遍人话卡，下一次再遇到它。") + "</p>" +
+          '<button class="btn" id="nextTerm">' + (last ? "完成" : "下一题") + "</button>";
+        el.sheet.appendChild(box);
+        box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
+        document.getElementById("nextTerm").addEventListener("click", function(){
+          if(last){ S.tasks.termDrill = null; save(); closeOv(); renderAll(); }
+          else renderTermDrill();
+        });
+        if(gained.length) toast("新成就 · " + gained.join(" / "));
+      });
+    }
+    openOv();
+  }
+  function startAdvance(){
+    ensureDaily();
+    if(taskDone("advance")){ toast("今日推进已完成"); return; }
+    var mode = advanceMode();
+    if(mode === "clear"){
+      var lv = nextLevel();
+      if(!lv){ startCaseQuiz(); return; }
+      closePanelNode(el.panelTasks, true);
+      var btn = el.board.querySelector('.level[data-id="' + lv.id + '"]');
+      if(btn) btn.click(); else toast("请先在主线地图选择下一关");
+      return;
+    }
+    if(mode === "rejudge") startRejudge();
+    else startCaseQuiz();
+  }
+  function startRejudge(useTicket){
+    var list = eligibleRejudge();
+    if(levelInfo(S).lv < 2 || !list.length){
+      if(useTicket){ toast("暂无可重判的关卡"); return; }
+      startCaseQuiz(); return;
+    }
+    if(useTicket){
+      if((S.tickets.rejudge||0) <= 0){ toast("没有重判券"); return; }
+      S.tickets.rejudge--;
+    }
+    var lv = list[0];
+    var pick = S.picks[lv.id];
+    var bestIdx = -1;
+    for(var i=0;i<lv.options.length;i++) if(lv.options[i].tier === 3){ bestIdx = i; break; }
+    if(bestIdx < 0 || pick.i === bestIdx){ startCaseQuiz(); return; }
+    var best = lv.options[bestIdx], chosen = lv.options[pick.i];
+    var other = lv.options.filter(function(o, idx){ return idx !== bestIdx && o.cond; })[0] || best;
+    var opts = [
+      {t:best.cond, ok:true},
+      {t:best.metric, ok:false},
+      {t:other.cond, ok:false},
+      {t:"不需要条件，照着做就行", ok:false}
+    ];
+    opts = seededShuffle(opts, "rejudge:" + lv.id + ":" + activeDay());
+    var okIdx = opts.map(function(x){return x.ok;}).indexOf(true);
+    var h = '<div class="eyebrow">今日推进 / 重判 · ' + esc(lv.title) + '</div>' +
+      '<p class="scene">' + esc(PROG.copy.rejudge.prompt.replace("{chosen}", chosen.t).replace("{best}", best.t)) + '</p>' +
+      '<div id="opts">';
+    for(var j=0;j<opts.length;j++){
+      h += '<button class="opt" data-i="' + j + '"><span class="k">' + "ABCD"[j] + '</span><span class="ol">' + esc(opts[j].t) + "</span></button>";
+    }
+    h += '</div>';
+    el.sheet.innerHTML = h;
+    var buttons = el.sheet.querySelectorAll(".opt");
+    for(var k=0;k<buttons.length;k++){
+      buttons[k].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-i"), 10);
+        var right = idx === okIdx;
+        for(var m=0;m<buttons.length;m++){
+          buttons[m].classList.add("lock");
+          if(m === idx) buttons[m].classList.add("sel");
+          if(m === okIdx) buttons[m].classList.add("ok");
+          if(m === idx && !right) buttons[m].classList.add("bad");
+          if(m !== idx && m !== okIdx) buttons[m].classList.add("dim");
+        }
+        var actual = useTicket ? 0 : awardDaily("advance", right ? 25 : 0);
+        if(right) S.rejudge[lv.id] = {ok:true, at:activeDay()};
+        if(!useTicket) S.tasks.advance = {mode:"rejudge", id:lv.id, ok:right};
+        save(); renderAll();
+        var box = document.createElement("div");
+        box.className = "res";
+        box.innerHTML = '<div class="verdict">' + (right ? (useTicket ? "重判券已使用 · 不加经验" : "答对了 · +" + actual + " 经验") : "答错了 · 本次 0 经验") + "</div>" +
+          "<p>" + esc(right ? PROG.copy.rejudge.right.replace("{cond}", best.cond) : PROG.copy.rejudge.wrong.replace("{cond}", best.cond)) + "</p>" +
+          '<button class="btn" id="closeRejudge">收下</button>';
+        el.sheet.appendChild(box);
+        box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
+        document.getElementById("closeRejudge").addEventListener("click", closeOv);
+      });
+    }
+    openOv();
+  }
+  function startCaseQuiz(){
+    ensureDaily();
+    if(taskDone("advance")){ toast("今日推进已完成"); return; }
+    var items = PROG.daily.caseQuiz.items;
+    var dayIndex = Math.floor(new Date(activeDay() + "T12:00:00").getTime() / 86400000);
+    var item = items[((dayIndex % items.length) + items.length) % items.length];
+    var pairs = item.options.map(function(o){ return o; });
+    pairs = seededShuffle(pairs, "case:" + item.id + ":" + activeDay());
+    var h = '<div class="eyebrow">今日推进 / 案例快问 · ' + esc(item.id) + '</div>' +
+      '<p class="qtext">' + esc(item.q) + '</p><div id="opts">';
+    for(var i=0;i<pairs.length;i++){
+      h += '<button class="opt" data-i="' + i + '"><span class="k">' + "ABCD"[i] + '</span><span class="ol">' + esc(pairs[i].t) + "</span></button>";
+    }
+    h += '</div>';
+    el.sheet.innerHTML = h;
+    var opts = el.sheet.querySelectorAll(".opt");
+    for(var j=0;j<opts.length;j++){
+      opts[j].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-i"), 10);
+        var right = pairs[idx].pts === 2;
+        for(var m=0;m<opts.length;m++){
+          opts[m].classList.add("lock");
+          if(m === idx) opts[m].classList.add("sel");
+          if(pairs[m].pts === 2) opts[m].classList.add("ok");
+          if(m === idx && !right) opts[m].classList.add("bad");
+          if(m !== idx && pairs[m].pts !== 2) opts[m].classList.add("dim");
+        }
+        var actual = awardDaily("advance", right ? 25 : 0);
+        S.tasks.advance = {mode:"case", id:item.id, ok:right};
+        save(); renderAll();
+        var box = document.createElement("div");
+        box.className = "res";
+        box.innerHTML = '<div class="verdict">' + (right ? "答对了 · +" + actual + " 经验" : "答错了 · 本次 0 经验") + "</div>" +
+          "<p>" + esc(item.explain) + "</p>" +
+          '<button class="btn" id="closeCase">收下</button>';
+        el.sheet.appendChild(box);
+        box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
+        document.getElementById("closeCase").addEventListener("click", closeOv);
+      });
+    }
+    openOv();
+  }
+  /* ---------- project flow ---------- */
+  function weakestLevel(){
+    var arr = LEVELS.filter(function(l){ return l.type === "scene" && S.picks[l.id]; });
+    arr.sort(function(a,b){
+      var pa=S.picks[a.id], pb=S.picks[b.id];
+      var ta=pa.tier||pa.q||1, tb=pb.tier||pb.q||1;
+      if(ta !== tb) return ta - tb;
+      if(a.ch !== b.ch) return a.ch - b.ch;
+      return LEVELS.indexOf(a) - LEVELS.indexOf(b);
+    });
+    return arr[0] || levelById("c4l6") || LEVELS[0];
+  }
+  function resolveProjectStep(p, step, hint){
+    var q = step.q;
+    if(step.dynamic){
+      if(step.dynamic.from === "topBias"){
+        var b = topBiases(S)[0];
+        q = q.replace("{topBias}", b ? b.name : (step.dynamic.fallback || "单指标偏差"));
+      }
+      if(step.dynamic.from === "weakestLevel"){
+        var w = weakestLevel();
+        var fi = w && w.flip ? w.flip.if : "原条件不变";
+        q = q.replace("{flipIf}", fi);
+      }
+    }
+    var options = step.options.map(function(o){
+      return {t:o.t, pts:o.pts, why:o.why, capIfChosen:!!o.capIfChosen};
+    });
+    options = seededShuffle(options, p.id + ":" + step.id + ":" + activeDay());
+    if(hint && step.id === p.steps[0].id){
+      var zero = null;
+      for(var i=0;i<options.length;i++){ if(options[i].pts === 0 && !options[i].capIfChosen){ zero = options[i]; break; } }
+      if(zero) options = options.filter(function(o){ return o !== zero; });
+    }
+    return {id:step.id, dim:step.dim, q:q, options:options, max:step.max || 2};
+  }
+  function openProjectsPanel(focus){
+    ensureDaily();
+    var info = levelInfo(S);
+    var rows = '';
+    PROG.projects.list.forEach(function(p){
+      var st = projectState(p.id, S);
+      var rec = S.projects[p.id];
+      var best = rec && rec.pass ? (rec.legacy ? "免修" : "最佳 " + rec.best + " 分") : "尚未通过";
+      var left = projectAttemptsLeft(p.id);
+      var can = (st.ready || st.state === "passed") && left > 0;
+      var status = st.state === "passed" ? (rec && rec.legacy ? "免修" : "已通过") : st.ready ? "可挑战" : "未解锁";
+      var missing = st.missing && st.missing.length ? '<div class="proj-missing">' + st.missing.join(" · ") + '</div>' : "";
+      rows += '<div class="proj-row" data-proj="' + p.id + '"><div class="proj-row-top"><div>' +
+        '<h3>' + p.id.toUpperCase() + ' · ' + esc(p.title) + '</h3>' +
+        '<p>' + esc(p.subtitle) + ' · ' + p.minutes + ' 分钟 · ' + best + '</p>' + missing +
+        '</div><div class="proj-state ' + (st.ready ? "ok" : st.state === "passed" ? "pass" : "") + '">' + status +
+        ' · 今日 ' + left + ' 次</div></div>' +
+        '<button class="task-act proj-act" data-open-proj="' + p.id + '"' + (can ? "" : " disabled") + '>' +
+        (st.state === "passed" ? "重刷" : st.ready ? "查看挑战" : "暂不可挑战") + '</button></div>';
+    });
+    el.panelProjects.innerHTML = panelShell("项目档案", "9 个项目，9 次升级", "当前 Lv" + info.lv + " " + info.rank.title +
+      " · 已通过 " + info.passed + "/9 · 均分 " + projectAvg(S), rows);
+    openPanelNode(el.panelProjects);
+    el.panelProjects.querySelectorAll("[data-open-proj]").forEach(function(btn){
+      btn.addEventListener("click", function(){ openProjectBrief(btn.getAttribute("data-open-proj")); });
+    });
+    if(focus){
+      var row = el.panelProjects.querySelector('[data-proj="' + focus + '"]');
+      if(row) setTimeout(function(){ row.scrollIntoView({block:"center", behavior: reducedMotion() ? "auto" : "smooth"}); }, 80);
+    }
+  }
+  function openProjectBrief(pid){
+    var p = projectById(pid);
+    if(!p) return;
+    closePanelNode(el.panelProjects, true);
+    var st = projectState(pid, S);
+    if(st.state === "locked"){ toast(st.missing.join(" · ")); return; }
+    var left = projectAttemptsLeft(pid);
+    var rec = S.projects[pid];
+    var dims = ['judge','evidence','constraint'].map(function(k){
+      return '<div><b>' + PROG.projects.dimensions[k] + '</b>' + (p.rubric.maxByDim[k] || 0) + ' 分</div>';
+    }).join("");
+    var h = '<div class="project-brief"><div class="eyebrow">' + p.id.toUpperCase() + ' · ' + esc(p.title) + ' / ' + esc(p.subtitle) + '</div>' +
+      '<h2>' + esc(p.title) + '</h2>' +
+      '<p>' + esc(p.brief) + '</p>' +
+      '<div class="proj-constraints"><b>约束</b><br>' + p.constraints.map(esc).join("<br>") + '</div>' +
+      '<div class="proj-dims">' + dims + '</div>' +
+      '<p class="panel-sum">及格线 ' + p.rubric.pass + ' 分 · 首次通过 +' + p.reward.exp + ' 经验 · 今日还剩 ' + left + ' 次' +
+      (rec && rec.pass ? ' · 当前最佳 ' + (rec.legacy ? "免修" : rec.best + " 分") : '') + '</p>' +
+      '<button class="btn" id="startProj"' + (left > 0 ? "" : " disabled") + '>' +
+      (left > 0 ? "开始挑战" : "今日次数已用完") + '</button>' +
+      '<button class="btn ghost" id="closeBrief" style="margin-left:10px">先看看</button></div>';
+    el.sheet.innerHTML = h;
+    if(left > 0) document.getElementById("startProj").addEventListener("click", function(){ startProjectRun(pid); });
+    document.getElementById("closeBrief").addEventListener("click", closeOv);
+    openOv();
+  }
+  function startProjectRun(pid){
+    var p = projectById(pid);
+    if(!p) return;
+    var st = projectState(pid, S);
+    if(st.state === "locked"){ toast(st.missing.join(" · ")); return; }
+    ensureProjToday();
+    var base = (pid === "p8" || pid === "p9") ? 1 : 2;
+    if(S.projToday.n >= base){
+      if((S.tickets.projectRetry||0) > 0){ S.tickets.projectRetry--; }
+      else { toast("今日项目次数已用完，明天 04:00 刷新"); return; }
+    }
+    S.projToday.n++;
+    var rec = S.projects[pid] || {pass:false, best:0, tries:0, at:"", legacy:false};
+    rec.tries = (rec.tries||0) + 1;
+    S.projects[pid] = rec;
+    var drillExp = awardDaily("project", 15);
+    var run = {pid:pid, p:p, i:0, picks:[], hint:(!rec.pass && rec.tries >= 3), drillExp:drillExp};
+    run.steps = p.steps.map(function(step){ return resolveProjectStep(p, step, run.hint); });
+    projectRun = run;
+    save();
+    renderProjectStep();
+  }
+  var projectRun = null;
+  function renderProjectStep(){
+    var run = projectRun;
+    if(!run) return;
+    if(run.i >= run.steps.length){ submitProjectRun(); return; }
+    var step = run.steps[run.i];
+    var h = '<div class="eyebrow">' + run.p.id.toUpperCase() + ' · ' + esc(run.p.title) + ' / 第 ' + (run.i+1) + " 步，共 " + run.steps.length + ' 步</div>' +
+      '<div class="proj-progress">';
+    for(var i=0;i<run.steps.length;i++) h += '<i class="' + (i < run.i ? "on" : "") + '"></i>';
+    h += '</div><div class="badges"><span class="diff-badge">' + (PROG.projects.dimensions[step.dim] || step.dim) + '</span></div>' +
+      '<p class="qtext">' + esc(step.q) + '</p>';
+    if(run.hint && run.i === 0) h += '<div class="level-hint">这是第 3 次尝试：已为你排除一个明显错项。先看条件和代价。</div>';
+    h += '<div id="opts">';
+    for(var j=0;j<step.options.length;j++){
+      h += '<button class="opt" data-i="' + j + '"><span class="k">' + "ABCD"[j] + '</span><span class="ol">' + esc(step.options[j].t) + "</span></button>";
+    }
+    h += '</div>';
+    el.sheet.innerHTML = h;
+    var opts = el.sheet.querySelectorAll(".opt");
+    for(var k=0;k<opts.length;k++){
+      opts[k].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-i"), 10);
+        for(var m=0;m<opts.length;m++){
+          opts[m].classList.add("lock");
+          if(m === idx) opts[m].classList.add("sel");
+          if(m !== idx) opts[m].classList.add("dim");
+        }
+        run.picks[run.i] = step.options[idx];
+        var box = document.createElement("div");
+        box.className = "res";
+        box.innerHTML = '<div class="verdict">已记录这一步</div>' +
+          '<button class="btn" id="projNext">' + (run.i === run.steps.length-1 ? "提交项目" : "下一步") + "</button>";
+        el.sheet.appendChild(box);
+        box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
+        document.getElementById("projNext").addEventListener("click", function(){
+          run.i++;
+          renderProjectStep();
+        });
+      });
+    }
+    openOv();
+  }
+  function submitProjectRun(){
+    var run = projectRun;
+    if(!run) return;
+    var total = 0, max = 0, hard = false;
+    var dims = {judge:{ok:0,max:0}, evidence:{ok:0,max:0}, constraint:{ok:0,max:0}};
+    run.steps.forEach(function(step, idx){
+      var pick = run.picks[idx] || {pts:0, why:"未作答"};
+      total += pick.pts || 0;
+      max += step.max;
+      if(pick.capIfChosen) hard = true;
+      var d = dims[step.dim] || dims.judge;
+      d.ok += pick.pts || 0;
+      d.max += step.max;
+    });
+    var score = max ? Math.round(total / max * 100) : 0;
+    if(hard) score = Math.min(score, 59);
+    var p = run.p;
+    var rec = S.projects[run.pid] || {pass:false, best:0, tries:0, at:"", legacy:false};
+    var wasPass = rec.pass;
+    var pass = score >= p.rubric.pass && !hard;
+    var lvBefore = levelInfo(S).lv;
+    rec.best = Math.max(rec.best||0, score);
+    rec.pass = rec.pass || pass;
+    if(pass && rec.legacy) rec.legacy = false;
+    rec.at = activeDay();
+    S.projects[run.pid] = rec;
+    var actual = 0;
+    if(pass && !wasPass) actual = expAward("project:" + run.pid, p.reward.exp, "once");
+    var gained = checkAch();
+    save();
+    renderAll();
+    var lvAfter = levelInfo(S).lv;
+    var mistakes = run.picks.filter(function(o){ return o && o.pts < 2; }).slice(0,3)
+      .map(function(o){ return "<p>" + esc(o.why || "这一步没有拿到满分") + "</p>"; }).join("");
+    var dimHtml = ['judge','evidence','constraint'].map(function(k){
+      var d = dims[k];
+      if(!d.max) return "";
+      return '<div><span>' + PROG.projects.dimensions[k] + '</span><b>' + d.ok + " / " + d.max + "</b></div>";
+    }).join("");
+    var lvlHtml = "";
+    if(pass && !wasPass && lvAfter > lvBefore){
+      var rank = PROG.ranks[lvAfter-1];
+      lvlHtml = '<div class="levelup"><div class="lu-k">LEVEL UP · Lv' + lvAfter + '</div>' +
+        '<h4>' + rank.title + '</h4><p>' + rank.unlockCopy + '</p></div>';
+    }
+    var next = levelInfo(S).nextProject;
+    var h = '<div class="eyebrow">项目结算 / ' + p.id.toUpperCase() + '</div>' +
+      '<h2>' + esc(p.title) + '</h2>' +
+      '<div class="proj-score">' + score + '<small>分 / 及格 ' + p.rubric.pass + '</small></div>' +
+      '<p class="scene">' + esc(pass ? p.feedback.pass : p.feedback.fail) + '</p>' +
+      (hard ? '<div class="level-hint">' + esc(PROG.copy.project.hardFail) + '</div>' : "") +
+      '<div class="proj-dim-result">' + dimHtml + '</div>' +
+      (pass ? '<p class="panel-sum">项目通过。' + (actual > 0 ? "+" + actual + " 经验" : "本次不重复发经验") + '</p>'
+            : '<div class="bias-box"><div class="bb-t">失分点</div>' + (mistakes || "<p>这次没有记录到具体失分点。</p>") + '</div>') +
+      lvlHtml +
+      (pass ? '<p class="panel-sum">下一个项目 · ' + (next ? next.id.toUpperCase() + "「" + next.title + "」" : "全部完成") + '</p>' : "") +
+      (gained.length ? '<p class="panel-sum">成就解锁 · ' + gained.map(esc).join(" / ") + '</p>' : "") +
+      '<button class="btn" id="projDone">' + (pass ? "收下" : "回到项目档案") + '</button>' +
+      (!pass && projectAttemptsLeft(run.pid) > 0 ? '<button class="btn ghost" id="projRetry" style="margin-left:10px">再试一次</button>' : "");
+    el.sheet.innerHTML = h;
+    document.getElementById("projDone").addEventListener("click", closeOv);
+    var retry = document.getElementById("projRetry");
+    if(retry) retry.addEventListener("click", function(){ startProjectRun(run.pid); });
+    projectRun = null;
+    openOv();
+  }
+  /* ---------- daily / project entries ---------- */
+  el.checkin.addEventListener("click", doCheckin);
+  el.dailyBtn.addEventListener("click", openTasksPanel);
+  el.projectsBtn.addEventListener("click", function(){ openProjectsPanel(); });
+  [el.panelTasks, el.panelProjects].forEach(function(panel){
+    panel.addEventListener("click", function(e){
+      if(e.target === panel || e.target.closest("[data-close]")) closePanelNode(panel);
+    });
   });
 
   /* ---------- knowledge cards ---------- */
