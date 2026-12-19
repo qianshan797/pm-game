@@ -25,7 +25,29 @@
     -webkit-font-smoothing:antialiased;
   }
   button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
-  .wrap{max-width:860px;margin:0 auto;padding:28px 24px 72px}
+  /* 桌面：侧边常驻导航 + 主内容并排；移动端导航折叠为侧边悬浮入口 */
+  .shell{max-width:1108px;margin:0 auto;padding:0 24px;display:flex;gap:28px;align-items:flex-start}
+  .wrap{flex:1;min-width:0;max-width:860px;margin:0 auto;padding:28px 0 72px}
+  .sidenav{
+    position:sticky;top:24px;flex:none;width:148px;margin-top:28px;z-index:20;
+    border:1px solid var(--line);background:var(--paper-2);padding:10px 0 8px;
+  }
+  .sn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 9px;border-bottom:1px solid var(--line);
+    font:500 9.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+  .sn-close{display:none;font:400 17px/1 var(--sans);color:var(--muted);padding:2px 4px;margin:-4px -4px -4px 0}
+  .sn-close:hover{color:var(--ink)}
+  .sn-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 11px;
+    border-left:2px solid transparent;transition:background .16s,border-color .16s}
+  .sn-item:hover{background:var(--paper)}
+  .sn-item.on{background:var(--paper);border-left-color:var(--accent)}
+  .sn-ico{flex:none;display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--muted)}
+  .sn-ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+  .sn-item.on .sn-ico{color:var(--accent)}
+  .sn-body{flex:1;min-width:0}
+  .sn-body b{display:block;font-size:12px;font-weight:500;line-height:1.35;white-space:nowrap}
+  .sn-body em{display:block;margin-top:1px;font:500 9.5px/1.4 var(--mono);font-style:normal;letter-spacing:.04em;color:var(--muted)}
+  .sn-item.on .sn-body em{color:var(--accent)}
+  .nav-fab,.nav-scrim{display:none}
 
   /* masthead */
   .masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--ink)}
@@ -157,7 +179,7 @@
   .qtext{font-size:16.5px;line-height:1.5;margin:0 0 16px;font-weight:500}
 
   @media (max-width:640px){
-    .wrap{padding:22px 18px 56px}
+    .wrap{padding:22px 0 56px}
     .stats{grid-template-columns:repeat(2,1fr);gap:16px}
     .brand{font-size:15px}
     .brand em{display:none}
@@ -165,6 +187,39 @@
     .rank-name{font-size:20px}
     .sheet{padding:22px 18px 18px}
     .sheet h2{font-size:18px}
+  }
+  /* 移动端 / 平板：侧边导航收起为悬浮入口 */
+  @media (max-width:1023px){
+    .shell{display:block;padding:0 18px}
+    .wrap{max-width:none;margin:0;padding:22px 0 56px}
+    .sidenav{
+      position:fixed;right:12px;top:50%;width:min(248px,calc(100vw - 48px));max-height:80vh;overflow-y:auto;
+      margin:0;padding:12px 0 10px;background:var(--paper);border:1px solid var(--ink);
+      box-shadow:0 14px 40px rgba(26,23,20,.18);z-index:80;
+      transform:translate(calc(100% + 24px),-50%);opacity:0;pointer-events:none;
+      transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease;
+    }
+    .sidenav.open{transform:translate(0,-50%);opacity:1;pointer-events:auto}
+    .sn-head{padding:0 14px 11px;font-size:10px}
+    .sn-close{display:block}
+    .sn-item{padding:13px 14px}
+    .sn-body b{font-size:13px}
+    .sn-body em{font-size:10px}
+    .nav-fab{
+      display:flex;flex-direction:column;align-items:center;gap:5px;
+      position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:79;
+      padding:10px 8px;border:1px solid var(--ink);border-right:none;border-radius:10px 0 0 10px;
+      background:var(--paper);box-shadow:-4px 0 14px rgba(26,23,20,.08);
+      transition:opacity .18s,transform .18s;
+    }
+    .nav-fab:active{transform:translateY(-50%) scale(.96)}
+    .nav-fab.open{opacity:0;pointer-events:none}
+    .nf-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5px;width:14px}
+    .nf-grid i{display:block;width:6px;height:6px;background:var(--ink)}
+    .nav-fab em{font:500 9px/1 var(--mono);font-style:normal;letter-spacing:.08em;color:var(--muted);writing-mode:vertical-rl}
+    .nav-scrim{display:block;position:fixed;inset:0;z-index:78;background:rgba(20,17,15,.3);
+      opacity:0;pointer-events:none;transition:opacity .2s ease}
+    .nav-scrim.on{opacity:1;pointer-events:auto}
   }
   /* ---------- 动效与游戏感 ---------- */
   .sheet{will-change:transform}
@@ -641,7 +696,31 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="快捷入口">
+    <div class="sn-head"><span>快捷入口</span><button class="sn-close" id="navClose" aria-label="收起">×</button></div>
+    <button class="sn-item" data-nav="daily">
+      <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h1.6M6.5 4h6.5M3 8h1.6M6.5 8h6.5M3 12h1.6M6.5 12h6.5"/></svg></span>
+      <span class="sn-body"><b>今日任务</b><em data-count="daily">0 / 5</em></span>
+    </button>
+    <button class="sn-item" data-nav="learn">
+      <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h3.6c.8 0 1.4.6 1.4 1.4v8.1c0-.7-.6-1.3-1.3-1.3H2.5z"/><path d="M13.5 3.5H9.9c-.8 0-1.4.6-1.4 1.4v8.1c0-.7.6-1.3 1.3-1.3h3.7z"/></svg></span>
+      <span class="sn-body"><b>学习中心</b><em data-count="learn">0 / 25</em></span>
+    </button>
+    <button class="sn-item" data-nav="projects">
+      <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="8.5"/><path d="M6 5V3.2h4V5M2 8.5h12"/></svg></span>
+      <span class="sn-body"><b>项目档案</b><em data-count="projects">0 / 9</em></span>
+    </button>
+    <button class="sn-item" data-nav="cards">
+      <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4.5" width="8" height="9"/><path d="M5.5 2.5h8v9"/></svg></span>
+      <span class="sn-body"><b>知识卡</b><em data-count="cards">0 / 38</em></span>
+    </button>
+    <button class="sn-item" data-nav="terms">
+      <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.8-4 2.8z"/></svg></span>
+      <span class="sn-body"><b>术语库</b><em data-count="terms">0 / 60</em></span>
+    </button>
+  </nav>
+  <div class="wrap">
   <header class="masthead">
     <div class="brand">产品手记<em>PM SURVIVAL</em></div>
     <div class="mast-actions">
@@ -675,14 +754,15 @@
   <main id="board"></main>
 
   <footer class="foot">
-    <button id="dailyBtn">今日任务</button>
-    <button id="lessonsBtn">学习中心</button>
-    <button id="projectsBtn">项目 0/9</button>
-    <button id="cardsBtn">知识卡 0/38</button>
-    <button id="termsBtn">术语库 0/60</button>
     <button id="resetBtn">重置存档</button>
   </footer>
+  </div>
 </div>
+<button class="nav-fab" id="navFab" aria-label="打开快捷入口" aria-expanded="false">
+  <span class="nf-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <em>快捷</em>
+</button>
+<div class="nav-scrim" id="navScrim"></div>
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="term-back" id="termBack"></div>
@@ -820,14 +900,13 @@
     stats: document.getElementById("stats"),
     board: document.getElementById("board"),
     checkin: document.getElementById("checkin"),
-    dailyBtn: document.getElementById("dailyBtn"),
-    lessonsBtn: document.getElementById("lessonsBtn"),
     learnBtn: document.getElementById("learnBtn"),
-    projectsBtn: document.getElementById("projectsBtn"),
     dailyBoard: document.getElementById("dailyBoard"),
     panelProjects: document.getElementById("panelProjects"),
-    cardsBtn: document.getElementById("cardsBtn"),
-    termsBtn: document.getElementById("termsBtn"),
+    sidenav: document.getElementById("sidenav"),
+    navFab: document.getElementById("navFab"),
+    navScrim: document.getElementById("navScrim"),
+    navClose: document.getElementById("navClose"),
     resetBtn: document.getElementById("resetBtn"),
     syncPill: document.getElementById("syncPill"),
     syncLabel: document.getElementById("syncLabel"),
@@ -1326,9 +1405,8 @@
     el.progFill.style.width = Math.round(S.cleared.length / LEVELS.length * 100) + "%";
 
     var unlockedCards = CARDS.filter(function(c){ return S.cleared.indexOf(c.from) > -1; }).length;
-    el.cardsBtn.textContent = "知识卡 " + unlockedCards + "/" + CARDS.length;
     var learnedTerms = GLOSSARY.filter(function(g){ return (S.terms[g.id] || 0) >= 1; }).length;
-    el.termsBtn.textContent = "术语库 " + learnedTerms + "/" + GLOSSARY.length;
+    renderSideNav(info, unlockedCards, learnedTerms);
 
     var html = "";
     for(var i=0;i<ACHS.length;i++){
@@ -1375,10 +1453,70 @@
     var canCheck = !taskDone("checkin");
     el.checkin.disabled = !canCheck;
     el.checkin.textContent = canCheck ? "签到 +10" : "今日已签到";
-    el.dailyBtn.textContent = "今日任务";
-    el.dailyBtn.disabled = false;
-    el.projectsBtn.textContent = "项目 " + info.passed + "/9";
   }
+  /* ---------- 侧边快捷导航：计数、高亮与移动端收起 ---------- */
+  var navActive = "";
+  function renderSideNav(info, unlockedCards, learnedTerms){
+    if(!el.sidenav) return;
+    var dailyDone = ["checkin","qotd","advance","lesson","project"].filter(function(k){ return taskDone(k); }).length;
+    var counts = {
+      daily: dailyDone + " / 5",
+      learn: lessonProgress() + " / " + LESSONS.length,
+      projects: info.passed + " / 9",
+      cards: unlockedCards + " / " + CARDS.length,
+      terms: learnedTerms + " / " + GLOSSARY.length
+    };
+    for(var k in counts){
+      var node = el.sidenav.querySelector('[data-count="' + k + '"]');
+      if(node) node.textContent = counts[k];
+    }
+  }
+  function setNavActive(key){
+    navActive = key || "";
+    if(!el.sidenav) return;
+    el.sidenav.querySelectorAll("[data-nav]").forEach(function(btn){
+      var on = btn.getAttribute("data-nav") === navActive;
+      btn.classList.toggle("on", on);
+      if(on) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    });
+  }
+  function setSideNav(open){
+    if(!el.sidenav) return;
+    el.sidenav.classList.toggle("open", !!open);
+    el.navFab.classList.toggle("open", !!open);
+    el.navScrim.classList.toggle("on", !!open);
+    el.navFab.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  el.navFab.addEventListener("click", function(){ setSideNav(!el.sidenav.classList.contains("open")); });
+  el.navClose.addEventListener("click", function(){ setSideNav(false); });
+  el.navScrim.addEventListener("click", function(){ setSideNav(false); });
+  el.sidenav.addEventListener("click", function(e){
+    var item = e.target.closest("[data-nav]");
+    if(!item) return;
+    var key = item.getAttribute("data-nav");
+    setSideNav(false);
+    if(key === "daily") jumpToDaily();
+    else if(key === "learn") openLearnCenter({});
+    else if(key === "projects") openProjectsPanel();
+    else if(key === "cards") openCardsPanel();
+    else if(key === "terms") openTermsPanel();
+  });
+  var navScrollTick = false;
+  function syncNavActive(){
+    navScrollTick = false;
+    if(!el.dailyBoard) return;
+    if(el.ov.classList.contains("on") || el.panelProjects.classList.contains("on")) return;
+    if(navActive && navActive !== "daily") return;
+    var r = el.dailyBoard.getBoundingClientRect();
+    var inView = r.bottom > 90 && r.top < window.innerHeight * 0.8;
+    setNavActive(inView ? "daily" : "");
+  }
+  window.addEventListener("scroll", function(){
+    if(navScrollTick) return;
+    navScrollTick = true;
+    requestAnimationFrame(syncNavActive);
+  }, {passive:true});
   function projectCardHTML(){
     var info = levelInfo(S);
     if(info.maxed){
@@ -1527,14 +1665,21 @@
   }
 
   /* ---------- overlay ---------- */
-  function openOv(){ el.ov.classList.add("on"); el.sheet.scrollTop = 0; restartSheetAnim(); }
-  function closeOv(){ el.ov.classList.remove("on"); if(dlgTimer){ clearInterval(dlgTimer); dlgTimer = null; } }
+  function openOv(){
+    el.ov.classList.add("on"); el.sheet.scrollTop = 0; restartSheetAnim();
+    if(navActive === "daily") setNavActive("");
+  }
+  function closeOv(){
+    el.ov.classList.remove("on"); if(dlgTimer){ clearInterval(dlgTimer); dlgTimer = null; }
+    if(navActive === "learn" || navActive === "cards" || navActive === "terms") setNavActive("");
+  }
 
   el.ov.addEventListener("click", function(e){
     if(e.target === el.ov && !el.sheet.querySelector(".res")) closeOv();
   });
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
+    if(el.sidenav.classList.contains("open")){ setSideNav(false); return; }
     if(el.panelProjects.classList.contains("on")){ closePanelNode(el.panelProjects); return; }
     if(el.termPop.classList.contains("on")){ closeTerm(); return; }
     if(!el.sheet.querySelector(".res")) closeOv();
@@ -2508,6 +2653,7 @@
   function closePanelNode(node, immediate){
     if(!node) return;
     clearTimeout(node._closeTimer);
+    if(node === el.panelProjects && navActive === "projects") setNavActive("");
     node.classList.remove("on");
     if(immediate){
       node.hidden = true;
@@ -2586,6 +2732,7 @@
   }
   function jumpToDaily(){
     if(!el.dailyBoard) return;
+    setNavActive("daily");
     var top = el.dailyBoard.getBoundingClientRect().top + window.pageYOffset - 16;
     window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
     el.dailyBoard.classList.remove("flash");
@@ -2869,6 +3016,7 @@
   }
   function openLearnCenter(opts){
     opts = opts || {};
+    setNavActive("learn");
     if(opts.ch !== undefined && opts.ch !== null && COURSE_BY_CH[opts.ch]){
       openChapterLessons(opts.ch, opts);
       return;
@@ -2920,6 +3068,7 @@
   }
   function openChapterLessons(ch, opts){
     opts = opts || {};
+    setNavActive("learn");
     var unit = COURSE_BY_CH[ch];
     if(!unit){ openLearnCenter({fromLevel: opts.fromLevel || ''}); return; }
     lessonCtx = {levelId: opts.fromLevel !== undefined ? opts.fromLevel : (lessonCtx.levelId || ''), center:true, ch:ch};
@@ -2975,6 +3124,7 @@
   function openLesson(lid, ctx){
     var l = lessonById(lid);
     if(!l) return;
+    setNavActive("learn");
     var prev = lessonCtx || {};
     var levelId = (ctx && ctx.levelId !== undefined) ? ctx.levelId : (prev.levelId || "");
     lessonCtx = {levelId: levelId, center:true, ch: (ctx && ctx.ch !== undefined) ? ctx.ch : (l.ch !== undefined ? l.ch : prev.ch)};
@@ -3394,6 +3544,7 @@
     return {id:step.id, dim:step.dim, q:q, options:options, max:step.max || 2};
   }
   function openProjectsPanel(focus){
+    setNavActive("projects");
     ensureDaily();
     var info = levelInfo(S);
     var rows = '';
@@ -3587,10 +3738,7 @@
   }
   /* ---------- daily / project entries ---------- */
   el.checkin.addEventListener("click", doCheckin);
-  el.dailyBtn.addEventListener("click", jumpToDaily);
-  el.lessonsBtn.addEventListener("click", function(){ openLearnCenter({}); });
   el.learnBtn.addEventListener("click", function(){ openLearnCenter({}); });
-  el.projectsBtn.addEventListener("click", function(){ openProjectsPanel(); });
   [el.panelProjects].forEach(function(panel){
     panel.addEventListener("click", function(e){
       if(e.target === panel || e.target.closest("[data-close]")) closePanelNode(panel);
@@ -3598,7 +3746,8 @@
   });
 
   /* ---------- knowledge cards ---------- */
-  el.cardsBtn.addEventListener("click", function(){
+  function openCardsPanel(){
+    setNavActive("cards");
     var got = CARDS.filter(function(c){ return S.cleared.indexOf(c.from) > -1; }).length;
     var h = '<div class="eyebrow">知识卡 / ' + got + " of " + CARDS.length + "</div>" +
             "<h2>把判断沉淀成卡</h2>" +
@@ -3621,10 +3770,11 @@
     el.sheet.innerHTML = h;
     document.getElementById("closeCards").addEventListener("click", closeOv);
     openOv();
-  });
+  }
 
   /* ---------- glossary ---------- */
-  el.termsBtn.addEventListener("click", function(){
+  function openTermsPanel(){
+    setNavActive("terms");
     var learned = GLOSSARY.filter(function(g){ return (S.terms[g.id] || 0) >= 1; }).length;
     var h = '<div class="eyebrow">术语库 / ' + learned + " of " + GLOSSARY.length + "</div>" +
             "<h2>把行话翻译成人话</h2>" +
@@ -3652,7 +3802,7 @@
     el.sheet.innerHTML = h;
     document.getElementById("closeTerms").addEventListener("click", closeOv);
     openOv();
-  });
+  }
 
   /* ---------- reset ---------- */
   function resetGame(){
@@ -3685,6 +3835,7 @@
   checkAch();
   renderAll();
   saveLocal();
+  requestAnimationFrame(syncNavActive);
   initCloud();
 })();
 </script>
