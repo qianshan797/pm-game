@@ -38,6 +38,13 @@
   }
   .checkin:hover{background:var(--ink);color:var(--paper)}
   .checkin[disabled]{border-color:var(--line);color:var(--muted);cursor:default;background:none}
+  .learn-cta{
+    font:500 12px/1 var(--mono);letter-spacing:.08em;
+    background:var(--accent);color:var(--paper);border-radius:999px;padding:9px 14px;
+    transition:background .18s,transform .18s;
+  }
+  .learn-cta:hover{background:var(--ink)}
+  .learn-cta:active{transform:translateY(1px)}
 
   .lede{margin:18px 0 0;font-size:13.5px;color:var(--ink-2);max-width:56ch}
 
@@ -316,6 +323,34 @@
   .lesson-row .lr-state.ok{color:var(--ink)}
   .lesson-row .lr-state.today{color:var(--accent)}
   .lr-today{color:var(--accent)}
+
+  /* 学习中心 */
+  .learn-progress{height:3px;background:var(--line);margin-top:14px;overflow:hidden}
+  .learn-progress i{display:block;height:100%;background:var(--accent);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .learn-today{margin-top:16px;padding:14px;border:1px solid var(--ink);background:var(--paper-2)}
+  .learn-today .lt-k{font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--accent)}
+  .learn-today h3{margin:8px 0 0;font-size:16px;line-height:1.4}
+  .learn-today p{margin:5px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+  .learn-today .lt-act{margin-top:11px}
+  .learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .course-card{display:flex;flex-direction:column;gap:8px;text-align:left;padding:14px;border:1px solid var(--line);background:var(--paper-2);transition:border-color .18s,background .18s}
+  .course-card:hover{border-color:var(--ink);background:var(--paper)}
+  .course-card[disabled]{opacity:.42;cursor:default}
+  .course-card[disabled]:hover{border-color:var(--line);background:var(--paper-2)}
+  .cc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font:500 10px/1 var(--mono);letter-spacing:.05em;color:var(--muted)}
+  .cc-top b{color:var(--ink);font-weight:500}
+  .course-card h3{margin:0;font-size:15px;line-height:1.4}
+  .course-card p{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  .cc-bar{height:2px;background:var(--line);overflow:hidden}
+  .cc-bar i{display:block;height:100%;background:var(--accent);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+  .cc-go{font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--accent);margin-top:2px}
+  .course-card.done .cc-go{color:var(--ink)}
+  .learn-chapter-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .learn-chapter-head h2{margin:8px 0 0}
+  .learn-chapter-head .lc-back{font:500 10.5px/1 var(--mono);letter-spacing:.05em;color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:3px}
+  .learn-chapter-head .lc-back:hover{color:var(--accent);border-color:var(--accent)}
+  .lc-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lesson-row.lesson-target{background:linear-gradient(90deg,rgba(196,68,42,.06),transparent 70%);border-left:2px solid var(--accent);padding-left:11px;scroll-margin-top:16px}
   .lesson-go{flex:none;border:1px solid var(--ink);border-radius:999px;padding:8px 12px;font:500 11px/1 var(--mono);letter-spacing:.04em;white-space:nowrap}
   .lesson-go:hover{background:var(--ink);color:var(--paper)}
   .lesson-today{margin:14px 0 0;padding:14px;border:1px solid var(--ink);background:var(--paper-2)}
@@ -406,6 +441,7 @@
     .daily{padding:20px 0 18px}
     .daily-head h2{font-size:17px}
     .daily .task-row{gap:10px}
+    .learn-grid{grid-template-columns:1fr}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -591,6 +627,7 @@
   <header class="masthead">
     <div class="brand">产品手记<em>PM SURVIVAL</em></div>
     <div class="mast-actions">
+      <button class="learn-cta" id="learnBtn">学习</button>
       <span class="sync-pill" id="syncPill" title="云端存档状态"><i class="dot"></i><span id="syncLabel">云端</span></span>
       <button class="checkin" id="checkin">签到 +20</button>
     </div>
@@ -621,7 +658,7 @@
 
   <footer class="foot">
     <button id="dailyBtn">今日任务</button>
-    <button id="lessonsBtn">今日一课</button>
+    <button id="lessonsBtn">学习中心</button>
     <button id="projectsBtn">项目 0/9</button>
     <button id="cardsBtn">知识卡 0/38</button>
     <button id="termsBtn">术语库 0/60</button>
@@ -769,6 +806,21 @@
   var LESSON_ORDER = LESSONS.slice().sort(function(a, b){
     return a.ch - b.ch || LESSONS.indexOf(a) - LESSONS.indexOf(b);
   });
+  /* 学习中心：LESSONS 是课程池（每节带 ch），按 CHAPTERS 自动分组为章节课程地图。
+     后续内容包只需往 LESSONS 追加带 ch 的课程，章节卡片与进度会自动统计。 */
+  var COURSE_CHAPTERS = CHAPTERS.map(function(ch){
+    return {ch: ch.id, num: ch.num, title: ch.title, note: ch.note, lessons: []};
+  });
+  var COURSE_BY_CH = {};
+  COURSE_CHAPTERS.forEach(function(unit){ COURSE_BY_CH[unit.ch] = unit; });
+  LESSONS.forEach(function(l){
+    var unit = COURSE_BY_CH[l.ch];
+    if(unit) unit.lessons.push(l);
+  });
+  LESSON_ORDER = [];
+  COURSE_CHAPTERS.forEach(function(unit){
+    unit.lessons.forEach(function(l){ LESSON_ORDER.push(l); });
+  });
 
   var CARDS = [{"from":"c0l1","t":"需求不是按钮","d":"用户给的是解法。先问谁、什么时候、卡在哪一步，再谈做不做。","term":"need"},{"from":"c0l2","t":"指标三件套","d":"定义 + 分母 + 观察窗口。缺一个，数字就不能用来做决定。","term":"caliber"},{"from":"c0l3","t":"产品 vs 项目","d":"产品交付判断（做哪三件），项目交付进度（把事做完）。","term":"metric"},{"from":"c1l1","t":"需求还原","d":"把用户说的「解法」还原成「问题场景」：谁、在什么时机、做什么时受挫。","term":"demandRestore"},{"from":"c1l2","t":"优先级公式","d":"影响用户数 × 问题严重度 ÷ 实现成本。声音大小不是权重。","term":"rice"},{"from":"c1l3","t":"真伪需求","d":"看频率、不可替代性、愿付代价。说了想要 ≠ 会用。","term":"falseNeed"},{"from":"c1l4","t":"条件翻转","d":"同一句投诉，数据不同，答案就不同。会看条件的人才不会被条件反杀。","term":"scene"},{"from":"c2l1","t":"MVP","d":"最小可验证版本：一次只改一个变量，换取一个干净的结论。","term":"mvp"},{"from":"c2l2","t":"异常与边界","d":"误判怎么挽回、失败怎么兜底、被处理方怎么申诉，才是 PRD 的功力。","term":"reversible"},{"from":"c2l3","t":"验收标准","d":"前置场景 + 可测指标 + 明确阈值，三者缺一，测试就无法判定通过。","term":"acceptance"},{"from":"c2l4","t":"四态覆盖","d":"空、加载中、失败、无权限。空状态不是边界，是新用户的默认页面。","term":"emptyState"},{"from":"c3l1","t":"技术可行性三问","d":"「做不了」是物理不可行、成本过高，还是没排期？三者处理方式完全不同。","term":"feasibility"},{"from":"c3l2","t":"验证能力","d":"没有核心埋点就没有结论。砍到「决定成败的事件」是取舍，不是妥协。","term":"tracking"},{"from":"c3l3","t":"灰度分层","d":"留存跌、时长涨，先拆人群。结构性变化不能用一个总数解释。","term":"controlGroup"},{"from":"c3l4","t":"范围三角","d":"时间、范围、质量只能保两个。砍范围不砍质量，并说清谁承担成本。","term":"techDebt"},{"from":"c3l5","t":"落地四动作","d":"灰度带对照、要时间先找复用/分期/人工兜底、P1 看影响面和不可逆性、变更换范围不换工期。","term":"rollback"},{"from":"c4l1","t":"口径与基线","d":"没有基线就没有好坏。先对齐定义，再和自己比，最后才和别人比。","term":"caliber"},{"from":"c4l2","t":"漏斗是乘法","d":"每步都掉 20% 时，删一步比优化任何一步都值钱：0.8^5 → 0.8^4，转化 +8 个点。","term":"funnel"},{"from":"c4l3","t":"均值陷阱","d":"平均时长涨了，要问是谁涨的。分母结构一变，结论就反。","term":"meanTrap"},{"from":"c4l4","t":"实验三前提","d":"随机分流 + 样本足够 + 覆盖完整周期。缺一个，数字只是装饰。","term":"significance"},{"from":"c4l5","t":"数据五问","d":"活跃看比值、留存看走平、因果看对照、均值看分布、漏斗看断点。","term":"dau"},{"from":"c4l6","t":"结构决定结论","d":"同一张表、同一个数字，分群结构不同，结论可以完全相反。","term":"cohort"},{"from":"c5l1","t":"商业化同向","d":"让付费和体验同向（去广告、身份感），比提高广告加载率更可持续。","term":"adLoad"},{"from":"c5l2","t":"定价看 LTV","d":"定价不是选数字：看付费率 × 续费率 × 平均付费月数，不看首月收入。","term":"ltv"},{"from":"c5l3","t":"LTV / CAC","d":"低于 1 是每卖一单亏一次；到 3 才值得放量。买量前先算这个。","term":"cac"},{"from":"c5l4","t":"收入与体验","d":"付钱让体验变好（同向）；付钱换不被伤害（透支）。只有前者能长期做。","term":"payRate"},{"from":"c6l1","t":"渠道质量","d":"新增是流量，留存是容器。用「每个留存用户的成本」比较渠道，不用注册单价。","term":"channel"},{"from":"c6l2","t":"分层召回","d":"用他上次做过的事叫他回来。分层召回率通常是随机群发的 3~5 倍。","term":"reactivation"},{"from":"c6l3","t":"裂变先改分享物","d":"分享率低是内容问题，不是奖励问题。K < 1 时奖励只是加速漏。","term":"viral"},{"from":"c6l4","t":"增长三问","d":"北极星要代表价值；K 因子决定裂变是不是引擎；打扰也是召回成本。","term":"northStar"},{"from":"c7l1","t":"核心循环","d":"动作 → 反馈 → 成长 → 再动作。循环不成立，内容量只是放大器。","term":"coreLoop"},{"from":"c7l2","t":"难度曲线","d":"让挑战略高于当前能力，玩家才会留在心流区；卡点要拆，不要整体降。","term":"flowState"},{"from":"c7l3","t":"新手引导","d":"引导的 KPI 只有一个：玩家多快做成第一件事。不是看完多少页。","term":"onboarding"},{"from":"c7l4","t":"付费点设计","d":"先验证谁愿意付、为什么付，再谈规模。重度礼包需要情感基础。","term":"payPoint"},{"from":"c7l5","t":"游戏三问","d":"循环能不能重复、难度是不是刚好、付费点是不是出现在想要的那一刻。","term":"difficulty"},{"from":"c7l6","t":"判据要写成数字","d":"「循环成没成立」要说成「回访率 ≥40%」，否则永远吵不清。","term":"coreLoop"},{"from":"c8l1","t":"可验证产出","d":"转行的瓶颈不是知识量，是能被别人验证的作品与反馈。","term":"portfolio"},{"from":"c8l2","t":"复盘讲条件","d":"背景 → 约束 → 放弃了什么 → 结果。有条件的复盘才能迁移。","term":"postmortem"}];
   var UI_COPY = {"termCardTitle":"先说人话","termCardMore":"它什么时候会骗你","termFirstHint":"这关有三个新词，先看一行解释再选。","variantBadge":"同一情境 · 条件已变","variantHint":"别用上一关的答案，先看这关的数字。","calcBadge":"算账关","calcHint":"选项里只有一个算式是对的。","auditBadge":"找茬关","auditHint":"先找「缺的那一处」，再选怎么补。","flipTitle":"如果条件变成这样","flipBody":"答案会换成另一个。这就是为什么产品判断不能背结论。","understandingPanel":["术语掌握","变式关最优","知识关正确率"],"gradeLine":{"S":"判断稳、取舍清，从需求到游戏都形成了自己的框架。把丢分点写成复盘，就是面试里最硬的素材。","A":"框架已经成型，个别关卡还有冒进的地方。把做出代价的选择写成复盘，它会变成你的加分项。","B":"能做出基本正确的判断，但在指标、边界和游戏循环上还偏直觉。把「条件翻转」那几关重看一遍。","C":"数值偏低说明多次把「方案」当成了「需求」。这不是知识问题，是判断顺序的问题，建议从第 00 章重玩。"},"glossaryEmpty":"还没有收集到术语。通关第 00 章就会解锁第一批。"};
@@ -811,6 +863,7 @@
     checkin: document.getElementById("checkin"),
     dailyBtn: document.getElementById("dailyBtn"),
     lessonsBtn: document.getElementById("lessonsBtn"),
+    learnBtn: document.getElementById("learnBtn"),
     projectsBtn: document.getElementById("projectsBtn"),
     dailyBoard: document.getElementById("dailyBoard"),
     panelProjects: document.getElementById("panelProjects"),
@@ -1529,11 +1582,11 @@
   var lastChapterSeen = null;
 
   el.sheet.addEventListener("click", function(e){
-    var go = e.target.closest("[data-lesson-go]");
+    var go = e.target.closest("[data-learn-ch]");
     if(!go) return;
-    var lid = go.getAttribute("data-lesson-go");
-    var from = currentLevel ? currentLevel.id : "";
-    openLesson(lid, {levelId: from});
+    var ch = parseInt(go.getAttribute("data-learn-ch"), 10);
+    var lid = go.getAttribute("data-learn-lid") || "";
+    openLearnCenter({ch: ch, lessonId: lid, fromLevel: currentLevel ? currentLevel.id : ""});
   });
 
   el.board.addEventListener("click", function(e){
@@ -2530,12 +2583,12 @@
     var h = '<div class="daily-head"><div>' +
       '<div class="eyebrow">今日任务</div><h2>今天做五件事</h2>' +
       '<div class="daily-sum">今日经验 <b>' + exp + ' / ' + cap + '</b> · 项目 ' + info.passed + '/9</div>' +
-      '<button class="daily-link" data-lessons>课程目录 · 已通过 ' + passedLessons + ' / ' + LESSONS.length + '</button></div>' +
+      '<button class="daily-link" data-lessons>学习中心 · 已通过 ' + passedLessons + ' / ' + LESSONS.length + '</button></div>' +
       '<div class="daily-side"><b>' + (S.streak || 0) + '</b><span>连续天数</span></div></div>';
     h += taskRowHTML("checkin", "签到", "每天点一下。连续天数只发券，不发经验倍率", "+10 经验", "签到", false, taskDone("checkin"));
     h += taskRowHTML("qotd", "每日一题", "答错也有解析；当天可再答一次，但只结算一次经验", "+30 / +12 经验", "开始答题", false, taskDone("qotd"));
     h += taskRowHTML("advance", "今日推进", mode === "clear" ? "通关 1 个新关卡，关卡经验另算" : mode === "rejudge" ? "重判一个没拿最优的旧关，不改写首次评级" : "38 关全最优，用案例快问保持判断手感", "+25 经验", advLabel, false, taskDone("advance"));
-    h += taskRowHTML("lesson", "今日一课", "今天的课：第 " + ("0" + todayL.ch).slice(-2) + " 章 · " + esc(todayL.title) + "。读 4-5 个概念，再做 5 道检验，答对 3 题即通过", "+20 经验", lessonLabel, false, taskDone("lesson"));
+    h += taskRowHTML("lesson", "今日一课", "学习中心推荐：第 " + ("0" + todayL.ch).slice(-2) + " 章 · " + esc(todayL.title) + "。读 4-5 个概念，再做 5 道检验，答对 3 题即通过", "+20 经验", lessonLabel, false, taskDone("lesson"));
     if(info.lv < 4){
       h += taskRowHTML("project", "项目演练", "Lv4 解锁。每天摸一次项目，失败也给经验", "+15 经验", "Lv4 解锁", true, false);
     }else{
@@ -2555,7 +2608,7 @@
     var ticketBtn = el.dailyBoard.querySelector("[data-ticket]");
     if(ticketBtn) ticketBtn.addEventListener("click", function(){ startRejudge(true); });
     var lessonsLink = el.dailyBoard.querySelector("[data-lessons]");
-    if(lessonsLink) lessonsLink.addEventListener("click", openLessonList);
+    if(lessonsLink) lessonsLink.addEventListener("click", function(){ openLearnCenter({}); });
     el.dailyBoard.querySelectorAll("[data-task]").forEach(function(btn){
       btn.addEventListener("click", function(){
         var id = btn.getAttribute("data-task");
@@ -2792,7 +2845,7 @@
     openOv();
   }
   /* ---------- 今日一课：阅读、检验与成绩 ---------- */
-  var lessonCtx = {levelId:""};
+  var lessonCtx = {levelId:"", center:false, ch:null};
   var lessonQuiz = null;
 
   function lessonById(id){
@@ -2833,7 +2886,8 @@
     return LESSON_ORDER[n % LESSON_ORDER.length];
   }
   function openTodayLesson(){
-    openLesson(todayLesson().id, {});
+    var l = todayLesson();
+    openLesson(l.id, {center:true, ch:l.ch, levelId:""});
   }
   function chapterOf(chId){
     return CHAPTERS.filter(function(c){ return c.id === chId; })[0] || {num:"--", title:""};
@@ -2844,46 +2898,121 @@
       return g ? g.term : t;
     }).join(" · ");
   }
-  function openLessonList(){
-    lessonCtx = {levelId:""};
-    var passed = lessonProgress();
-    var today = todayLesson();
-    var h = '<div class="eyebrow">今日一课 / 已通过 ' + passed + ' of ' + LESSONS.length + '</div>' +
-      '<h2>先学，再判断</h2>' +
-      '<p class="scene">每节课 4-5 个概念：一句话解释、生活类比、具体例子、易错点。读完再做 5 道检验，答对 3 题即通过。零基础从第 1 课顺着学即可。</p>' +
-      '<div class="lesson-list">';
-    for(var c=0;c<CHAPTERS.length;c++){
-      var ch = CHAPTERS[c];
-      var lessons = LESSON_ORDER.filter(function(l){ return l.ch === ch.id; });
-      if(!lessons.length) continue;
-      lessons.forEach(function(l){
-        var rec = S.lessons && S.lessons[l.id];
-        var done = !!(rec && rec.passed);
-        var state = done ? ("已通过 · 最佳 " + (rec.best || 0) + "/5") :
-                    rec && rec.attempts ? ("待检验 · 上次 " + (rec.best || 0) + "/5") :
-                    rec && rec.studied ? "已阅读 · 待检验" : "未开始";
-        var isToday = l.id === today.id;
-        h += '<div class="lesson-row"><div>' +
-          '<div class="lr-k">第 ' + lessonNo(l) + ' 课 · 第 ' + ch.num + ' 章 · ' + esc(ch.title) +
-            (isToday ? ' · <span class="lr-today">今日</span>' : "") + '</div>' +
-          '<h3>' + esc(l.title) + '</h3>' +
-          '<p>' + esc(lessonTermNames(l)) + '</p></div>' +
-          '<div style="text-align:right"><div class="lr-state ' + (done ? "ok" : "") + '">' + state + '</div>' +
-          '<button class="lesson-go" data-lesson-open="' + l.id + '">' + (done ? "复习" : "开始") + '</button></div></div>';
-      });
+  function chapterLessons(ch){ var u = COURSE_BY_CH[ch]; return u ? u.lessons : []; }
+  function chapterCourseCount(ch){ return chapterLessons(ch).length; }
+  function chapterPassedCount(ch){
+    return chapterLessons(ch).filter(function(l){ return lessonPassed(l.id); }).length;
+  }
+  function openLearnCenter(opts){
+    opts = opts || {};
+    if(opts.ch !== undefined && opts.ch !== null && COURSE_BY_CH[opts.ch]){
+      openChapterLessons(opts.ch, opts);
+      return;
     }
-    h += '</div><button class="btn ghost" id="closeLessons" style="margin-top:18px">收起</button>';
+    lessonCtx = {levelId: opts.fromLevel || "", center:true, ch:null};
+    var passed = lessonProgress();
+    var total = LESSONS.length;
+    var pct = total ? Math.round(passed / total * 100) : 0;
+    var rec = todayLesson();
+    var allPassed = passed >= total;
+    var h = '<div class="eyebrow">学习中心 / 已通过 ' + passed + ' / ' + total + ' 节课</div>' +
+      '<h2>按章节学，自己选顺序</h2>' +
+      '<p class="scene">9 章课程地图，每章 1-3 节课。每节 4-5 个概念，读完做 5 道检验，答对 3 题通过。想先学哪章都可以。</p>' +
+      '<div class="learn-progress"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="learn-today"><div class="lt-k">今日推荐</div>' +
+      '<h3>' + (allPassed ? '全部通过 · 今天复习一节' : '第 ' + lessonNo(rec) + ' 课 · ' + esc(rec.title)) + '</h3>' +
+      '<p>' + (allPassed ? '课程都通过了，按日期轮换复习，保持手感。' : chapterOf(rec.ch).title + ' · ' + lessonTermNames(rec)) + '</p>' +
+      '<button class="btn lt-act" data-learn-open="' + rec.id + '">' + (allPassed ? '复习这一课' : '开始这一课') + '</button></div>' +
+      '<div class="learn-grid">';
+    COURSE_CHAPTERS.forEach(function(unit){
+      var n = unit.lessons.length;
+      var p = chapterPassedCount(unit.ch);
+      var pp = n ? Math.round(p / n * 100) : 0;
+      var concepts = unit.lessons.reduce(function(sum, l){ return sum + l.terms.length; }, 0);
+      h += '<button class="course-card' + (n && p === n ? ' done' : '') + '" data-course-ch="' + unit.ch + '"' + (n ? '' : ' disabled') + '>' +
+        '<div class="cc-top"><span>第 ' + unit.num + ' 章</span><b>' + p + ' / ' + n + '</b></div>' +
+        '<h3>' + esc(unit.title) + '</h3>' +
+        '<p>' + n + ' 节课 · ' + concepts + ' 个概念</p>' +
+        '<div class="cc-bar"><i style="width:' + pp + '%"></i></div>' +
+        '<span class="cc-go">' + (n ? (p === n ? '已全部通过 · 复习 →' : '进入章节 →') : '课程筹备中') + '</span></button>';
+    });
+    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>';
     el.sheet.innerHTML = h;
     openOv();
-    el.sheet.querySelectorAll("[data-lesson-open]").forEach(function(btn){
-      btn.addEventListener("click", function(){ openLesson(btn.getAttribute("data-lesson-open"), {}); });
+    el.sheet.querySelectorAll('[data-learn-open]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var lid = btn.getAttribute('data-learn-open');
+        var l = lessonById(lid);
+        openLesson(lid, {center:true, ch:l.ch, levelId: lessonCtx.levelId});
+      });
     });
-    document.getElementById("closeLessons").addEventListener("click", closeOv);
+    el.sheet.querySelectorAll('[data-course-ch]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        openChapterLessons(parseInt(btn.getAttribute('data-course-ch'), 10), {fromLevel: lessonCtx.levelId});
+      });
+    });
+    document.getElementById('closeLearn').addEventListener('click', closeOv);
+  }
+  function openChapterLessons(ch, opts){
+    opts = opts || {};
+    var unit = COURSE_BY_CH[ch];
+    if(!unit){ openLearnCenter({fromLevel: opts.fromLevel || ''}); return; }
+    lessonCtx = {levelId: opts.fromLevel !== undefined ? opts.fromLevel : (lessonCtx.levelId || ''), center:true, ch:ch};
+    var lessons = unit.lessons;
+    var passed = chapterPassedCount(ch);
+    var pct = lessons.length ? Math.round(passed / lessons.length * 100) : 0;
+    var target = opts.lessonId || '';
+    var h = '<div class="learn-chapter-head"><div>' +
+      '<div class="eyebrow">学习中心 / 第 ' + unit.num + ' 章</div>' +
+      '<h2>' + esc(unit.title) + '</h2></div>' +
+      '<div class="lc-actions"><button class="lc-back" data-learn-map>← 章节地图</button>' +
+      (lessonCtx.levelId ? '<button class="lc-back" data-learn-level>回到关卡</button>' : '') + '</div></div>' +
+      '<p class="scene">' + esc(unit.note || '') + '</p>' +
+      '<p class="lesson-meta">' + lessons.length + ' 节课 · 已通过 <b>' + passed + '</b> · ' +
+        (target ? '已定位到推荐课程' : '任意课程都可以自由学习') + '</p>' +
+      '<div class="learn-progress"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="lesson-list">';
+    lessons.forEach(function(l){
+      var rec = S.lessons && S.lessons[l.id];
+      var done = !!(rec && rec.passed);
+      var state = done ? ('已通过 · 最佳 ' + (rec.best || 0) + '/5') :
+                  rec && rec.attempts ? ('待检验 · 上次 ' + (rec.best || 0) + '/5') :
+                  rec && rec.studied ? '已阅读 · 待检验' : '未开始';
+      var isToday = l.id === todayLesson().id;
+      h += '<div class="lesson-row' + (l.id === target ? ' lesson-target' : '') + '" data-lesson-row="' + l.id + '"><div>' +
+        '<div class="lr-k">第 ' + lessonNo(l) + ' 课 · 第 ' + unit.num + ' 章' +
+          (isToday ? ' · <span class="lr-today">今日推荐</span>' : '') + '</div>' +
+        '<h3>' + esc(l.title) + '</h3>' +
+        '<p>' + esc(lessonTermNames(l)) + '</p></div>' +
+        '<div style="text-align:right"><div class="lr-state ' + (done ? 'ok' : '') + '">' + state + '</div>' +
+        '<button class="lesson-go" data-lesson-open="' + l.id + '">' + (done ? '复习' : '学习') + '</button></div></div>';
+    });
+    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>';
+    el.sheet.innerHTML = h;
+    openOv();
+    el.sheet.querySelectorAll('[data-lesson-open]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        openLesson(btn.getAttribute('data-lesson-open'), {center:true, ch:ch, levelId: lessonCtx.levelId});
+      });
+    });
+    var mapBtn = el.sheet.querySelector('[data-learn-map]');
+    if(mapBtn) mapBtn.addEventListener('click', function(){ openLearnCenter({fromLevel: lessonCtx.levelId}); });
+    var levelBtn = el.sheet.querySelector('[data-learn-level]');
+    if(levelBtn) levelBtn.addEventListener('click', backToLevelFromLesson);
+    document.getElementById('closeLearn').addEventListener('click', closeOv);
+    if(target && !reducedMotion()){
+      setTimeout(function(){
+        var row = el.sheet.querySelector('[data-lesson-row="' + target + '"]');
+        if(row) row.scrollIntoView({block:'center', behavior:'smooth'});
+      }, 60);
+    }
   }
   function openLesson(lid, ctx){
     var l = lessonById(lid);
     if(!l) return;
-    lessonCtx = {levelId: (ctx && ctx.levelId) || ""};
+    var prev = lessonCtx || {};
+    var levelId = (ctx && ctx.levelId !== undefined) ? ctx.levelId : (prev.levelId || "");
+    lessonCtx = {levelId: levelId, center:true, ch: (ctx && ctx.ch !== undefined) ? ctx.ch : (l.ch !== undefined ? l.ch : prev.ch)};
     lessonQuiz = null;
     var rec = lessonRecord(lid, true);
     if(!rec.studied){ rec.studied = true; save(); }
@@ -2900,14 +3029,15 @@
         '<div class="lc-row"><span class="lc-k">具体例子</span><p>' + esc(g.eg) + '</p></div>' +
         '<div class="lc-row lc-mis"><span class="lc-k">易错点</span><p>' + esc(g.misuse) + '</p></div></div>';
     }).join("");
-    var h = '<div class="eyebrow">今日一课 / 第 ' + lessonNo(l) + ' 课 · 第 ' + ch.num + ' 章 · ' + esc(ch.title) + '</div>' +
+    var h = '<div class="eyebrow">学习中心 / 第 ' + lessonNo(l) + ' 课 · 第 ' + ch.num + ' 章 · ' + esc(ch.title) + '</div>' +
       '<h2>' + esc(l.title) + '</h2>' +
       '<p class="lesson-meta">' + l.terms.length + ' 个概念 · 检验 5 题 · 答对 3 题通过' +
         (rec.passed ? ' · 已通过（最佳 ' + (rec.best || 0) + '/5）' : rec.attempts ? ' · 上次 ' + (rec.best || 0) + '/5' : '') + '</p>' +
       dialogueHTML("lin", "smile", l.intro, linkTerms(l.intro)) +
       '<div class="lesson-concepts">' + cards + '</div>' +
       '<div class="lesson-acts"><button class="btn" data-lesson-quiz>开始检验</button>' +
-      '<button class="btn ghost" data-lesson-list>课程目录</button>' +
+      '<button class="btn ghost" data-lesson-chapter>返回本章</button>' +
+      '<button class="btn ghost" data-lesson-center>学习中心</button>' +
       (lessonCtx.levelId ? '<button class="btn ghost" data-lesson-back>回到关卡</button>' : '') +
       '</div>';
     el.sheet.innerHTML = h;
@@ -2916,7 +3046,12 @@
     el.sheet.querySelector("[data-lesson-quiz]").addEventListener("click", function(){
       startLessonQuiz(lid);
     });
-    el.sheet.querySelector("[data-lesson-list]").addEventListener("click", openLessonList);
+    el.sheet.querySelector("[data-lesson-chapter]").addEventListener("click", function(){
+      openChapterLessons(l.ch, {fromLevel: lessonCtx.levelId});
+    });
+    el.sheet.querySelector("[data-lesson-center]").addEventListener("click", function(){
+      openLearnCenter({fromLevel: lessonCtx.levelId});
+    });
     var back = el.sheet.querySelector("[data-lesson-back]");
     if(back) back.addEventListener("click", backToLevelFromLesson);
   }
@@ -3085,7 +3220,7 @@
     else if(gained > 0) expLine = "通过奖励 <b>+" + gained + " 经验</b>（计入每日上限）";
     else if(hadExp) expLine = "本课经验此前已领过，本次只记录成绩";
     else expLine = "今日经验已达上限，成绩已记录，明天再来可领";
-    var h = '<div class="eyebrow">今日一课 / 检验结果 · ' + esc(l.title) + '</div>' +
+    var h = '<div class="eyebrow">学习中心 / 检验结果 · ' + esc(l.title) + '</div>' +
       '<h2>' + (passed ? "这一课通过了" : "还差一点") + '</h2>' +
       '<div class="proj-score">' + score + '<small>/ 5</small></div>' +
       '<p class="scene">' + (passed ?
@@ -3093,27 +3228,21 @@
         "答对 3 题才算通过。先回到概念卡，把「生活类比」和「易错点」再看一遍，再来一次。") + '</p>' +
       '<p class="lesson-meta">最佳 <b>' + (rec.best || 0) + ' / 5</b> · 已尝试 <b>' + (rec.attempts || 0) + '</b> 次 · ' + expLine + '</p>' +
       '<div class="lesson-acts">' +
-        '<button class="btn" data-lesson-review>回去复习</button>' +
+        '<button class="btn" data-lesson-center>返回学习中心</button>' +
+        '<button class="btn ghost" data-lesson-review>回去复习</button>' +
         '<button class="btn ghost" data-lesson-retry>再测一次</button>' +
-        (passed ? '<button class="btn ghost" data-lesson-done>完成</button>' : '<button class="btn ghost" data-lesson-done>先到这里</button>') +
         (lessonCtx.levelId ? '<button class="btn ghost" data-lesson-back>回到关卡</button>' : '') +
       '</div>';
     el.sheet.innerHTML = h;
     el.sheet.scrollTop = 0;
     el.sheet.querySelector("[data-lesson-review]").addEventListener("click", function(){
-      openLesson(lid, {levelId: lessonCtx.levelId});
+      openLesson(lid, {center:true, ch:l.ch, levelId: lessonCtx.levelId});
     });
     el.sheet.querySelector("[data-lesson-retry]").addEventListener("click", function(){
       startLessonQuiz(lid);
     });
-    el.sheet.querySelector("[data-lesson-done]").addEventListener("click", function(){
-      var back = lessonCtx.levelId;
-      closeOv();
-      renderAll();
-      if(back){
-        var lv = levelById(back);
-        if(lv) setTimeout(function(){ startLevel(lv); }, reducedMotion() ? 0 : 60);
-      }
+    el.sheet.querySelector("[data-lesson-center]").addEventListener("click", function(){
+      openChapterLessons(l.ch, {fromLevel: lessonCtx.levelId});
     });
     var backBtn = el.sheet.querySelector("[data-lesson-back]");
     if(backBtn) backBtn.addEventListener("click", backToLevelFromLesson);
@@ -3135,7 +3264,7 @@
     }).join("、");
     return '<div class="lesson-nudge"><div><b>这关出现了还没学过的概念</b>' +
       '<span>' + esc(names) + (pending.length > 3 ? " 等 " + pending.length + " 个" : "") + '</span></div>' +
-      '<button class="nudge-btn" data-lesson-go="' + l.id + '">先去学 · 第 ' + lessonNo(l) + ' 课</button></div>';
+      '<button class="nudge-btn" data-learn-ch="' + l.ch + '" data-learn-lid="' + l.id + '">先去学 · 第 ' + lessonNo(l) + ' 课</button></div>';
   }
 
   function startAdvance(){
@@ -3486,7 +3615,8 @@
   /* ---------- daily / project entries ---------- */
   el.checkin.addEventListener("click", doCheckin);
   el.dailyBtn.addEventListener("click", jumpToDaily);
-  el.lessonsBtn.addEventListener("click", openLessonList);
+  el.lessonsBtn.addEventListener("click", function(){ openLearnCenter({}); });
+  el.learnBtn.addEventListener("click", function(){ openLearnCenter({}); });
   el.projectsBtn.addEventListener("click", function(){ openProjectsPanel(); });
   [el.panelProjects].forEach(function(panel){
     panel.addEventListener("click", function(e){
