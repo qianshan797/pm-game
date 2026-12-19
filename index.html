@@ -49,6 +49,93 @@
   .sn-item.on .sn-body em{color:var(--accent)}
   .nav-fab,.nav-scrim{display:none}
 
+  /* ---------- 全页模块与统一页头 ---------- */
+  .page{animation:pageIn .32s cubic-bezier(.2,.8,.2,1) both}
+  .page[hidden]{display:none!important}
+  .page-head{
+    position:sticky;top:0;z-index:14;display:flex;align-items:flex-end;justify-content:space-between;
+    gap:12px 18px;flex-wrap:wrap;padding:16px 0 12px;margin-bottom:18px;
+    background:var(--paper);border-bottom:1px solid var(--ink);
+  }
+  .ph-main{min-width:0;flex:1}
+  .page-head h1{margin:5px 0 0;font-size:24px;line-height:1.28;letter-spacing:-.01em}
+  .ph-acts{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+  .ph-btn{
+    font:500 11px/1 var(--mono);letter-spacing:.04em;border:1px solid var(--ink);border-radius:999px;
+    padding:8px 12px;white-space:nowrap;transition:background .16s,color .16s,border-color .16s;
+  }
+  .ph-btn:hover{background:var(--ink);color:var(--paper)}
+  .ph-btn.primary{border-color:var(--accent);color:var(--accent)}
+  .ph-btn.primary:hover{background:var(--accent);color:var(--paper)}
+  @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+  .filter-label{font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--muted);margin-right:2px}
+  .chip{
+    font:500 10.5px/1.2 var(--mono);letter-spacing:.03em;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:7px 10px;
+    transition:background .16s,color .16s,border-color .16s;
+  }
+  .chip:hover{border-color:var(--ink);color:var(--ink)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:6px 0 2px;scrollbar-width:none}
+  .chip-row::-webkit-scrollbar{display:none}
+  .chip-row .chip{white-space:nowrap;flex:none}
+  .search-box{
+    display:flex;align-items:center;gap:10px;border:1px solid var(--ink);
+    padding:5px 12px;margin:14px 0 6px;background:rgba(255,253,248,.6);
+  }
+  .search-box input{
+    flex:1;min-width:0;border:none;background:none;outline:none;
+    font:400 13.5px/1.5 var(--sans);color:var(--ink);padding:7px 0;
+  }
+  .search-box input::placeholder{color:var(--muted)}
+  .search-box .sk{font:500 9.5px/1 var(--mono);letter-spacing:.08em;color:var(--muted);flex:none}
+  .result-note{font:500 10.5px/1.6 var(--mono);letter-spacing:.03em;color:var(--muted);margin:8px 0 0}
+  .empty-note{padding:30px 0;text-align:center;font-size:13px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .page .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{text-align:left;width:100%;cursor:pointer;transition:border-color .16s,background .16s,transform .16s}
+  .card:hover:not(.locked){border-color:var(--ink);background:var(--paper-2);transform:translateY(-1px)}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .card .card-term{display:inline-block;margin-top:8px;font:500 10px/1 var(--mono);letter-spacing:.04em;color:var(--accent)}
+  .card.locked{cursor:pointer}
+  .detail-wrap{max-width:640px}
+  .detail-wrap h2{margin:4px 0 10px;font-size:26px;line-height:1.3}
+  .detail-lead{margin:0 0 16px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+  .detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+  .detail-meta div{padding:11px 12px;background:var(--paper-2)}
+  .detail-meta span{display:block;font:500 9.5px/1 var(--mono);letter-spacing:.08em;color:var(--muted)}
+  .detail-meta b{display:block;margin-top:5px;font-size:12.5px;font-weight:500;line-height:1.5}
+  .proj-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 18px}
+  .proj-summary div{padding:12px 14px;background:var(--paper-2)}
+  .proj-summary span{display:block;font:500 9.5px/1 var(--mono);letter-spacing:.08em;color:var(--muted)}
+  .proj-summary b{display:block;margin-top:6px;font:500 18px/1.2 var(--mono)}
+  .proj-summary em{display:block;margin-top:4px;font-style:normal;font-size:11px;color:var(--muted)}
+  .proj-row{padding:16px 0}
+  .proj-row .proj-best{font:500 10.5px/1.7 var(--mono);letter-spacing:.03em;color:var(--ink-2);margin-top:6px}
+  .proj-row .proj-best b{font-weight:500;color:var(--accent)}
+  .proj-tagline{font-size:12px;color:var(--muted);margin-top:2px}
+  .term-count{float:right;font:500 10px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
+
+  @media (max-width:420px){
+    .page-head{align-items:flex-start}
+    .ph-main{flex:1 0 100%}
+    .ph-acts{width:100%;margin-top:2px}
+  }
+
+  @media (max-width:640px){
+    .page-head{padding:12px 0 10px;margin-bottom:14px}
+    .page-head h1{font-size:20px}
+    .ph-btn{padding:7px 10px;font-size:10.5px}
+    .detail-meta{grid-template-columns:1fr}
+    .proj-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .proj-summary div{padding:9px 9px}
+    .proj-summary b{font-size:15px}
+    .proj-summary em{display:none}
+    .detail-wrap h2{font-size:22px}
+    .page .cards{grid-template-columns:1fr}
+  }
+
   /* ---------- 主菜单 ---------- */
   .menu-screen{
     display:none;min-height:100vh;padding:38px 24px 34px;
@@ -876,6 +963,12 @@
     </div>
   </header>
 
+  <div class="page-head" id="pageHead">
+    <div class="ph-main"><div class="eyebrow" id="pageKicker"></div><h1 id="pageTitle">今日任务</h1></div>
+    <div class="ph-acts" id="pageActions"></div>
+  </div>
+
+  <div class="page" id="pageHome">
   <p class="lede">九章三十八关，从读需求、写方案、推落地，到看数据、做增长、做一版游戏。每关先看条件，再做一次选择，最后看到你放弃了什么、凭什么、代价落在谁身上。</p>
 
   <section class="hud">
@@ -898,6 +991,12 @@
   <section class="daily" id="dailyBoard" aria-label="今日任务"></section>
 
   <main id="board"></main>
+  </div>
+
+  <div class="page" id="pageLearn" hidden></div>
+  <div class="page" id="pageProjects" hidden></div>
+  <div class="page" id="pageCards" hidden></div>
+  <div class="page" id="pageTerms" hidden></div>
 
   <footer class="foot">
     <button id="footMenu">主菜单</button>
@@ -1071,6 +1170,15 @@
     checkin: document.getElementById("checkin"),
     learnBtn: document.getElementById("learnBtn"),
     dailyBoard: document.getElementById("dailyBoard"),
+    pageHome: document.getElementById("pageHome"),
+    pageLearn: document.getElementById("pageLearn"),
+    pageProjects: document.getElementById("pageProjects"),
+    pageCards: document.getElementById("pageCards"),
+    pageTerms: document.getElementById("pageTerms"),
+    pageHead: document.getElementById("pageHead"),
+    pageKicker: document.getElementById("pageKicker"),
+    pageTitle: document.getElementById("pageTitle"),
+    pageActions: document.getElementById("pageActions"),
     panelProjects: document.getElementById("panelProjects"),
     sidenav: document.getElementById("sidenav"),
     navFab: document.getElementById("navFab"),
@@ -1678,7 +1786,7 @@
     if(!item) return;
     var key = item.getAttribute("data-nav");
     setSideNav(false);
-    if(key === "daily") jumpToDaily();
+    if(key === "daily") showHome();
     else if(key === "learn") openLearnCenter({});
     else if(key === "projects") openProjectsPanel();
     else if(key === "cards") openCardsPanel();
@@ -1688,6 +1796,7 @@
   function syncNavActive(){
     navScrollTick = false;
     if(!el.dailyBoard) return;
+    if(VIEW_KEY !== "home") return;
     if(el.ov.classList.contains("on") || el.panelProjects.classList.contains("on")) return;
     if(navActive && navActive !== "daily") return;
     var r = el.dailyBoard.getBoundingClientRect();
@@ -1858,6 +1967,7 @@
 
   /* ---------- 主菜单 ---------- */
   function showMenu(){
+    saveViewScroll();
     setSideNav(false);
     closeOv();
     closePanelNode(el.panelProjects, true);
@@ -1870,6 +1980,51 @@
   }
   function enterGame(){
     document.body.classList.remove("in-menu");
+  }
+  /* ---------- 全页视图路由：首页 / 学习 / 项目 / 知识卡 / 术语 ---------- */
+  var VIEW_KEY = "home";
+  var viewScroll = {};
+  function moduleOfView(key){ return key === "home" ? "home" : key.split(":")[0]; }
+  function saveViewScroll(){
+    if(document.body.classList.contains("in-menu") || document.body.classList.contains("farewell-on")) return;
+    viewScroll[VIEW_KEY] = window.scrollY;
+  }
+  function showView(key, opts){
+    opts = opts || {};
+    var module = opts.module || moduleOfView(key);
+    VIEW_KEY = key;
+    enterGame();
+    var roots = {home:el.pageHome, learn:el.pageLearn, projects:el.pageProjects, cards:el.pageCards, terms:el.pageTerms};
+    for(var k in roots){ if(roots[k]) roots[k].hidden = (k !== module); }
+    if(module === "home"){
+      setNavActive("daily");
+      requestAnimationFrame(syncNavActive);
+    }else{
+      setNavActive(module);
+    }
+    var top = opts.top !== undefined ? opts.top : (viewScroll[key] || 0);
+    requestAnimationFrame(function(){ window.scrollTo(0, top); });
+  }
+  function setPageHead(cfg){
+    cfg = cfg || {};
+    el.pageKicker.textContent = cfg.kicker || "";
+    el.pageTitle.textContent = cfg.title || "";
+    el.pageActions.innerHTML = "";
+    (cfg.actions || []).forEach(function(a){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ph-btn" + (a.primary ? " primary" : "");
+      b.textContent = a.label;
+      b.addEventListener("click", a.fn);
+      el.pageActions.appendChild(b);
+    });
+  }
+  function showHome(opts){
+    opts = opts || {};
+    saveViewScroll();
+    renderAll();
+    setPageHead({kicker:"主页 / 9 章 38 关", title:"今日任务", actions:[{label:"主菜单", fn:showMenu}]});
+    showView("home", opts.top !== undefined ? {top:opts.top} : {});
   }
   function openExitConfirm(){
     el.exitConfirm.classList.add("on");
@@ -2170,8 +2325,14 @@
       '<p class="dlg-text"></p><span class="dlg-caret"></span></div></div></div>';
   }
   var dlgTimer = null;
+  function activeRoot(){
+    if(el.ov.classList.contains("on")) return el.sheet;
+    var pages = [el.pageLearn, el.pageProjects, el.pageCards, el.pageTerms, el.pageHome];
+    for(var i=0;i<pages.length;i++){ if(pages[i] && !pages[i].hidden) return pages[i]; }
+    return el.sheet;
+  }
   function finishDialogue(){
-    var node = el.sheet.querySelector(".dlg-text.typing");
+    var node = activeRoot().querySelector(".dlg-text.typing");
     if(!node) return;
     clearInterval(dlgTimer);
     dlgTimer = null;
@@ -2181,7 +2342,7 @@
     if(bubble) bubble.classList.remove("typing");
   }
   function startDialogueText(text, fullHtml){
-    var node = el.sheet.querySelector(".dlg-text");
+    var node = activeRoot().querySelector(".dlg-text");
     if(!node) return;
     clearInterval(dlgTimer);
     dlgTimer = null;
@@ -2328,14 +2489,14 @@
     el.termPop.classList.remove("on");
   }
   el.termBack.addEventListener("click", closeTerm);
-  el.sheet.addEventListener("click", function(e){
+  document.addEventListener("click", function(e){
     var link = e.target.closest(".term-link");
     if(!link) return;
     e.preventDefault();
     e.stopPropagation();
     openTerm(link.getAttribute("data-term"));
   }, true);
-  el.sheet.addEventListener("click", function(e){
+  document.addEventListener("click", function(e){
     var row = e.target.closest(".term-row");
     if(row && !row.disabled){ openTerm(row.getAttribute("data-term")); return; }
     var card = e.target.closest(".card[data-term]");
@@ -3234,11 +3395,12 @@
   }
   function openLearnCenter(opts){
     opts = opts || {};
-    setNavActive("learn");
     if(opts.ch !== undefined && opts.ch !== null && COURSE_BY_CH[opts.ch]){
       openChapterLessons(opts.ch, opts);
       return;
     }
+    saveViewScroll();
+    closeOv();
     lessonCtx = {levelId: opts.fromLevel || "", center:true, ch:null};
     var passed = lessonProgress();
     var total = LESSONS.length;
@@ -3246,9 +3408,7 @@
     var rec = todayLesson();
     var allPassed = passed >= total;
     var totalCards = LESSONS.reduce(function(sum, l){ return sum + l.cards.length; }, 0);
-    var h = '<div class="eyebrow">学习中心 / 已通过 ' + passed + ' / ' + total + ' 节课</div>' +
-      '<h2>按章节学，自己选顺序</h2>' +
-      '<p class="scene">9 章 ' + total + ' 节课、' + totalCards + ' 张概念卡。每节 4-6 张卡，读完做 5 道检验，答对 3 题通过。想先学哪章都可以。</p>' +
+    var h = '<p class="scene">9 章 ' + total + ' 节课、' + totalCards + ' 张概念卡。每节 4-6 张卡，读完做 5 道检验，答对 3 题通过。想先学哪章都可以。</p>' +
       '<div class="learn-progress"><i style="width:' + pct + '%"></i></div>' +
       '<div class="learn-today"><div class="lt-k">今日推荐</div>' +
       '<h3>' + (allPassed ? '全部通过 · 今天复习一节' : '第 ' + lessonNo(rec) + ' 课 · ' + esc(rec.title)) + '</h3>' +
@@ -3267,40 +3427,37 @@
         '<div class="cc-bar"><i style="width:' + pp + '%"></i></div>' +
         '<span class="cc-go">' + (n ? (p === n ? '已全部通过 · 复习 →' : '进入章节 →') : '课程筹备中') + '</span></button>';
     });
-    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>' +
-      '<button class="btn ghost" data-home style="margin-top:18px;margin-left:8px">主菜单</button>';
-    el.sheet.innerHTML = h;
-    openOv();
-    el.sheet.querySelectorAll('[data-learn-open]').forEach(function(btn){
+    h += '</div>';
+    el.pageLearn.innerHTML = h;
+    setPageHead({kicker:"学习中心 / 已通过 " + passed + " / " + total + " 节课", title:"学习中心", actions:[
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("learn");
+    el.pageLearn.querySelectorAll('[data-learn-open]').forEach(function(btn){
       btn.addEventListener('click', function(){
         var lid = btn.getAttribute('data-learn-open');
         var l = lessonById(lid);
         openLesson(lid, {center:true, ch:l.ch, levelId: lessonCtx.levelId});
       });
     });
-    el.sheet.querySelectorAll('[data-course-ch]').forEach(function(btn){
+    el.pageLearn.querySelectorAll('[data-course-ch]').forEach(function(btn){
       btn.addEventListener('click', function(){
         openChapterLessons(parseInt(btn.getAttribute('data-course-ch'), 10), {fromLevel: lessonCtx.levelId});
       });
     });
-    document.getElementById('closeLearn').addEventListener('click', closeOv);
   }
   function openChapterLessons(ch, opts){
     opts = opts || {};
-    setNavActive("learn");
     var unit = COURSE_BY_CH[ch];
     if(!unit){ openLearnCenter({fromLevel: opts.fromLevel || ''}); return; }
+    saveViewScroll();
+    closeOv();
     lessonCtx = {levelId: opts.fromLevel !== undefined ? opts.fromLevel : (lessonCtx.levelId || ''), center:true, ch:ch};
     var lessons = unit.lessons;
     var passed = chapterPassedCount(ch);
     var pct = lessons.length ? Math.round(passed / lessons.length * 100) : 0;
     var target = opts.lessonId || '';
-    var h = '<div class="learn-chapter-head"><div>' +
-      '<div class="eyebrow">学习中心 / 第 ' + unit.num + ' 章</div>' +
-      '<h2>' + esc(unit.title) + '</h2></div>' +
-      '<div class="lc-actions"><button class="lc-back" data-learn-map>← 章节地图</button>' +
-      (lessonCtx.levelId ? '<button class="lc-back" data-learn-level>回到关卡</button>' : '') + '</div></div>' +
-      '<p class="scene">' + esc(unit.note || '') + '</p>' +
+    var h = '<p class="scene">' + esc(unit.note || '') + '</p>' +
       '<p class="lesson-meta">' + lessons.length + ' 节课 · 共 ' + lessons.reduce(function(s, l){ return s + l.cards.length; }, 0) + ' 张卡 · 已通过 <b>' + passed + '</b> · ' +
         (target ? '已定位到推荐课程' : '任意课程都可以自由学习') + '</p>' +
       '<div class="learn-progress"><i style="width:' + pct + '%"></i></div>' +
@@ -3320,31 +3477,32 @@
         '<div style="text-align:right"><div class="lr-state ' + (done ? 'ok' : '') + '">' + state + '</div>' +
         '<button class="lesson-go" data-lesson-open="' + l.id + '">' + (done ? '复习' : '学习') + '</button></div></div>';
     });
-    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>' +
-      '<button class="btn ghost" data-home style="margin-top:18px;margin-left:8px">主菜单</button>';
-    el.sheet.innerHTML = h;
-    openOv();
-    el.sheet.querySelectorAll('[data-lesson-open]').forEach(function(btn){
+    h += '</div>';
+    el.pageLearn.innerHTML = h;
+    var actions = [
+      {label:"← 学习中心", fn:function(){ openLearnCenter({fromLevel: lessonCtx.levelId}); }}
+    ];
+    if(lessonCtx.levelId) actions.push({label:"回到关卡", fn:backToLevelFromLesson});
+    actions.push({label:"主菜单", fn:showMenu});
+    setPageHead({kicker:"学习中心 / 第 " + unit.num + " 章", title:unit.title, actions:actions});
+    showView("learn:ch:" + ch, {module:"learn", top: target ? 0 : undefined});
+    el.pageLearn.querySelectorAll('[data-lesson-open]').forEach(function(btn){
       btn.addEventListener('click', function(){
         openLesson(btn.getAttribute('data-lesson-open'), {center:true, ch:ch, levelId: lessonCtx.levelId});
       });
     });
-    var mapBtn = el.sheet.querySelector('[data-learn-map]');
-    if(mapBtn) mapBtn.addEventListener('click', function(){ openLearnCenter({fromLevel: lessonCtx.levelId}); });
-    var levelBtn = el.sheet.querySelector('[data-learn-level]');
-    if(levelBtn) levelBtn.addEventListener('click', backToLevelFromLesson);
-    document.getElementById('closeLearn').addEventListener('click', closeOv);
     if(target && !reducedMotion()){
       setTimeout(function(){
-        var row = el.sheet.querySelector('[data-lesson-row="' + target + '"]');
+        var row = el.pageLearn.querySelector('[data-lesson-row="' + target + '"]');
         if(row) row.scrollIntoView({block:'center', behavior:'smooth'});
-      }, 60);
+      }, 80);
     }
   }
   function openLesson(lid, ctx){
     var l = lessonById(lid);
     if(!l) return;
-    setNavActive("learn");
+    saveViewScroll();
+    closeOv();
     var prev = lessonCtx || {};
     var levelId = (ctx && ctx.levelId !== undefined) ? ctx.levelId : (prev.levelId || "");
     lessonCtx = {levelId: levelId, center:true, ch: (ctx && ctx.ch !== undefined) ? ctx.ch : (l.ch !== undefined ? l.ch : prev.ch)};
@@ -3377,46 +3535,45 @@
       '<span>' + esc(l.preNote || '前置只做提示，直接学这一节也可以。') + '</span></div>';
     }
 
-    var h = '<div class="eyebrow">学习中心 / 第 ' + lessonNo(l) + ' 课 · 第 ' + ch.num + ' 章 · ' + esc(ch.title) + '</div>' +
-      '<h2>' + esc(l.title) + '</h2>' +
-      '<p class="lesson-meta">' + l.cards.length + ' 张概念卡 · 检验 5 题 · 答对 3 题通过 · 约 ' + l.min + ' 分钟' +
+    var h = '<p class="lesson-meta">' + l.cards.length + ' 张概念卡 · 检验 5 题 · 答对 3 题通过 · 约 ' + l.min + ' 分钟' +
         (rec.passed ? ' · 已通过（最佳 ' + (rec.best || 0) + '/5）' : rec.attempts ? ' · 上次 ' + (rec.best || 0) + '/5' : '') + '</p>' +
       dialogueHTML("lin", "smile", l.intro, linkTerms(l.intro)) +
       '<div class="lesson-goal"><b>学完能做到</b>' + esc(l.goal) + '</div>' +
       preHTML +
       '<div class="lesson-concepts">' + cards + '</div>' +
       '<div class="lesson-acts"><button class="btn" data-lesson-quiz>开始检验</button>' +
-      '<button class="btn ghost" data-lesson-chapter>返回本章</button>' +
-      '<button class="btn ghost" data-lesson-center>学习中心</button>' +
-      '<button class="btn ghost" data-home>主菜单</button>' +
       (lessonCtx.levelId ? '<button class="btn ghost" data-lesson-back>回到关卡</button>' : '') +
       '</div>';
-    el.sheet.innerHTML = h;
+    el.pageLearn.innerHTML = h;
+    var actions = [
+      {label:"← 返回本章", fn:function(){ openChapterLessons(l.ch, {fromLevel: lessonCtx.levelId}); }}
+    ];
+    if(lessonCtx.levelId) actions.push({label:"回到关卡", fn:backToLevelFromLesson});
+    actions.push({label:"主菜单", fn:showMenu});
+    setPageHead({kicker:"学习中心 / 第 " + lessonNo(l) + " 课 · 第 " + ch.num + " 章", title:l.title, actions:actions});
+    showView("learn:lesson:" + lid, {module:"learn"});
     startDialogueText(l.intro, linkTerms(l.intro));
-    openOv();
-    el.sheet.querySelectorAll("[data-pre-lesson]").forEach(function(btn){
+    el.pageLearn.querySelectorAll("[data-pre-lesson]").forEach(function(btn){
       btn.addEventListener("click", function(){
         openLesson(btn.getAttribute("data-pre-lesson"), {center:true, ch: l.ch, levelId: lessonCtx.levelId});
       });
     });
-    el.sheet.querySelector("[data-lesson-quiz]").addEventListener("click", function(){
+    el.pageLearn.querySelector("[data-lesson-quiz]").addEventListener("click", function(){
       startLessonQuiz(lid);
     });
-    el.sheet.querySelector("[data-lesson-chapter]").addEventListener("click", function(){
-      openChapterLessons(l.ch, {fromLevel: lessonCtx.levelId});
-    });
-    el.sheet.querySelector("[data-lesson-center]").addEventListener("click", function(){
-      openLearnCenter({fromLevel: lessonCtx.levelId});
-    });
-    var back = el.sheet.querySelector("[data-lesson-back]");
+    var back = el.pageLearn.querySelector("[data-lesson-back]");
     if(back) back.addEventListener("click", backToLevelFromLesson);
   }
   function backToLevelFromLesson(){
     var id = lessonCtx.levelId;
+    saveViewScroll();
     closeOv();
     if(!id) return;
     var lv = levelById(id);
-    if(lv) setTimeout(function(){ startLevel(lv); }, reducedMotion() ? 0 : 60);
+    if(lv){
+      showHome();
+      setTimeout(function(){ startLevel(lv); }, reducedMotion() ? 0 : 80);
+    }
   }
   /* 使用内容包里的 5 道题：选项每次按尝试次数做稳定打乱，避免背答案位置 */
   function buildLessonQuestions(l, attempt){
@@ -3437,6 +3594,7 @@
   function startLessonQuiz(lid){
     var l = lessonById(lid);
     if(!l) return;
+    saveViewScroll();
     var rec = lessonRecord(lid, true);
     lessonQuiz = {
       lid: lid,
@@ -3452,8 +3610,7 @@
     if(!st) return;
     var l = lessonById(st.lid);
     var q = st.qs[st.i];
-    var h = '<div class="eyebrow">学习中心 / 检验 · ' + esc(l.title) + '</div>' +
-      '<p class="lesson-meta">第 <b>' + (st.i + 1) + '</b> / 5 题 · ' + (q.type === "scenario" ? "场景题" : "概念题") +
+    var h = '<p class="lesson-meta">第 <b>' + (st.i + 1) + '</b> / 5 题 · ' + (q.type === "scenario" ? "场景题" : "概念题") +
         ' · 已答对 <b>' + st.correct + '</b> 题 · 答对 3 题通过</p>' +
       '<div class="proj-progress">';
     for(var d=0; d<5; d++) h += '<i class="' + (d < st.i ? "on" : "") + '"></i>';
@@ -3463,9 +3620,13 @@
         '</span><span class="ol">' + esc(q.options[i]) + "</span></button>";
     }
     h += '</div>';
-    el.sheet.innerHTML = h;
-    el.sheet.scrollTop = 0;
-    var opts = el.sheet.querySelectorAll(".opt");
+    el.pageLearn.innerHTML = h;
+    setPageHead({kicker:"学习中心 / 检验 · 第 " + (st.i + 1) + " / 5 题", title:l.title, actions:[
+      {label:"← 返回课程", fn:function(){ openLesson(st.lid, {center:true, ch:l.ch, levelId: lessonCtx.levelId}); }},
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("learn:quiz:" + st.lid, {module:"learn", top:0});
+    var opts = el.pageLearn.querySelectorAll(".opt");
     for(var j=0;j<opts.length;j++){
       opts[j].addEventListener("click", function(){
         answerLessonQuestion(parseInt(this.getAttribute("data-i"), 10), opts);
@@ -3492,7 +3653,7 @@
       "<p>" + esc(q.explain) + "</p>" +
       (right ? "" : '<p class="lesson-meta">正确选项：' + esc(q.options[q.ok]) + (q.bias ? " · 易错模式：" + esc(q.bias) : "") + "</p>") +
       '<button class="btn" id="nextLessonQ">' + (last ? "看结果" : "下一题") + "</button>";
-    el.sheet.appendChild(box);
+    el.pageLearn.appendChild(box);
     setTimeout(function(){
       box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
     }, 40);
@@ -3563,9 +3724,7 @@
           '<p class="lrq-ex">' + esc(r.explain) + '</p></div>';
       }).join("") + '</div>';
     }
-    var h = '<div class="eyebrow">学习中心 / 检验结果 · ' + esc(l.title) + '</div>' +
-      '<h2>' + (passed ? "这一课通过了" : "还差一点") + '</h2>' +
-      '<div class="proj-score">' + score + '<small>/ 5</small></div>' +
+    var h = '<div class="proj-score">' + score + '<small>/ 5</small></div>' +
       '<p class="scene">' + (passed ?
         "答对 3 题即通过。后面关卡再遇到这些词，你会先想起它们的意思和适用条件。" :
         "答对 3 题才算通过。先回到概念卡，把「生活类比」和「易错点」再看一遍，再来一次。") + '</p>' +
@@ -3574,21 +3733,24 @@
         '<button class="btn" data-lesson-center>返回学习中心</button>' +
         '<button class="btn ghost" data-lesson-review>回去复习</button>' +
         '<button class="btn ghost" data-lesson-retry>再测一次</button>' +
-        '<button class="btn ghost" data-home>主菜单</button>' +
         (lessonCtx.levelId ? '<button class="btn ghost" data-lesson-back>回到关卡</button>' : '') +
       '</div>' + reviewHTML;
-    el.sheet.innerHTML = h;
-    el.sheet.scrollTop = 0;
-    el.sheet.querySelector("[data-lesson-review]").addEventListener("click", function(){
+    el.pageLearn.innerHTML = h;
+    setPageHead({kicker:"学习中心 / 检验结果 · 第 " + lessonNo(l) + " 课", title:(passed ? "这一课通过了" : "还差一点"), actions:[
+      {label:"← 学习中心", fn:function(){ openChapterLessons(l.ch, {fromLevel: lessonCtx.levelId}); }},
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("learn:result:" + lid, {module:"learn", top:0});
+    el.pageLearn.querySelector("[data-lesson-review]").addEventListener("click", function(){
       openLesson(lid, {center:true, ch:l.ch, levelId: lessonCtx.levelId});
     });
-    el.sheet.querySelector("[data-lesson-retry]").addEventListener("click", function(){
+    el.pageLearn.querySelector("[data-lesson-retry]").addEventListener("click", function(){
       startLessonQuiz(lid);
     });
-    el.sheet.querySelector("[data-lesson-center]").addEventListener("click", function(){
+    el.pageLearn.querySelector("[data-lesson-center]").addEventListener("click", function(){
       openChapterLessons(l.ch, {fromLevel: lessonCtx.levelId});
     });
-    var backBtn = el.sheet.querySelector("[data-lesson-back]");
+    var backBtn = el.pageLearn.querySelector("[data-lesson-back]");
     if(backBtn) backBtn.addEventListener("click", backToLevelFromLesson);
   }
   function lessonNudgeHTML(lv){
@@ -3766,43 +3928,52 @@
     return {id:step.id, dim:step.dim, q:q, options:options, max:step.max || 2};
   }
   function openProjectsPanel(focus){
-    setNavActive("projects");
+    saveViewScroll();
+    closeOv();
     ensureDaily();
     var info = levelInfo(S);
     var rows = '';
     PROG.projects.list.forEach(function(p){
       var st = projectState(p.id, S);
       var rec = S.projects[p.id];
-      var best = rec && rec.pass ? (rec.legacy ? "免修" : "最佳 " + rec.best + " 分") : "尚未通过";
+      var best = !rec ? "尚未挑战" : rec.legacy ? "免修" : (rec.best ? "最佳 " + rec.best + " 分" + (rec.pass ? "" : " · 未通过") : "尚未挑战");
       var left = projectAttemptsLeft(p.id);
-      var can = (st.ready || st.state === "passed") && left > 0;
       var status = st.state === "passed" ? (rec && rec.legacy ? "免修" : "已通过") : st.ready ? "可挑战" : "未解锁";
-      var missing = st.missing && st.missing.length ? '<div class="proj-missing">' + st.missing.join(" · ") + '</div>' : "";
+      var missing = st.missing && st.missing.length ? '<div class="proj-missing">解锁条件：' + st.missing.join(" · ") + '</div>' : "";
       rows += '<div class="proj-row" data-proj="' + p.id + '"><div class="proj-row-top"><div>' +
         '<h3>' + p.id.toUpperCase() + ' · ' + esc(p.title) + '</h3>' +
-        '<p>' + esc(p.subtitle) + ' · ' + p.minutes + ' 分钟 · ' + best + '</p>' + missing +
-        '</div><div class="proj-state ' + (st.ready ? "ok" : st.state === "passed" ? "pass" : "") + '">' + status +
-        ' · 今日 ' + left + ' 次</div></div>' +
-        '<button class="task-act proj-act" data-open-proj="' + p.id + '"' + (can ? "" : " disabled") + '>' +
-        (st.state === "passed" ? "重刷" : st.ready ? "查看挑战" : "暂不可挑战") + '</button></div>';
+        '<p>' + esc(p.subtitle) + ' · ' + p.minutes + ' 分钟</p>' +
+        '<div class="proj-best">' + best + ' · 今日剩余 ' + left + ' 次</div>' + missing +
+        '</div><div class="proj-state ' + (st.ready ? "ok" : st.state === "passed" ? "pass" : "") + '">' + status + '</div></div>' +
+        '<button class="task-act proj-act" data-open-proj="' + p.id + '">' +
+        (st.state === "passed" ? "重刷" : st.ready ? "查看挑战" : "查看条件") + '</button></div>';
     });
-    el.panelProjects.innerHTML = panelShell("项目档案", "9 个项目，9 次升级", "当前 Lv" + info.lv + " " + info.rank.title +
-      " · 已通过 " + info.passed + "/9 · 均分 " + (projectAvg(S) || "—"), rows);
-    openPanelNode(el.panelProjects);
-    el.panelProjects.querySelectorAll("[data-open-proj]").forEach(function(btn){
+    el.pageProjects.innerHTML = '<div class="proj-summary">' +
+        '<div><span>当前职级</span><b>Lv' + info.lv + '</b><em>' + info.rank.title + '</em></div>' +
+        '<div><span>已通过</span><b>' + info.passed + ' / 9</b><em>按判断 / 证据 / 约束评分</em></div>' +
+        '<div><span>项目均分</span><b>' + (projectAvg(S) || "—") + '</b><em>及格线见各项目简报</em></div>' +
+      '</div>' +
+      '<p class="scene">每个项目都能重刷，首次通过发经验。未解锁的项目会列出还差什么条件，点开可看简报与评分维度。</p>' + rows;
+    setPageHead({kicker:"项目档案 / 已通过 " + info.passed + " / 9", title:"9 个项目，9 次升级", actions:[
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("projects", {module:"projects"});
+    el.pageProjects.querySelectorAll("[data-open-proj]").forEach(function(btn){
       btn.addEventListener("click", function(){ openProjectBrief(btn.getAttribute("data-open-proj")); });
     });
     if(focus){
-      var row = el.panelProjects.querySelector('[data-proj="' + focus + '"]');
+      var row = el.pageProjects.querySelector('[data-proj="' + focus + '"]');
       if(row) setTimeout(function(){ row.scrollIntoView({block:"center", behavior: reducedMotion() ? "auto" : "smooth"}); }, 80);
     }
   }
   function openProjectBrief(pid){
     var p = projectById(pid);
     if(!p) return;
-    closePanelNode(el.panelProjects, true);
+    saveViewScroll();
+    closeOv();
+    var backToList = VIEW_KEY === "home" ? function(){ showHome(); } : function(){ openProjectsPanel(); };
     var st = projectState(pid, S);
-    if(st.state === "locked"){ toast(st.missing.join(" · ")); return; }
+    var locked = st.state === "locked";
     var left = projectAttemptsLeft(pid);
     var rec = S.projects[pid];
     var dims = ['judge','evidence','constraint'].map(function(k){
@@ -3810,20 +3981,25 @@
     }).join("");
     var briefChar = PROJECT_SPEAKERS[pid] || "lin";
     var briefExpr = pid === "p9" || pid === "p4" ? "stern" : "calm";
-    var h = '<div class="project-brief"><div class="eyebrow">' + p.id.toUpperCase() + ' · ' + esc(p.title) + ' / ' + esc(p.subtitle) + '</div>' +
-      '<h2>' + esc(p.title) + '</h2>' +
+    var h = '<div class="project-brief detail-wrap">' +
+      '<p class="detail-lead">' + esc(p.subtitle) + ' · ' + p.minutes + ' 分钟 · 及格线 ' + p.rubric.pass + ' 分</p>' +
+      (locked ? '<div class="proj-missing">还差：' + st.missing.join(" · ") + '</div>' : "") +
       dialogueHTML(briefChar, briefExpr, p.brief, linkTerms(p.brief)) +
       '<div class="proj-constraints"><b>约束</b><br>' + p.constraints.map(esc).join("<br>") + '</div>' +
       '<div class="proj-dims">' + dims + '</div>' +
-      '<p class="panel-sum">及格线 ' + p.rubric.pass + ' 分 · 首次通过 +' + p.reward.exp + ' 经验 · 今日还剩 ' + left + ' 次' +
-      (rec && rec.pass ? ' · 当前最佳 ' + (rec.legacy ? "免修" : rec.best + " 分") : '') + '</p>' +
-      '<button class="btn" id="startProj"' + (left > 0 ? "" : " disabled") + '>' +
-      (left > 0 ? "开始挑战" : "今日次数已用完") + '</button>' +
-      '<button class="btn ghost" id="closeBrief" style="margin-left:10px">先看看</button></div>';
-    el.sheet.innerHTML = h;
-    if(left > 0) document.getElementById("startProj").addEventListener("click", function(){ startProjectRun(pid); });
-    document.getElementById("closeBrief").addEventListener("click", closeOv);
-    openOv();
+      '<p class="panel-sum">首次通过 +' + p.reward.exp + ' 经验 · 今日还剩 ' + left + ' 次' +
+      (rec && rec.pass ? ' · 当前最佳 ' + (rec.legacy ? "免修" : rec.best + " 分") : rec && rec.best ? ' · 历史最佳 ' + rec.best + ' 分' : '') + '</p>' +
+      '<button class="btn" id="startProj"' + (locked || left <= 0 ? " disabled" : "") + '>' +
+      (locked ? "条件未满足" : left > 0 ? "开始挑战" : "今日次数已用完") + '</button>' +
+      '<button class="btn ghost" id="closeBrief" style="margin-left:10px">返回</button></div>';
+    el.pageProjects.innerHTML = h;
+    setPageHead({kicker:"项目 / " + p.id.toUpperCase() + " · 简报", title:p.title, actions:[
+      {label:"← 返回", fn:backToList},
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("project:" + pid, {module:"projects"});
+    if(!locked && left > 0) document.getElementById("startProj").addEventListener("click", function(){ startProjectRun(pid); });
+    document.getElementById("closeBrief").addEventListener("click", backToList);
     startDialogueText(p.brief, linkTerms(p.brief));
   }
   function startProjectRun(pid){
@@ -3854,8 +4030,7 @@
     if(!run) return;
     if(run.i >= run.steps.length){ submitProjectRun(); return; }
     var step = run.steps[run.i];
-    var h = '<div class="eyebrow">' + run.p.id.toUpperCase() + ' · ' + esc(run.p.title) + ' / 第 ' + (run.i+1) + " 步，共 " + run.steps.length + ' 步</div>' +
-      '<div class="proj-progress">';
+    var h = '<div class="proj-progress">';
     for(var i=0;i<run.steps.length;i++) h += '<i class="' + (i < run.i ? "on" : "") + '"></i>';
     h += '</div><div class="badges"><span class="diff-badge">' + (PROG.projects.dimensions[step.dim] || step.dim) + '</span></div>';
     if(run.hint && run.i === 0) h += '<div class="level-hint">这是第 3 次尝试：已为你排除一个明显错项。先看条件和代价。</div>';
@@ -3865,9 +4040,15 @@
       h += '<button class="opt" data-i="' + j + '"><span class="k">' + "ABCD"[j] + '</span><span class="ol">' + esc(step.options[j].t) + "</span></button>";
     }
     h += '</div>';
-    el.sheet.innerHTML = h;
+    el.pageProjects.innerHTML = h;
+    setPageHead({kicker:"项目 / " + run.p.id.toUpperCase() + " · 第 " + (run.i+1) + " 步，共 " + run.steps.length + " 步",
+      title:run.p.title, actions:[
+        {label:"← 项目列表", fn:function(){ projectRun = null; openProjectsPanel(); }},
+        {label:"主菜单", fn:showMenu}
+      ]});
+    showView("projectRun:" + run.pid, {module:"projects", top:0});
     startDialogueText(step.q, linkTerms(step.q));
-    var opts = el.sheet.querySelectorAll(".opt");
+    var opts = el.pageProjects.querySelectorAll(".opt");
     for(var k=0;k<opts.length;k++){
       opts[k].addEventListener("click", function(){
         finishDialogue();
@@ -3882,7 +4063,7 @@
         box.className = "res";
         box.innerHTML = '<div class="verdict">已记录这一步</div>' +
           '<button class="btn" id="projNext">' + (run.i === run.steps.length-1 ? "提交项目" : "下一步") + "</button>";
-        el.sheet.appendChild(box);
+        el.pageProjects.appendChild(box);
         box.scrollIntoView({block:"nearest", behavior: reducedMotion() ? "auto" : "smooth"});
         document.getElementById("projNext").addEventListener("click", function(){
           run.i++;
@@ -3890,7 +4071,6 @@
         });
       });
     }
-    openOv();
   }
   function submitProjectRun(){
     var run = projectRun;
@@ -3938,9 +4118,7 @@
         '<h4>' + rank.title + '</h4><p>' + rank.unlockCopy + '</p></div>';
     }
     var next = levelInfo(S).nextProject;
-    var h = '<div class="eyebrow">项目结算 / ' + p.id.toUpperCase() + '</div>' +
-      '<h2>' + esc(p.title) + '</h2>' +
-      '<div class="proj-score">' + score + '<small>分 / 及格 ' + p.rubric.pass + '</small></div>' +
+    var h = '<div class="proj-score">' + score + '<small>分 / 及格 ' + p.rubric.pass + '</small></div>' +
       '<p class="scene">' + esc(pass ? p.feedback.pass : p.feedback.fail) + '</p>' +
       (hard ? '<div class="level-hint">' + esc(PROG.copy.project.hardFail) + '</div>' : "") +
       '<div class="proj-dim-result">' + dimHtml + '</div>' +
@@ -3949,14 +4127,18 @@
       lvlHtml +
       (pass ? '<p class="panel-sum">下一个项目 · ' + (next ? next.id.toUpperCase() + "「" + next.title + "」" : "全部完成") + '</p>' : "") +
       (gained.length ? '<p class="panel-sum">成就解锁 · ' + gained.map(esc).join(" / ") + '</p>' : "") +
-      '<button class="btn" id="projDone">' + (pass ? "收下" : "回到项目档案") + '</button>' +
+      '<button class="btn" id="projDone">' + (pass ? "收下，回项目列表" : "回到项目列表") + '</button>' +
       (!pass && projectAttemptsLeft(run.pid) > 0 ? '<button class="btn ghost" id="projRetry" style="margin-left:10px">再试一次</button>' : "");
-    el.sheet.innerHTML = h;
-    document.getElementById("projDone").addEventListener("click", closeOv);
+    el.pageProjects.innerHTML = h;
+    setPageHead({kicker:"项目结算 / " + p.id.toUpperCase(), title:p.title, actions:[
+      {label:"← 项目列表", fn:function(){ openProjectsPanel(); }},
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("projectResult:" + run.pid, {module:"projects", top:0});
+    document.getElementById("projDone").addEventListener("click", function(){ openProjectsPanel(); });
     var retry = document.getElementById("projRetry");
     if(retry) retry.addEventListener("click", function(){ startProjectRun(run.pid); });
     projectRun = null;
-    openOv();
   }
   /* ---------- daily / project entries ---------- */
   el.checkin.addEventListener("click", doCheckin);
@@ -3977,10 +4159,8 @@
     if(!card) return;
     var key = card.getAttribute("data-menu");
     if(key === "exit"){ openExitConfirm(); return; }
-    enterGame();
     if(key === "daily"){
-      window.scrollTo(0, 0);
-      setTimeout(syncNavActive, 0);
+      showHome({top:0});
     } else if(key === "learn"){ openLearnCenter({}); }
     else if(key === "projects"){ openProjectsPanel(); }
     else if(key === "cards"){ openCardsPanel(); }
@@ -4003,65 +4183,168 @@
   });
 
   /* ---------- knowledge cards ---------- */
+  /* ---------- knowledge cards：独立图鉴页 ---------- */
+  var cardsState = {status:"all", ch:"all"};
   function openCardsPanel(){
-    setNavActive("cards");
-    var got = CARDS.filter(function(c){ return S.cleared.indexOf(c.from) > -1; }).length;
-    var h = '<div class="eyebrow">知识卡 / ' + got + " of " + CARDS.length + "</div>" +
-            "<h2>把判断沉淀成卡</h2>" +
-            '<p class="scene">每通关一关，解锁一张对应的判断卡。复盘时可以把它当作检查清单。</p>' +
-            '<div class="cards">';
-    for(var i=0;i<CARDS.length;i++){
-      var c = CARDS[i];
-      var src = LEVELS.filter(function(l){ return l.id === c.from; })[0];
-      var on = S.cleared.indexOf(c.from) > -1;
-      if(on){
-        var tg = termById(c.term);
-        h += '<div class="card" data-term="' + (c.term || "") + '"><div class="card-t">' + esc(c.t) +
-             "<i>CH" + src.ch + "</i></div><p>" + esc(c.d) + "</p>" +
-             (tg ? '<span class="card-term">术语 · ' + esc(tg.term) + " →</span>" : "") + "</div>";
-      } else {
-        h += '<div class="card locked"><div class="card-t">未解锁<i>?</i></div><p>通关「' + src.title + "」后解锁</p></div>";
-      }
-    }
-    h += '</div><button class="btn" id="closeCards">收起</button>' +
-      '<button class="btn ghost" data-home style="margin-left:8px">主菜单</button>';
-    el.sheet.innerHTML = h;
-    document.getElementById("closeCards").addEventListener("click", closeOv);
-    openOv();
+    saveViewScroll();
+    closeOv();
+    renderCardsPage();
+    showView("cards", {module:"cards"});
   }
-
-  /* ---------- glossary ---------- */
-  function openTermsPanel(){
-    setNavActive("terms");
-    var learned = GLOSSARY.filter(function(g){ return (S.terms[g.id] || 0) >= 1; }).length;
-    var h = '<div class="eyebrow">术语库 / ' + learned + " of " + GLOSSARY.length + "</div>" +
-            "<h2>把行话翻译成人话</h2>" +
-            '<p class="scene">按章分组。灰色是还没读到，黑色是会用，红色是知道它什么时候会骗你。点开可看一句话、生活类比和易错点。</p>' +
-            '<div class="term-lib">';
+  function renderCardsPage(){
+    var got = CARDS.filter(function(c){ return S.cleared.indexOf(c.from) > -1; }).length;
+    setPageHead({kicker:"知识卡 / " + got + " of " + CARDS.length, title:"把判断沉淀成卡", actions:[
+      {label:"主菜单", fn:showMenu}
+    ]});
+    var statusHTML = [["all","全部"],["on","已解锁"],["off","未解锁"]].map(function(x){
+      return '<button class="chip' + (cardsState.status === x[0] ? " on" : "") + '" data-card-status="' + x[0] + '">' + x[1] + '</button>';
+    }).join("");
+    var chHTML = '<button class="chip' + (cardsState.ch === "all" ? " on" : "") + '" data-card-ch="all">全部章节</button>' +
+      CHAPTERS.map(function(ch){
+        return '<button class="chip' + (String(cardsState.ch) === String(ch.id) ? " on" : "") + '" data-card-ch="' + ch.id + '">CH' + ch.num + '</button>';
+      }).join("");
+    el.pageCards.innerHTML = '<p class="scene">每通关一关，解锁一张对应的判断卡。复盘时可以把它当作检查清单，点开看它提醒你什么。</p>' +
+      '<div class="filter-bar"><span class="filter-label">状态</span>' + statusHTML + '</div>' +
+      '<div class="chip-row">' + chHTML + '</div>' +
+      '<p class="result-note" id="cardsNote"></p><div id="cardsBody"></div>';
+    renderCardsBody();
+  }
+  function renderCardsBody(){
+    var body = el.pageCards.querySelector("#cardsBody");
+    if(!body) return;
+    var list = CARDS.filter(function(c){
+      var src = levelById(c.from);
+      if(cardsState.ch !== "all" && (!src || String(src.ch) !== String(cardsState.ch))) return false;
+      var on = S.cleared.indexOf(c.from) > -1;
+      if(cardsState.status === "on" && !on) return false;
+      if(cardsState.status === "off" && on) return false;
+      return true;
+    });
+    var note = el.pageCards.querySelector("#cardsNote");
+    if(note) note.textContent = "当前 " + list.length + " 张 · 其中已解锁 " + list.filter(function(c){ return S.cleared.indexOf(c.from) > -1; }).length + " 张";
+    var h = "";
     CHAPTERS.forEach(function(ch){
-      var list = GLOSSARY.filter(function(g){
-        var lv = levelById(g.firstAt);
-        return lv && lv.ch === ch.id;
+      var items = list.filter(function(c){ var src = levelById(c.from); return src && src.ch === ch.id; });
+      if(!items.length) return;
+      h += '<div class="tl-ch">CH' + ch.num + " · " + esc(ch.title) + '</div><div class="cards">';
+      items.forEach(function(c){
+        var src = levelById(c.from);
+        var on = S.cleared.indexOf(c.from) > -1;
+        h += '<button type="button" class="card' + (on ? "" : " locked") + '" data-card="' + c.from + '">' +
+          '<div class="card-t">' + esc(c.t) + '<i>CH' + src.ch + '</i></div>' +
+          '<p>' + esc(c.d) + '</p>' +
+          '<span class="card-term">' + (on ? "已解锁 · 看详情 →" : "通关「" + esc(src.title) + "」解锁") + '</span></button>';
       });
-      if(!list.length) return;
+      h += '</div>';
+    });
+    body.innerHTML = h || '<p class="empty-note">这个筛选下没有知识卡，换个章节或状态看看。</p>';
+  }
+  function openCardDetail(from){
+    var c = CARDS.filter(function(x){ return x.from === from; })[0];
+    if(!c) return;
+    var src = levelById(c.from);
+    if(!src) return;
+    var on = S.cleared.indexOf(c.from) > -1;
+    var tg = termById(c.term);
+    saveViewScroll();
+    el.pageCards.innerHTML = '<div class="detail-wrap">' +
+      '<h2>' + esc(c.t) + '</h2>' +
+      '<p class="detail-lead">' + esc(c.d) + '</p>' +
+      '<div class="detail-meta">' +
+        '<div><span>来源关卡</span><b>CH' + src.ch + ' · ' + esc(src.title) + '</b></div>' +
+        '<div><span>状态</span><b>' + (on ? "已解锁" : "未解锁 · 通关后解锁") + '</b></div>' +
+        (tg ? '<div><span>关联术语</span><b>' + esc(tg.term) + '</b></div>' : "") +
+        '<div><span>怎么用</span><b>复盘时当检查清单：先问条件，再看取舍</b></div>' +
+      '</div>' +
+      (tg ? '<p class="scene">' + esc(tg.plain) + '</p><button class="btn ghost term-link" data-term="' + tg.id + '">看术语解释</button>' : "") +
+      '</div>';
+    setPageHead({kicker:"知识卡 / CH" + src.ch, title:"知识卡详情", actions:[
+      {label:"← 返回图鉴", fn:function(){ openCardsPanel(); }},
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("card:" + from, {module:"cards"});
+  }
+  el.pageCards.addEventListener("click", function(e){
+    var st = e.target.closest("[data-card-status]");
+    if(st){ cardsState.status = st.getAttribute("data-card-status"); renderCardsPage(); return; }
+    var ch = e.target.closest("[data-card-ch]");
+    if(ch){ cardsState.ch = ch.getAttribute("data-card-ch"); renderCardsPage(); return; }
+    var card = e.target.closest("[data-card]");
+    if(card) openCardDetail(card.getAttribute("data-card"));
+  });
+
+  /* ---------- glossary：独立词库页 ---------- */
+  var termsState = {q:"", ch:"all", lv:"all"};
+  function openTermsPanel(){
+    saveViewScroll();
+    closeOv();
+    renderTermsPage();
+    showView("terms", {module:"terms"});
+  }
+  function renderTermsPage(){
+    var learned = GLOSSARY.filter(function(g){ return (S.terms[g.id] || 0) >= 1; }).length;
+    setPageHead({kicker:"术语库 / " + learned + " of " + GLOSSARY.length, title:"把行话翻译成人话", actions:[
+      {label:"主菜单", fn:showMenu}
+    ]});
+    var lvHTML = [["all","全部"],["0","未读"],["1","L1 认得"],["2","L2 会用"],["3","L3 会权衡"]].map(function(x){
+      return '<button class="chip' + (String(termsState.lv) === x[0] ? " on" : "") + '" data-term-lv="' + x[0] + '">' + x[1] + '</button>';
+    }).join("");
+    var chHTML = '<button class="chip' + (termsState.ch === "all" ? " on" : "") + '" data-term-ch="all">全部章节</button>' +
+      CHAPTERS.map(function(ch){
+        return '<button class="chip' + (String(termsState.ch) === String(ch.id) ? " on" : "") + '" data-term-ch="' + ch.id + '">CH' + ch.num + '</button>';
+      }).join("");
+    el.pageTerms.innerHTML = '<p class="scene">按章分组。灰色是还没读到，黑色是会用，红色是知道它什么时候会骗你。点开可看一句话、生活类比和易错点。</p>' +
+      '<label class="search-box"><span class="sk">搜索</span><input id="termSearch" type="search" placeholder="术语、缩写或一句话解释" value="' + esc(termsState.q) + '" autocomplete="off"></label>' +
+      '<div class="filter-bar"><span class="filter-label">掌握</span>' + lvHTML + '</div>' +
+      '<div class="chip-row">' + chHTML + '</div>' +
+      '<p class="result-note" id="termsNote"></p><div id="termsBody"></div>';
+    var input = document.getElementById("termSearch");
+    input.addEventListener("input", function(){ termsState.q = input.value; renderTermsBody(); });
+    renderTermsBody();
+  }
+  function renderTermsBody(){
+    var body = el.pageTerms.querySelector("#termsBody");
+    if(!body) return;
+    var q = termsState.q.trim().toLowerCase();
+    var list = GLOSSARY.filter(function(g){
+      if(termsState.ch !== "all"){
+        var src = levelById(g.firstAt);
+        if(!src || String(src.ch) !== String(termsState.ch)) return false;
+      }
+      var lv = S.terms[g.id] || 0;
+      if(termsState.lv !== "all" && String(lv) !== String(termsState.lv)) return false;
+      if(q){
+        var hay = (g.term + " " + (g.abbr || "") + " " + g.plain + " " + g.eg).toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    var note = el.pageTerms.querySelector("#termsNote");
+    if(note) note.textContent = "找到 " + list.length + " 个术语" + (q ? " · 关键词「" + termsState.q.trim() + "」" : "");
+    var h = "";
+    CHAPTERS.forEach(function(ch){
+      var items = list.filter(function(g){ var src = levelById(g.firstAt); return src && src.ch === ch.id; });
+      if(!items.length) return;
       h += '<div class="tl-ch">CH' + ch.num + " · " + esc(ch.title) + "</div>";
-      list.forEach(function(g){
+      items.forEach(function(g){
         var lv = S.terms[g.id] || 0;
         var unlocked = S.cleared.indexOf(g.firstAt) > -1;
         var label = lv === 3 ? "L3 会权衡" : lv === 2 ? "L2 会用" : lv === 1 ? "L1 认得" : "未读";
         h += '<button class="term-row" data-term="' + g.id + '"' + (unlocked ? "" : " disabled") + ">" +
-             '<span class="tn">' + esc(g.term) + "</span>" +
-             (g.abbr ? '<span class="ta">' + esc(g.abbr) + "</span>" : "") +
-             '<span class="tm' + (lv >= 2 ? " l2" : "") + (lv >= 3 ? " l3" : "") + '">' +
-             (unlocked ? label : "通关解锁") + "</span></button>";
+          '<span class="tn">' + esc(g.term) + "</span>" +
+          (g.abbr ? '<span class="ta">' + esc(g.abbr) + "</span>" : "") +
+          '<span class="tm' + (lv >= 2 ? " l2" : "") + (lv >= 3 ? " l3" : "") + '">' +
+          (unlocked ? label : "通关解锁") + "</span></button>";
       });
     });
-    h += '</div><button class="btn" id="closeTerms">收起</button>' +
-      '<button class="btn ghost" data-home style="margin-left:8px">主菜单</button>';
-    el.sheet.innerHTML = h;
-    document.getElementById("closeTerms").addEventListener("click", closeOv);
-    openOv();
+    body.innerHTML = h || '<p class="empty-note">没有匹配的术语，换个关键词或章节试试。</p>';
   }
+  el.pageTerms.addEventListener("click", function(e){
+    var lv = e.target.closest("[data-term-lv]");
+    if(lv){ termsState.lv = lv.getAttribute("data-term-lv"); renderTermsPage(); return; }
+    var ch = e.target.closest("[data-term-ch]");
+    if(ch){ termsState.ch = ch.getAttribute("data-term-ch"); renderTermsPage(); }
+  });
 
   /* ---------- reset ---------- */
   function resetGame(){
@@ -4072,18 +4355,24 @@
     save();
     if(cloud.user && cloud.ready){ clearTimeout(cloud.timer); pushCloudSave(); }
     closeOv();
-    renderAll();
+    showHome({top:0});
   }
   el.resetBtn.addEventListener("click", resetGame);
 
   /* ---------- keyboard ---------- */
   document.addEventListener("keydown", function(e){
-    if(!el.ov.classList.contains("on")) return;
+    if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    var root = el.ov.classList.contains("on") ? el.sheet : null;
+    if(!root){
+      var pages = [el.pageLearn, el.pageProjects, el.pageHome, el.pageCards, el.pageTerms];
+      for(var i=0;i<pages.length;i++){ if(pages[i] && !pages[i].hidden){ root = pages[i]; break; } }
+    }
+    if(!root) return;
     var key = e.key, idx = -1;
     if(key >= "1" && key <= "4") idx = key.charCodeAt(0) - 49;
     else if(/^[a-dA-D]$/.test(key)) idx = key.toLowerCase().charCodeAt(0) - 97;
     if(idx < 0) return;
-    var opts = el.sheet.querySelectorAll(".opt");
+    var opts = root.querySelectorAll(".opt");
     if(opts[idx] && !opts[idx].classList.contains("lock")){
       e.preventDefault();
       opts[idx].click();
@@ -4091,6 +4380,7 @@
   });
 
   /* ---------- init ---------- */
+  setPageHead({kicker:"主页 / 9 章 38 关", title:"今日任务", actions:[{label:"主菜单", fn:showMenu}]});
   checkAch();
   renderAll();
   saveLocal();
