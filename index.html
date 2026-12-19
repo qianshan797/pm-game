@@ -49,6 +49,103 @@
   .sn-item.on .sn-body em{color:var(--accent)}
   .nav-fab,.nav-scrim{display:none}
 
+  /* ---------- 主菜单 ---------- */
+  .menu-screen{
+    display:none;min-height:100vh;padding:38px 24px 34px;
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(26,23,20,.07) .6px,transparent .6px);
+    background-size:7px 7px;
+  }
+  body.in-menu .menu-screen{display:block}
+  body.in-menu .shell,body.in-menu .nav-fab,body.in-menu .nav-scrim{display:none!important}
+  .menu-inner{max-width:780px;margin:0 auto}
+  .menu-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+  .menu-brand{font-size:16px;font-weight:600;letter-spacing:.01em}
+  .menu-brand em{font:500 9.5px/1 var(--mono);font-style:normal;letter-spacing:.16em;color:var(--muted);margin-left:10px}
+  .menu-stamp{font:500 10px/1.6 var(--mono);letter-spacing:.08em;color:var(--muted);text-align:right}
+  .menu-title{margin:32px 0 10px;font-size:clamp(30px,7vw,46px);line-height:1.16;font-weight:600;letter-spacing:-.02em}
+  .menu-sub{margin:0 0 24px;font-size:13.5px;line-height:1.7;color:var(--ink-2);max-width:46ch}
+  .menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .menu-card{
+    --rot:0deg;position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+    min-height:132px;padding:15px 14px 13px;background:rgba(255,253,248,.55);
+    border:1.5px solid var(--ink);
+    border-radius:18px 4px 16px 5px/5px 16px 3px 18px;
+    box-shadow:2px 3px 0 rgba(26,23,20,.10);
+    transform:rotate(var(--rot));
+    transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,border-color .18s,background .18s;
+    animation:menuCardIn .42s cubic-bezier(.2,.8,.2,1) backwards;
+  }
+  .menu-card:nth-child(1){--rot:-.5deg}
+  .menu-card:nth-child(2){--rot:.4deg;animation-delay:40ms}
+  .menu-card:nth-child(3){--rot:.3deg;animation-delay:80ms}
+  .menu-card:nth-child(4){--rot:-.35deg;animation-delay:120ms}
+  .menu-card:nth-child(5){--rot:.45deg;animation-delay:160ms}
+  .menu-card:nth-child(6){--rot:-.4deg;animation-delay:200ms}
+  .menu-card:hover{transform:translateY(-3px) rotate(0);border-color:var(--accent);background:rgba(255,253,248,.92);
+    box-shadow:3px 6px 0 rgba(196,68,42,.16)}
+  .menu-card:active{transform:translateY(0) rotate(0);box-shadow:1px 1px 0 rgba(26,23,20,.12)}
+  .menu-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .menu-card::after{
+    content:"";position:absolute;inset:3px -2px -2px 2px;pointer-events:none;
+    border:1px solid rgba(26,23,20,.22);border-radius:4px 16px 5px 14px/14px 4px 16px 5px;
+    transition:border-color .18s;
+  }
+  .menu-card:hover::after{border-color:rgba(196,68,42,.38)}
+  .menu-card.exit::after{border-color:rgba(26,23,20,.13);border-style:dashed}
+  .mc-ico{color:var(--ink);line-height:0}
+  .mc-ico svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+  .mc-num{position:absolute;right:10px;top:9px;width:19px;height:19px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);border-radius:50%;font:500 9.5px/1 var(--mono);color:var(--muted)}
+  .mc-body{margin-top:auto;width:100%}
+  .mc-body b{display:block;margin-top:16px;font-size:16px;font-weight:600;letter-spacing:.01em}
+  .mc-count{display:block;margin-top:3px;font:500 11px/1.4 var(--mono);font-style:normal;letter-spacing:.02em;color:var(--accent)}
+  .mc-note{display:block;margin-top:6px;font-size:11px;line-height:1.5;color:var(--muted)}
+  .menu-card.exit{border-style:dashed;background:transparent}
+  .menu-card.exit .mc-count{color:var(--muted)}
+  .menu-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;
+    font:500 10px/1.8 var(--mono);letter-spacing:.05em;color:var(--muted)}
+  .menu-foot b{color:var(--ink-2);font-weight:500}
+  @media (min-width:721px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}}
+  @media (max-width:380px){
+    .menu-screen{padding:28px 14px 28px}
+    .menu-grid{gap:9px}
+    .menu-card{min-height:122px;padding:13px 11px 11px}
+    .mc-body b{font-size:15px;margin-top:13px}
+    .mc-note{display:none}
+    .menu-title{margin-top:24px}
+    .mast-menu{display:none}
+  }
+  @keyframes menuCardIn{from{opacity:0;transform:translateY(10px) rotate(var(--rot))}to{opacity:1;transform:rotate(var(--rot))}}
+
+  /* 退出确认与告别页 */
+  .confirm{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(20,17,15,.5);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .confirm.on{opacity:1;pointer-events:auto}
+  .confirm-box{width:min(400px,100%);background:var(--paper);border-top:2px solid var(--ink);padding:24px 22px 20px;
+    transform:translateY(8px);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+  .confirm.on .confirm-box{transform:none}
+  .confirm-box h2{margin:12px 0 8px;font-size:19px}
+  .confirm-box p{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+  .confirm-acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .confirm-acts .btn{margin-top:0}
+  .farewell{display:none;min-height:100vh;padding:72px 24px;background-color:var(--paper);
+    background-image:radial-gradient(rgba(26,23,20,.07) .6px,transparent .6px);background-size:7px 7px}
+  body.farewell-on .farewell{display:flex;align-items:center;justify-content:center}
+  body.farewell-on .menu-screen,body.farewell-on .shell,body.farewell-on .nav-fab,body.farewell-on .nav-scrim{display:none!important}
+  .farewell-box{max-width:460px;text-align:center}
+  .farewell-box h1{margin:16px 0 12px;font-size:clamp(28px,7vw,40px);line-height:1.2;letter-spacing:-.01em}
+  .farewell-box p{margin:0;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
+  .farewell-box .btn{margin-top:24px}
+  .farewell-note{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);
+    font:500 10.5px/1.8 var(--mono);letter-spacing:.03em;color:var(--muted)}
+  .mast-menu{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);padding:4px 0;border-bottom:1px solid transparent}
+  .mast-menu:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .sn-home{border-top:1px solid var(--line);margin-top:4px;padding-top:11px}
+  .panel-home{font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--muted);margin-right:12px;padding:5px 0;
+    border-bottom:1px solid transparent}
+  .panel-home:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
   /* masthead */
   .masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--ink)}
   .brand{font-size:17px;font-weight:600;letter-spacing:.01em}
@@ -459,6 +556,7 @@
   .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
   .panel-head h2{margin:8px 0 0;font-size:20px;line-height:1.35}
   .panel-close{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:17px;line-height:1;flex:none}
+  .panel-tools{display:flex;align-items:center;gap:12px;flex:none}
   .panel-sum{font:500 10.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--muted);margin-top:8px}
   .panel-sumb{color:var(--ink)}
   .task-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -695,7 +793,50 @@
   }
 </style>
 </head>
-<body>
+<body class="in-menu">
+<section class="menu-screen" id="menu" aria-label="游戏主菜单">
+  <div class="menu-inner">
+    <header class="menu-head">
+      <div class="menu-brand">产品手记<em>PM SURVIVAL</em></div>
+      <div class="menu-stamp">9 章 · 38 关 · 25 节课</div>
+    </header>
+    <h1 class="menu-title">今天，先做哪件事？</h1>
+    <p class="menu-sub">把产品判断练成肌肉记忆。从任意一个入口开始，随时都能回到这里。</p>
+    <div class="menu-grid">
+      <button class="menu-card" data-menu="daily" type="button">
+        <span class="mc-num">1</span>
+        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h1.6M6.5 4h6.5M3 8h1.6M6.5 8h6.5M3 12h1.6M6.5 12h6.5"/></svg></span>
+        <span class="mc-body"><b>今日任务</b><em class="mc-count" data-menu-count="daily">今日 0 / 5</em><span class="mc-note">签到、每日一题与今日推进</span></span>
+      </button>
+      <button class="menu-card" data-menu="learn" type="button">
+        <span class="mc-num">2</span>
+        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h3.6c.8 0 1.4.6 1.4 1.4v8.1c0-.7-.6-1.3-1.3-1.3H2.5z"/><path d="M13.5 3.5H9.9c-.8 0-1.4.6-1.4 1.4v8.1c0-.7.6-1.3 1.3-1.3h3.7z"/></svg></span>
+        <span class="mc-body"><b>学习中心</b><em class="mc-count" data-menu-count="learn">学习 0 / 25</em><span class="mc-note">按章选课，读完再做检验</span></span>
+      </button>
+      <button class="menu-card" data-menu="projects" type="button">
+        <span class="mc-num">3</span>
+        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="8.5"/><path d="M6 5V3.2h4V5M2 8.5h12"/></svg></span>
+        <span class="mc-body"><b>项目</b><em class="mc-count" data-menu-count="projects">项目 0 / 9</em><span class="mc-note">9 个等级项目，按判断评分</span></span>
+      </button>
+      <button class="menu-card" data-menu="cards" type="button">
+        <span class="mc-num">4</span>
+        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4.5" width="8" height="9"/><path d="M5.5 2.5h8v9"/></svg></span>
+        <span class="mc-body"><b>知识卡</b><em class="mc-count" data-menu-count="cards">知识卡 0 / 38</em><span class="mc-note">通关解锁，复盘当清单</span></span>
+      </button>
+      <button class="menu-card" data-menu="terms" type="button">
+        <span class="mc-num">5</span>
+        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.8-4 2.8z"/></svg></span>
+        <span class="mc-body"><b>术语库</b><em class="mc-count" data-menu-count="terms">术语 0 / 60</em><span class="mc-note">把行话翻译成人话</span></span>
+      </button>
+      <button class="menu-card exit" data-menu="exit" type="button">
+        <span class="mc-num">6</span>
+        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5H3.5v11h6M7 8h6.5M11 5.5 13.5 8 11 10.5"/></svg></span>
+        <span class="mc-body"><b>退出游戏</b><em class="mc-count">保存并离开</em><span class="mc-note">会先确认一次</span></span>
+      </button>
+    </div>
+    <div class="menu-foot"><span>点卡片开始，键盘按 <b>1-6</b> 也可以选择</span><span>进度自动云端同步</span></div>
+  </div>
+</section>
 <div class="shell">
   <nav class="sidenav" id="sidenav" aria-label="快捷入口">
     <div class="sn-head"><span>快捷入口</span><button class="sn-close" id="navClose" aria-label="收起">×</button></div>
@@ -719,11 +860,16 @@
       <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.8-4 2.8z"/></svg></span>
       <span class="sn-body"><b>术语库</b><em data-count="terms">0 / 60</em></span>
     </button>
+    <button class="sn-item sn-home" id="navHome">
+      <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.1h-3.8v-3.6H6.3v3.6H2.5z"/></svg></span>
+      <span class="sn-body"><b>主菜单</b><em>回到入口</em></span>
+    </button>
   </nav>
   <div class="wrap">
   <header class="masthead">
     <div class="brand">产品手记<em>PM SURVIVAL</em></div>
     <div class="mast-actions">
+      <button class="mast-menu" id="menuBtn">主菜单</button>
       <button class="learn-cta" id="learnBtn">学习</button>
       <span class="sync-pill" id="syncPill" title="云端存档状态"><i class="dot"></i><span id="syncLabel">云端</span></span>
       <button class="checkin" id="checkin">签到 +20</button>
@@ -754,6 +900,7 @@
   <main id="board"></main>
 
   <footer class="foot">
+    <button id="footMenu">主菜单</button>
     <button id="resetBtn">重置存档</button>
   </footer>
   </div>
@@ -763,6 +910,28 @@
   <em>快捷</em>
 </button>
 <div class="nav-scrim" id="navScrim"></div>
+
+<div class="confirm" id="exitConfirm" role="dialog" aria-modal="true" aria-label="退出游戏确认">
+  <div class="confirm-box">
+    <div class="eyebrow">退出游戏</div>
+    <h2>要离开这次实验吗？</h2>
+    <p>当前进度已保存在本地，并会继续同步到云端。下次打开会从主菜单开始。</p>
+    <div class="confirm-acts">
+      <button class="btn" id="exitYes">确认退出</button>
+      <button class="btn ghost" id="exitNo">继续玩</button>
+    </div>
+  </div>
+</div>
+
+<section class="farewell" id="farewell">
+  <div class="farewell-box">
+    <div class="eyebrow">PM SURVIVAL / 本次实验结束</div>
+    <h1>下次见，产品经理。</h1>
+    <p>进度已经保存，云端同步会继续完成。想继续练判断力，随时回来。</p>
+    <button class="btn" data-home>返回主菜单</button>
+    <p class="farewell-note" id="exitNote">如果这个标签页没有自动关闭，是浏览器拦截了网页关闭窗口的行为，请手动关闭标签页。</p>
+  </div>
+</section>
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="term-back" id="termBack"></div>
@@ -907,6 +1076,14 @@
     navFab: document.getElementById("navFab"),
     navScrim: document.getElementById("navScrim"),
     navClose: document.getElementById("navClose"),
+    navHome: document.getElementById("navHome"),
+    menu: document.getElementById("menu"),
+    menuBtn: document.getElementById("menuBtn"),
+    footMenu: document.getElementById("footMenu"),
+    exitConfirm: document.getElementById("exitConfirm"),
+    exitYes: document.getElementById("exitYes"),
+    exitNo: document.getElementById("exitNo"),
+    farewell: document.getElementById("farewell"),
     resetBtn: document.getElementById("resetBtn"),
     syncPill: document.getElementById("syncPill"),
     syncLabel: document.getElementById("syncLabel"),
@@ -1470,6 +1647,11 @@
       var node = el.sidenav.querySelector('[data-count="' + k + '"]');
       if(node) node.textContent = counts[k];
     }
+    var menuLabel = {daily:"今日", learn:"学习", projects:"项目", cards:"知识卡", terms:"术语"};
+    for(var m in menuLabel){
+      var mc = document.querySelector('[data-menu-count="' + m + '"]');
+      if(mc) mc.textContent = menuLabel[m] + " " + counts[m];
+    }
   }
   function setNavActive(key){
     navActive = key || "";
@@ -1674,11 +1856,45 @@
     if(navActive === "learn" || navActive === "cards" || navActive === "terms") setNavActive("");
   }
 
+  /* ---------- 主菜单 ---------- */
+  function showMenu(){
+    setSideNav(false);
+    closeOv();
+    closePanelNode(el.panelProjects, true);
+    setNavActive("");
+    el.exitConfirm.classList.remove("on");
+    el.farewell.hidden = true;
+    document.body.classList.remove("farewell-on");
+    document.body.classList.add("in-menu");
+    window.scrollTo(0, 0);
+  }
+  function enterGame(){
+    document.body.classList.remove("in-menu");
+  }
+  function openExitConfirm(){
+    el.exitConfirm.classList.add("on");
+    el.exitNo.focus();
+  }
+  function closeExitConfirm(){
+    el.exitConfirm.classList.remove("on");
+  }
+  function confirmExit(){
+    el.exitConfirm.classList.remove("on");
+    document.body.classList.remove("in-menu");
+    document.body.classList.add("farewell-on");
+    el.farewell.hidden = false;
+    save();
+    try{ window.close(); }catch(e){}
+    var home = el.farewell.querySelector("[data-home]");
+    if(home) home.focus();
+  }
+
   el.ov.addEventListener("click", function(e){
     if(e.target === el.ov && !el.sheet.querySelector(".res")) closeOv();
   });
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
+    if(el.exitConfirm.classList.contains("on")){ closeExitConfirm(); return; }
     if(el.sidenav.classList.contains("open")){ setSideNav(false); return; }
     if(el.panelProjects.classList.contains("on")){ closePanelNode(el.panelProjects); return; }
     if(el.termPop.classList.contains("on")){ closeTerm(); return; }
@@ -1691,6 +1907,7 @@
   var lastChapterSeen = null;
 
   el.sheet.addEventListener("click", function(e){
+    if(e.target.closest("[data-home]")){ showMenu(); return; }
     var go = e.target.closest("[data-learn-ch]");
     if(!go) return;
     var ch = parseInt(go.getAttribute("data-learn-ch"), 10);
@@ -2668,7 +2885,8 @@
   function panelShell(kicker, title, sum, body){
     return '<div class="panel-box"><div class="panel-head"><div><div class="eyebrow">' + kicker +
       '</div><h2>' + title + '</h2><div class="panel-sum">' + sum + '</div></div>' +
-      '<button class="panel-close" data-close aria-label="关闭">×</button></div>' + body + '</div>';
+      '<div class="panel-tools"><button class="panel-home" data-home>主菜单</button>' +
+      '<button class="panel-close" data-close aria-label="关闭">×</button></div></div>' + body + '</div>';
   }
   function taskRowHTML(id, name, desc, expText, action, disabled, done){
     var amount = S.tasks.amounts && S.tasks.amounts[id];
@@ -3049,7 +3267,8 @@
         '<div class="cc-bar"><i style="width:' + pp + '%"></i></div>' +
         '<span class="cc-go">' + (n ? (p === n ? '已全部通过 · 复习 →' : '进入章节 →') : '课程筹备中') + '</span></button>';
     });
-    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>';
+    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>' +
+      '<button class="btn ghost" data-home style="margin-top:18px;margin-left:8px">主菜单</button>';
     el.sheet.innerHTML = h;
     openOv();
     el.sheet.querySelectorAll('[data-learn-open]').forEach(function(btn){
@@ -3101,7 +3320,8 @@
         '<div style="text-align:right"><div class="lr-state ' + (done ? 'ok' : '') + '">' + state + '</div>' +
         '<button class="lesson-go" data-lesson-open="' + l.id + '">' + (done ? '复习' : '学习') + '</button></div></div>';
     });
-    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>';
+    h += '</div><button class="btn ghost" id="closeLearn" style="margin-top:18px">收起</button>' +
+      '<button class="btn ghost" data-home style="margin-top:18px;margin-left:8px">主菜单</button>';
     el.sheet.innerHTML = h;
     openOv();
     el.sheet.querySelectorAll('[data-lesson-open]').forEach(function(btn){
@@ -3168,6 +3388,7 @@
       '<div class="lesson-acts"><button class="btn" data-lesson-quiz>开始检验</button>' +
       '<button class="btn ghost" data-lesson-chapter>返回本章</button>' +
       '<button class="btn ghost" data-lesson-center>学习中心</button>' +
+      '<button class="btn ghost" data-home>主菜单</button>' +
       (lessonCtx.levelId ? '<button class="btn ghost" data-lesson-back>回到关卡</button>' : '') +
       '</div>';
     el.sheet.innerHTML = h;
@@ -3353,6 +3574,7 @@
         '<button class="btn" data-lesson-center>返回学习中心</button>' +
         '<button class="btn ghost" data-lesson-review>回去复习</button>' +
         '<button class="btn ghost" data-lesson-retry>再测一次</button>' +
+        '<button class="btn ghost" data-home>主菜单</button>' +
         (lessonCtx.levelId ? '<button class="btn ghost" data-lesson-back>回到关卡</button>' : '') +
       '</div>' + reviewHTML;
     el.sheet.innerHTML = h;
@@ -3739,8 +3961,43 @@
   /* ---------- daily / project entries ---------- */
   el.checkin.addEventListener("click", doCheckin);
   el.learnBtn.addEventListener("click", function(){ openLearnCenter({}); });
+  el.menuBtn.addEventListener("click", showMenu);
+  el.footMenu.addEventListener("click", showMenu);
+  el.navHome.addEventListener("click", showMenu);
+  el.exitYes.addEventListener("click", confirmExit);
+  el.exitNo.addEventListener("click", closeExitConfirm);
+  el.exitConfirm.addEventListener("click", function(e){
+    if(e.target === el.exitConfirm) closeExitConfirm();
+  });
+  el.farewell.addEventListener("click", function(e){
+    if(e.target.closest("[data-home]")) showMenu();
+  });
+  el.menu.addEventListener("click", function(e){
+    var card = e.target.closest("[data-menu]");
+    if(!card) return;
+    var key = card.getAttribute("data-menu");
+    if(key === "exit"){ openExitConfirm(); return; }
+    enterGame();
+    if(key === "daily"){
+      window.scrollTo(0, 0);
+      setTimeout(syncNavActive, 0);
+    } else if(key === "learn"){ openLearnCenter({}); }
+    else if(key === "projects"){ openProjectsPanel(); }
+    else if(key === "cards"){ openCardsPanel(); }
+    else if(key === "terms"){ openTermsPanel(); }
+  });
+  document.addEventListener("keydown", function(e){
+    if(!document.body.classList.contains("in-menu")) return;
+    if(el.exitConfirm.classList.contains("on")) return;
+    if(e.key >= "1" && e.key <= "6"){
+      var cards = el.menu.querySelectorAll("[data-menu]");
+      var idx = parseInt(e.key, 10) - 1;
+      if(cards[idx]){ e.preventDefault(); cards[idx].click(); }
+    }
+  });
   [el.panelProjects].forEach(function(panel){
     panel.addEventListener("click", function(e){
+      if(e.target.closest("[data-home]")){ showMenu(); return; }
       if(e.target === panel || e.target.closest("[data-close]")) closePanelNode(panel);
     });
   });
@@ -3766,7 +4023,8 @@
         h += '<div class="card locked"><div class="card-t">未解锁<i>?</i></div><p>通关「' + src.title + "」后解锁</p></div>";
       }
     }
-    h += '</div><button class="btn" id="closeCards">收起</button>';
+    h += '</div><button class="btn" id="closeCards">收起</button>' +
+      '<button class="btn ghost" data-home style="margin-left:8px">主菜单</button>';
     el.sheet.innerHTML = h;
     document.getElementById("closeCards").addEventListener("click", closeOv);
     openOv();
@@ -3798,7 +4056,8 @@
              (unlocked ? label : "通关解锁") + "</span></button>";
       });
     });
-    h += '</div><button class="btn" id="closeTerms">收起</button>';
+    h += '</div><button class="btn" id="closeTerms">收起</button>' +
+      '<button class="btn ghost" data-home style="margin-left:8px">主菜单</button>';
     el.sheet.innerHTML = h;
     document.getElementById("closeTerms").addEventListener("click", closeOv);
     openOv();
