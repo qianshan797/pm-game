@@ -179,7 +179,6 @@
     transition:border-color .18s;
   }
   .menu-card:hover::after{border-color:rgba(196,68,42,.38)}
-  .menu-card.exit::after{border-color:rgba(26,23,20,.13);border-style:dashed}
   .mc-ico{color:var(--ink);line-height:0}
   .mc-ico svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
   .mc-num{position:absolute;right:10px;top:9px;width:19px;height:19px;display:flex;align-items:center;justify-content:center;
@@ -188,12 +187,23 @@
   .mc-body b{display:block;margin-top:16px;font-size:16px;font-weight:600;letter-spacing:.01em}
   .mc-count{display:block;margin-top:3px;font:500 11px/1.4 var(--mono);font-style:normal;letter-spacing:.02em;color:var(--accent)}
   .mc-note{display:block;margin-top:6px;font-size:11px;line-height:1.5;color:var(--muted)}
-  .menu-card.exit{border-style:dashed;background:transparent}
-  .menu-card.exit .mc-count{color:var(--muted)}
-  .menu-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;
+  /* 六格下方的说明与退出：与卡片网格同列，退出按钮落在最后一列 */
+  .menu-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center;margin-top:14px}
+  .mb-hint{grid-column:1 / -1;display:flex;flex-direction:column;gap:2px;
     font:500 10px/1.8 var(--mono);letter-spacing:.05em;color:var(--muted)}
-  .menu-foot b{color:var(--ink-2);font-weight:500}
-  @media (min-width:721px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}}
+  .mb-hint b{color:var(--ink-2);font-weight:500}
+  .menu-exit{grid-column:1 / -1;justify-self:end;align-self:center;
+    font:500 10.5px/1 var(--mono);letter-spacing:.05em;color:var(--muted);
+    padding:7px 2px;border-bottom:1px solid transparent;
+    transition:color .16s,border-color .16s}
+  .menu-exit:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .menu-exit:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media (min-width:721px){
+    .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+    .menu-bottom{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+    .mb-hint{grid-column:1 / span 2}
+    .menu-exit{grid-column:3;justify-self:end}
+  }
   @media (max-width:380px){
     .menu-screen{padding:28px 14px 28px}
     .menu-grid{gap:9px}
@@ -900,28 +910,31 @@
         <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h3.6c.8 0 1.4.6 1.4 1.4v8.1c0-.7-.6-1.3-1.3-1.3H2.5z"/><path d="M13.5 3.5H9.9c-.8 0-1.4.6-1.4 1.4v8.1c0-.7.6-1.3 1.3-1.3h3.7z"/></svg></span>
         <span class="mc-body"><b>学习中心</b><em class="mc-count" data-menu-count="learn">学习 0 / 25</em><span class="mc-note">按章选课，读完再做检验</span></span>
       </button>
-      <button class="menu-card" data-menu="projects" type="button">
+      <button class="menu-card" data-menu="main" type="button">
         <span class="mc-num">3</span>
+        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4 6 2.8l4 1.5 3.5-1.4v9.3L10 13.5 6 12l-3.5 1.3z"/><path d="M6 2.8v9.2M10 4.3v9.2"/></svg></span>
+        <span class="mc-body"><b>主线实战</b><em class="mc-count" data-menu-count="main">主线 0 / 38</em><span class="mc-note">9 章 38 关，按顺序解锁</span></span>
+      </button>
+      <button class="menu-card" data-menu="projects" type="button">
+        <span class="mc-num">4</span>
         <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="8.5"/><path d="M6 5V3.2h4V5M2 8.5h12"/></svg></span>
         <span class="mc-body"><b>项目</b><em class="mc-count" data-menu-count="projects">项目 0 / 9</em><span class="mc-note">9 个等级项目，按判断评分</span></span>
       </button>
       <button class="menu-card" data-menu="cards" type="button">
-        <span class="mc-num">4</span>
+        <span class="mc-num">5</span>
         <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4.5" width="8" height="9"/><path d="M5.5 2.5h8v9"/></svg></span>
         <span class="mc-body"><b>知识卡</b><em class="mc-count" data-menu-count="cards">知识卡 0 / 38</em><span class="mc-note">通关解锁，复盘当清单</span></span>
       </button>
       <button class="menu-card" data-menu="terms" type="button">
-        <span class="mc-num">5</span>
+        <span class="mc-num">6</span>
         <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.8-4 2.8z"/></svg></span>
         <span class="mc-body"><b>术语库</b><em class="mc-count" data-menu-count="terms">术语 0 / 60</em><span class="mc-note">把行话翻译成人话</span></span>
       </button>
-      <button class="menu-card exit" data-menu="exit" type="button">
-        <span class="mc-num">6</span>
-        <span class="mc-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5H3.5v11h6M7 8h6.5M11 5.5 13.5 8 11 10.5"/></svg></span>
-        <span class="mc-body"><b>退出游戏</b><em class="mc-count">保存并离开</em><span class="mc-note">会先确认一次</span></span>
-      </button>
     </div>
-    <div class="menu-foot"><span>点卡片开始，键盘按 <b>1-6</b> 也可以选择</span><span>进度自动云端同步</span></div>
+    <div class="menu-bottom">
+      <div class="mb-hint"><span>点卡片开始，键盘按 <b>1-6</b> 也可以选择</span><span>进度自动云端同步</span></div>
+      <button class="menu-exit" data-menu="exit" type="button">退出游戏</button>
+    </div>
   </div>
 </section>
 <div class="shell">
@@ -934,6 +947,10 @@
     <button class="sn-item" data-nav="learn">
       <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h3.6c.8 0 1.4.6 1.4 1.4v8.1c0-.7-.6-1.3-1.3-1.3H2.5z"/><path d="M13.5 3.5H9.9c-.8 0-1.4.6-1.4 1.4v8.1c0-.7.6-1.3 1.3-1.3h3.7z"/></svg></span>
       <span class="sn-body"><b>学习中心</b><em data-count="learn">0 / 25</em></span>
+    </button>
+    <button class="sn-item" data-nav="main">
+      <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4 6 2.8l4 1.5 3.5-1.4v9.3L10 13.5 6 12l-3.5 1.3z"/><path d="M6 2.8v9.2M10 4.3v9.2"/></svg></span>
+      <span class="sn-body"><b>主线实战</b><em data-count="main">0 / 38</em></span>
     </button>
     <button class="sn-item" data-nav="projects">
       <span class="sn-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="8.5"/><path d="M6 5V3.2h4V5M2 8.5h12"/></svg></span>
@@ -969,8 +986,6 @@
   </div>
 
   <div class="page" id="pageHome">
-  <p class="lede">九章三十八关，从读需求、写方案、推落地，到看数据、做增长、做一版游戏。每关先看条件，再做一次选择，最后看到你放弃了什么、凭什么、代价落在谁身上。</p>
-
   <section class="hud">
     <div class="hud-top">
       <div>
@@ -989,7 +1004,10 @@
   </section>
 
   <section class="daily" id="dailyBoard" aria-label="今日任务"></section>
+  </div>
 
+  <div class="page" id="pageMain" hidden>
+  <p class="lede">九章三十八关，从读需求、写方案、推落地，到看数据、做增长、做一版游戏。每关先看条件，再做一次选择，最后看到你放弃了什么、凭什么、代价落在谁身上。</p>
   <main id="board"></main>
   </div>
 
@@ -1171,6 +1189,7 @@
     learnBtn: document.getElementById("learnBtn"),
     dailyBoard: document.getElementById("dailyBoard"),
     pageHome: document.getElementById("pageHome"),
+    pageMain: document.getElementById("pageMain"),
     pageLearn: document.getElementById("pageLearn"),
     pageProjects: document.getElementById("pageProjects"),
     pageCards: document.getElementById("pageCards"),
@@ -1747,6 +1766,7 @@
     var counts = {
       daily: dailyDone + " / 5",
       learn: lessonProgress() + " / " + LESSONS.length,
+      main: S.cleared.length + " / " + LEVELS.length,
       projects: info.passed + " / 9",
       cards: unlockedCards + " / " + CARDS.length,
       terms: learnedTerms + " / " + GLOSSARY.length
@@ -1755,7 +1775,7 @@
       var node = el.sidenav.querySelector('[data-count="' + k + '"]');
       if(node) node.textContent = counts[k];
     }
-    var menuLabel = {daily:"今日", learn:"学习", projects:"项目", cards:"知识卡", terms:"术语"};
+    var menuLabel = {daily:"今日", learn:"学习", main:"主线", projects:"项目", cards:"知识卡", terms:"术语"};
     for(var m in menuLabel){
       var mc = document.querySelector('[data-menu-count="' + m + '"]');
       if(mc) mc.textContent = menuLabel[m] + " " + counts[m];
@@ -1788,6 +1808,7 @@
     setSideNav(false);
     if(key === "daily") showHome();
     else if(key === "learn") openLearnCenter({});
+    else if(key === "main") showMain();
     else if(key === "projects") openProjectsPanel();
     else if(key === "cards") openCardsPanel();
     else if(key === "terms") openTermsPanel();
@@ -1994,7 +2015,7 @@
     var module = opts.module || moduleOfView(key);
     VIEW_KEY = key;
     enterGame();
-    var roots = {home:el.pageHome, learn:el.pageLearn, projects:el.pageProjects, cards:el.pageCards, terms:el.pageTerms};
+    var roots = {home:el.pageHome, main:el.pageMain, learn:el.pageLearn, projects:el.pageProjects, cards:el.pageCards, terms:el.pageTerms};
     for(var k in roots){ if(roots[k]) roots[k].hidden = (k !== module); }
     if(module === "home"){
       setNavActive("daily");
@@ -2023,8 +2044,21 @@
     opts = opts || {};
     saveViewScroll();
     renderAll();
-    setPageHead({kicker:"主页 / 9 章 38 关", title:"今日任务", actions:[{label:"主菜单", fn:showMenu}]});
+    setPageHead({kicker:"主页 / 今日任务", title:"今日任务", actions:[
+      {label:"主线实战", fn:function(){ showMain({top:0}); }},
+      {label:"主菜单", fn:showMenu}
+    ]});
     showView("home", opts.top !== undefined ? {top:opts.top} : {});
+  }
+  function showMain(opts){
+    opts = opts || {};
+    saveViewScroll();
+    renderAll();
+    setPageHead({kicker:"主线实战 / 已通关 " + S.cleared.length + " / " + LEVELS.length, title:"9 章 38 关", actions:[
+      {label:"今日任务", fn:function(){ showHome({top:0}); }},
+      {label:"主菜单", fn:showMenu}
+    ]});
+    showView("main", opts.top !== undefined ? {top:opts.top} : {});
   }
   function openExitConfirm(){
     el.exitConfirm.classList.add("on");
@@ -2327,7 +2361,7 @@
   var dlgTimer = null;
   function activeRoot(){
     if(el.ov.classList.contains("on")) return el.sheet;
-    var pages = [el.pageLearn, el.pageProjects, el.pageCards, el.pageTerms, el.pageHome];
+    var pages = [el.pageMain, el.pageLearn, el.pageProjects, el.pageCards, el.pageTerms, el.pageHome];
     for(var i=0;i<pages.length;i++){ if(pages[i] && !pages[i].hidden) return pages[i]; }
     return el.sheet;
   }
@@ -3571,7 +3605,7 @@
     if(!id) return;
     var lv = levelById(id);
     if(lv){
-      showHome();
+      showMain();
       setTimeout(function(){ startLevel(lv); }, reducedMotion() ? 0 : 80);
     }
   }
@@ -4162,6 +4196,7 @@
     if(key === "daily"){
       showHome({top:0});
     } else if(key === "learn"){ openLearnCenter({}); }
+    else if(key === "main"){ showMain({top:0}); }
     else if(key === "projects"){ openProjectsPanel(); }
     else if(key === "cards"){ openCardsPanel(); }
     else if(key === "terms"){ openTermsPanel(); }
@@ -4170,7 +4205,7 @@
     if(!document.body.classList.contains("in-menu")) return;
     if(el.exitConfirm.classList.contains("on")) return;
     if(e.key >= "1" && e.key <= "6"){
-      var cards = el.menu.querySelectorAll("[data-menu]");
+      var cards = el.menu.querySelectorAll(".menu-grid [data-menu]");
       var idx = parseInt(e.key, 10) - 1;
       if(cards[idx]){ e.preventDefault(); cards[idx].click(); }
     }
@@ -4364,7 +4399,7 @@
     if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     var root = el.ov.classList.contains("on") ? el.sheet : null;
     if(!root){
-      var pages = [el.pageLearn, el.pageProjects, el.pageHome, el.pageCards, el.pageTerms];
+      var pages = [el.pageMain, el.pageLearn, el.pageProjects, el.pageHome, el.pageCards, el.pageTerms];
       for(var i=0;i<pages.length;i++){ if(pages[i] && !pages[i].hidden){ root = pages[i]; break; } }
     }
     if(!root) return;
@@ -4380,7 +4415,10 @@
   });
 
   /* ---------- init ---------- */
-  setPageHead({kicker:"主页 / 9 章 38 关", title:"今日任务", actions:[{label:"主菜单", fn:showMenu}]});
+  setPageHead({kicker:"主页 / 今日任务", title:"今日任务", actions:[
+    {label:"主线实战", fn:function(){ showMain({top:0}); }},
+    {label:"主菜单", fn:showMenu}
+  ]});
   checkAch();
   renderAll();
   saveLocal();
