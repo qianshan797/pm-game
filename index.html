@@ -892,6 +892,80 @@
     .mast-actions{gap:7px}
     .sync-pill{font-size:10.5px}
   }
+
+  /* ---------- 桌面宽屏适配：1024px 起加宽容器与排版，移动端不受影响 ---------- */
+  @media (min-width:1024px){
+    .shell{max-width:1440px;padding:0 24px;gap:28px}
+    .wrap{max-width:1180px;padding:30px 0 80px}
+    .sidenav{width:168px;margin-top:30px;top:22px;padding:12px 0 10px}
+    .sn-head{padding:0 13px 10px}
+    .sn-item{padding:12px 12px;gap:10px}
+    .sn-ico{width:17px;height:17px}
+    .sn-ico svg{width:16.5px;height:16.5px}
+    .sn-body b{font-size:12.5px}
+    .sn-body em{font-size:10px}
+    .sn-home{margin-top:5px;padding-top:12px}
+    .brand{font-size:17px}
+    .masthead{padding-bottom:16px}
+    .page-head{padding:18px 0 13px;margin-bottom:20px}
+    .page-head h1{font-size:26px}
+    .ph-btn{padding:9px 14px;font-size:11.5px}
+    .ch-title{font-size:21px}
+    .ch-note{font-size:13.5px}
+    .level{grid-template-columns:38px 1fr auto;gap:16px;padding:17px 0}
+    .level .lt{font-size:15.5px}
+    .level .ls{font-size:13.2px}
+    .level .lstate{font-size:11.5px}
+    .task-row{padding:16px 0}
+    .task-name{font-size:14.5px}
+    .task-desc{font-size:12.5px}
+    .proj-row{padding:16px 0}
+    .proj-row h3{font-size:15.5px}
+    .lesson-row{padding:15px 0}
+    .lesson-row h3{font-size:15.5px}
+    .lesson-row p{font-size:12.5px}
+    .course-card{padding:16px}
+    .course-card h3{font-size:16px}
+    .course-card p{font-size:12px}
+    .detail-wrap{max-width:760px}
+    .lesson-concepts,.lesson-goal,.pre-hint,.lesson-acts{max-width:940px}
+    .lesson-today,.learn-today{max-width:940px}
+    .lc-plain{font-size:14px}
+    .lc-row{font-size:13px}
+    .qtext{font-size:17px}
+    .page .card{padding:15px 16px 16px}
+
+    /* 主菜单：更宽的内容容器 + 更大的六格卡片 */
+    .menu-screen{padding:48px 32px 42px}
+    .menu-inner{max-width:1160px}
+    .menu-head{padding-bottom:14px}
+    .menu-brand{font-size:18px}
+    .menu-stamp{font-size:10.5px}
+    .menu-title{font-size:clamp(38px,4.6vw,58px);margin:38px 0 12px}
+    .menu-sub{font-size:15px;line-height:1.75;max-width:56ch;margin-bottom:32px}
+    .menu-grid{gap:20px}
+    .menu-card{min-height:200px;padding:22px 22px 20px}
+    .mc-ico svg{width:38px;height:38px}
+    .mc-num{width:23px;height:23px;right:13px;top:12px;font-size:10.5px}
+    .mc-body b{font-size:21px;margin-top:24px}
+    .mc-count{font-size:12.5px;margin-top:5px}
+    .mc-note{font-size:12.5px;line-height:1.6;margin-top:8px}
+    .menu-bottom{gap:20px;margin-top:20px}
+    .mb-hint{font-size:10.5px}
+    .menu-exit{min-height:42px;padding:11px 18px;font-size:13px;gap:8px}
+    .menu-exit svg{width:15px;height:15px}
+  }
+  @media (min-width:1280px){
+    .shell{padding:0 32px;gap:32px}
+    .sidenav{width:186px}
+    .sn-item{padding:13px 14px}
+    .sn-body b{font-size:13px}
+    .wrap{max-width:1180px}
+    .learn-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .page .cards,.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .menu-screen{padding:56px 32px 46px}
+    .menu-grid{gap:22px}
+  }
 </style>
 </head>
 <body class="in-menu">
