@@ -193,10 +193,14 @@
     font:500 10px/1.8 var(--mono);letter-spacing:.05em;color:var(--muted)}
   .mb-hint b{color:var(--ink-2);font-weight:500}
   .menu-exit{grid-column:1 / -1;justify-self:end;align-self:center;
-    font:500 10.5px/1 var(--mono);letter-spacing:.05em;color:var(--muted);
-    padding:7px 2px;border-bottom:1px solid transparent;
-    transition:color .16s,border-color .16s}
-  .menu-exit:hover{color:var(--accent);border-bottom-color:var(--accent)}
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:38px;padding:9px 15px;border:1px solid rgba(26,23,20,.26);border-radius:999px;
+    background:rgba(255,253,248,.5);font:500 12.5px/1 var(--sans);letter-spacing:.02em;color:var(--ink-2);
+    transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+  .menu-exit svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+  .menu-exit:hover{background:#FFFDF8;border-color:var(--ink);color:var(--ink);
+    box-shadow:1px 2px 0 rgba(26,23,20,.10);transform:translateY(-1px)}
+  .menu-exit:active{transform:none;box-shadow:none;background:var(--paper-2)}
   .menu-exit:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   @media (min-width:721px){
     .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
@@ -933,7 +937,7 @@
     </div>
     <div class="menu-bottom">
       <div class="mb-hint"><span>点卡片开始，键盘按 <b>1-6</b> 也可以选择</span><span>进度自动云端同步</span></div>
-      <button class="menu-exit" data-menu="exit" type="button">退出游戏</button>
+      <button class="menu-exit" data-menu="exit" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5H3.5v11h6M7 8h6.5M11 5.5 13.5 8 11 10.5"/></svg>退出游戏</button>
     </div>
   </div>
 </section>
