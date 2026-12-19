@@ -1210,11 +1210,6 @@
     }
     if(!S.tasks.done || typeof S.tasks.done !== "object") S.tasks.done = {};
     if(!S.tasks.amounts || typeof S.tasks.amounts !== "object") S.tasks.amounts = {};
-    // 旧「术语快问」当天已完成：顺延为「今日一课」完成态，不重复发经验
-    if(S.tasks.done.terms !== undefined && S.tasks.done.lesson === undefined){
-      S.tasks.done.lesson = S.tasks.done.terms;
-      S.tasks.amounts.lesson = S.tasks.amounts.terms || 0;
-    }
     if(d > (S.lastSeen||"")) S.lastSeen = d;
   }
   function dailyCap(){ return levelInfo(S).lv >= 4 ? (PROG.daily.cap || 100) : (PROG.daily.capBeforeLv4 || 85); }
