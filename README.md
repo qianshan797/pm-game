@@ -210,6 +210,7 @@ python3 -m http.server 8080
   ├─ 存档与迁移      normalizeSave、saveLocal、save
   ├─ 云存档          Supabase 静默登录、加载、700ms 防抖 upsert
   ├─ 人物与对话      CHARS、avatarSVG、dialogueHTML、startDialogueText
+  ├─ 今日一课        LESSONS、TERM_LIFE、课程阅读、5 题检验、成绩存档
   ├─ 关卡流程        renderScene、renderQuiz、结算、复盘重判
   ├─ 日常任务        五任务、经验上限、券与称号
   ├─ 等级项目        9 个项目、评分、升级与解锁
