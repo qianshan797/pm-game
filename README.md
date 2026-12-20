@@ -5,10 +5,33 @@
 [![在线试玩](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-qianshan797.github.io%2Fpm--game-C4442A?style=for-the-badge)](https://qianshan797.github.io/pm-game/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-built-1A1714?style=flat-square)](https://qianshan797.github.io/pm-game/)
 [![单文件](https://img.shields.io/badge/%E5%8D%95%E6%96%87%E4%BB%B6-HTML%20%2B%20CSS%20%2B%20JS-7A7469?style=flat-square)](./index.html)
+[![俞军版](https://img.shields.io/badge/%E4%BF%9E%E5%86%9B%E7%89%88-%E4%BF%9E%E5%86%9B%E4%BA%A7%E5%93%81%E6%96%B9%E6%B3%95%E8%AE%BA-1A1714?style=flat-square)](https://qianshan797.github.io/pm-game/yujun/)
 
-## 在线试玩
+## 两个版本，各自独立
+
+同一个仓库里现在有两个可直接玩的单文件版本，共用一套引擎、视觉、人物、动效与模块结构，内容与章节各自独立：
+
+| 版本 | 线上入口 | 内容规模 | 存档位置 |
+| --- | --- | --- | --- |
+| 产品手记 · PM 生存实验（主线版） | **https://qianshan797.github.io/pm-game/** | 9 章 38 关、25 节课、60 条术语、38 张知识卡、9 个项目 | 存档记录顶层字段（与本轮之前完全一致） |
+| 俞军产品方法论（俞军版） | **https://qianshan797.github.io/pm-game/yujun/** | 5 章 + 附录、20 个情境关、14 节课、78 张概念卡、70 道检验题、89 条术语、7 个项目 | 同一条记录的 `data.yujun` 命名空间 |
+
+- **互不影响**：俞军版是独立文件 `yujun/index.html`，主线版的页面、文件与存档都没有改动；两个版本同源，所以共享 localStorage 与云端记录，但俞军版只读写 `data.yujun` 字段。
+- **写入方式**：俞军版保存时先读取当前记录，再把自己写进 `data.yujun`，主线的 `exp / cleared / projects` 等字段原样保留；本地还留一份影子副本，即使主线版随后写档，俞军版下次打开也能恢复自己的进度。
+- **结构适配**：每日任务、职级与 7 个等级项目按 5 章结构重排（Lv1-Lv8），知识卡、术语库、学习中心仍沿用原有页面与交互。
+
+<p align="center">
+  <img src="screenshots/yujun-menu-1440.png" alt="俞军版主菜单：品牌、徽标与六格卡片" width="860">
+</p>
+<p align="center">
+  <img src="screenshots/yujun-main-1440.png" alt="俞军版主线实战：5 章 20 关" width="860">
+</p>
+
+
+## 在线试玩（主线版）
 
 **https://qianshan797.github.io/pm-game/**
+
 
 打开即玩，无需注册、无需安装。进入后先看到游戏主菜单，再选择今日任务、学习中心、主线实战、项目、知识卡、术语库或退出。桌面与手机浏览器均可，建议手机竖屏或桌面窗口宽度 390px 以上。
 
@@ -447,6 +470,15 @@ pm-game/
 ---
 
 ## 更新日志
+
+### 2026-12-20 · 俞军版上线
+
+- 新增独立版本 `yujun/index.html`，入口 **https://qianshan797.github.io/pm-game/yujun/**，主线版页面、文件与存档保持不变；
+- 内容换成《俞军产品方法论》：5 章 + 附录、14 节课程、78 张概念卡、70 道检验题、20 个三档情境关、7 个项目、89 条术语；
+- 品牌、主菜单、侧边栏与页头改为「俞军产品方法论」，保留原有视觉、人物、动效、学习中心、知识卡、术语库、项目与侧边栏结构；
+- 存档写入同一条云端记录的 `data.yujun` 命名空间，与主线进度隔离；本地额外保留影子副本，主线版写档后仍可恢复；
+- 每日任务、职级（Lv1-Lv8）与等级项目按 5 章结构重排；知识卡按关卡解锁，支持一关多卡；
+- 320 / 390 / 768 / 1024 / 1280 / 1440 / 1920 无横向溢出，离线与云端同步均正常。
 
 ### 2026-12-19 · 桌面宽屏适配
 
