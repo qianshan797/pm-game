@@ -2440,9 +2440,13 @@
   function activeRoot(){
     if(el.ov.classList.contains("on")) return el.sheet;
     var pages = [el.pageMain, el.pageLearn, el.pageProjects, el.pageCards, el.pageTerms, el.pageHome];
-    for(var i=0;i<pages.length;i++){ if(pages[i] && !pages[i].hidden) return pages[i]; }
+    /* 弹层刚渲染、openOv 还没执行时题干在 #sheet 里，优先找真正带对话的容器 */
+    for(var i=0;i<pages.length;i++){ if(pages[i] && !pages[i].hidden && pages[i].querySelector(".dlg-text")) return pages[i]; }
+    if(el.sheet && el.sheet.querySelector(".dlg-text")) return el.sheet;
+    for(var j=0;j<pages.length;j++){ if(pages[j] && !pages[j].hidden) return pages[j]; }
     return el.sheet;
   }
+  var EMPTY_STEM = "（题干暂时缺失，可以先看选项；答完会给出解析。）";
   function finishDialogue(){
     var node = activeRoot().querySelector(".dlg-text.typing");
     if(!node) return;
@@ -2458,6 +2462,11 @@
     if(!node) return;
     clearInterval(dlgTimer);
     dlgTimer = null;
+    /* 空题干兜底：不让气泡空白 */
+    if(text == null || !String(text).trim()){
+      text = EMPTY_STEM;
+      fullHtml = esc(EMPTY_STEM);
+    }
     node._full = fullHtml || esc(text);
     var bubble = node.closest(".dlg-bubble");
     if(bubble){
